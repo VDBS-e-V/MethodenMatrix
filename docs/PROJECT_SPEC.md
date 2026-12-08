@@ -316,8 +316,8 @@ getrennte Freigaben. Deutsch dokumentieren, technische Bezeichner
 Englisch.
 
 Open Source vorgesehen, konkrete Lizenz offen (MIT vorgeschlagen, siehe
-O04). Details zur Arbeitsweise in [AGENTS.md](AGENTS.md), zu Meilensteinen
-in [ROADMAP.md](ROADMAP.md).
+O04). Details zur Arbeitsweise in [AGENTS.md](../AGENTS.md), zu
+Meilensteinen in [ROADMAP.md](ROADMAP.md).
 
 ## 17. Langfristige Erweiterungen (nicht im MVP)
 

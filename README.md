@@ -21,17 +21,17 @@ abgeschlossen, Implementierung läuft (M01).
 
 | Datei | Inhalt |
 |---|---|
-| [PROJECT_SPEC.md](PROJECT_SPEC.md) | Fachliche und technische Projektspezifikation |
+| [docs/PROJECT_SPEC.md](docs/PROJECT_SPEC.md) | Fachliche und technische Projektspezifikation |
 | [AGENTS.md](AGENTS.md) | Verbindliche Regeln für Coding-Agenten |
-| [ROADMAP.md](ROADMAP.md) | Meilensteine und Abhängigkeiten |
-| [VEREINSPORTAL_REQUIREMENTS.md](VEREINSPORTAL_REQUIREMENTS.md) | Separater Entwicklungsauftrag für das Vereinsportal |
-| [SSO_CONTRACT.md](SSO_CONTRACT.md) | Schnittstellenvertrag, teilweise noch Entwurf |
-| [IMPORT_CONTRACT.md](IMPORT_CONTRACT.md) | Vorgeschlagenes Importschema und Dokumentationsanforderungen |
-| [ACCEPTANCE_TESTS.md](ACCEPTANCE_TESTS.md) | Testkatalog je Meilenstein |
-| [DECISIONS.md](DECISIONS.md) | Beschlossene Entscheidungen und Architekturvorschläge |
-| [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md) | Offene Voraussetzungen je Meilenstein (O01–O18) |
-| [PROGRESS.md](PROGRESS.md) | Entwicklungsfortschritt und Freigaben |
-| [CHANGELOG.md](CHANGELOG.md) | Softwareversionierung |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Meilensteine und Abhängigkeiten |
+| [docs/VEREINSPORTAL_REQUIREMENTS.md](docs/VEREINSPORTAL_REQUIREMENTS.md) | Separater Entwicklungsauftrag für das Vereinsportal |
+| [docs/SSO_CONTRACT.md](docs/SSO_CONTRACT.md) | Schnittstellenvertrag, teilweise noch Entwurf |
+| [docs/IMPORT_CONTRACT.md](docs/IMPORT_CONTRACT.md) | Vorgeschlagenes Importschema und Dokumentationsanforderungen |
+| [docs/ACCEPTANCE_TESTS.md](docs/ACCEPTANCE_TESTS.md) | Testkatalog je Meilenstein |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Beschlossene Entscheidungen und Architekturvorschläge |
+| [docs/OPEN_QUESTIONS.md](docs/OPEN_QUESTIONS.md) | Offene Voraussetzungen je Meilenstein (O01–O19) |
+| [docs/PROGRESS.md](docs/PROGRESS.md) | Entwicklungsfortschritt und Freigaben |
+| [docs/CHANGELOG.md](docs/CHANGELOG.md) | Softwareversionierung |
 
 Leseschlüssel: Beschlossene Anforderungen sind verbindlich. Als Vorschlag oder
 offen gekennzeichnete Details müssen im zuständigen Meilenstein bestätigt werden.
@@ -39,8 +39,8 @@ offen gekennzeichnete Details müssen im zuständigen Meilenstein bestätigt wer
 ## Erster Entwicklungsauftrag
 
 Aktueller Meilenstein: **M01 – Technisches Grundgerüst (0.1.0)**. Siehe
-[ROADMAP.md](ROADMAP.md#m01--technisches-grundgerüst--010) für die
-Arbeitspakete und Abnahmekriterien.
+[docs/ROADMAP.md](docs/ROADMAP.md#m01--technisches-grundgerüst--010) für
+die Arbeitspakete und Abnahmekriterien.
 
 ## Lokale Entwicklung
 

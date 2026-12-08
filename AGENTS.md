@@ -3,26 +3,31 @@
 Diese Datei gilt für jede KI-gestützte Bearbeitung dieses Repositories
 (`VDBS-e-V/methodenmatrix`). Für das Vereinsportal gilt ein eigener,
 gleichlautender Arbeitsauftrag mit getrennten Freigaben, siehe
-[VEREINSPORTAL_REQUIREMENTS.md](VEREINSPORTAL_REQUIREMENTS.md).
+[docs/VEREINSPORTAL_REQUIREMENTS.md](docs/VEREINSPORTAL_REQUIREMENTS.md).
+
+Alle weiteren Projektdokumente liegen im Ordner [`docs/`](docs/). Diese
+Datei bleibt bewusst im Repository-Root, da Coding-Agenten `AGENTS.md`
+üblicherweise dort erwarten.
 
 ## Vor jedem Auftrag lesen
 
-1. [PROJECT_SPEC.md](PROJECT_SPEC.md)
+1. [docs/PROJECT_SPEC.md](docs/PROJECT_SPEC.md)
 2. Diese Datei (AGENTS.md)
-3. [ROADMAP.md](ROADMAP.md)
-4. [DECISIONS.md](DECISIONS.md)
-5. [PROGRESS.md](PROGRESS.md)
-6. die für den aktuellen Meilenstein relevanten Tests in [ACCEPTANCE_TESTS.md](ACCEPTANCE_TESTS.md)
+3. [docs/ROADMAP.md](docs/ROADMAP.md)
+4. [docs/DECISIONS.md](docs/DECISIONS.md)
+5. [docs/PROGRESS.md](docs/PROGRESS.md)
+6. die für den aktuellen Meilenstein relevanten Tests in [docs/ACCEPTANCE_TESTS.md](docs/ACCEPTANCE_TESTS.md)
 
 ## Verbindliche Arbeitsweise
 
 - Nur den **freigegebenen Meilenstein** bearbeiten. Keine späteren Features
-  vorziehen (siehe "Nach dem MVP" / "Kann-Features" in PROJECT_SPEC.md).
+  vorziehen (siehe "Nach dem MVP" / "Kann-Features" in docs/PROJECT_SPEC.md).
 - Innerhalb eines freigegebenen Meilensteins dürfen kleine Entscheidungen
-  eigenständig getroffen werden; sie werden in DECISIONS.md dokumentiert.
-  Größere Entscheidungen – insbesondere Änderungen des Funktionsumfangs, der
-  Sicherheitsarchitektur oder externer Verträge (SSO_CONTRACT.md,
-  IMPORT_CONTRACT.md) – bedürfen der Zustimmung des Projektverantwortlichen.
+  eigenständig getroffen werden; sie werden in docs/DECISIONS.md
+  dokumentiert. Größere Entscheidungen – insbesondere Änderungen des
+  Funktionsumfangs, der Sicherheitsarchitektur oder externer Verträge
+  (docs/SSO_CONTRACT.md, docs/IMPORT_CONTRACT.md) – bedürfen der
+  Zustimmung des Projektverantwortlichen.
 - Derselbe Agent bearbeitet ggf. beide Repositories (MethodenMatrix und
   Vereinsportal), jedoch mit **getrennten Feature-Branches, Pull Requests,
   Tests und Freigaben** je Repository. Keine Kopplung über direkte Zugriffe
@@ -30,7 +35,7 @@ gleichlautender Arbeitsauftrag mit getrennten Freigaben, siehe
   Clients nicht beeinträchtigen.
 - Feature-Branches und Pull Requests verwenden; **keine unaufgeforderten
   Merges oder Produktivdeployments.**
-- Nach jeder abgeschlossenen Aufgabe [PROGRESS.md](PROGRESS.md) aktualisieren.
+- Nach jeder abgeschlossenen Aufgabe [docs/PROGRESS.md](docs/PROGRESS.md) aktualisieren.
   Aufgabenstatus: `offen`, `in Arbeit`, `blockiert`, `implementiert`,
   `getestet`, `zur Abnahme`, `freigegeben`. Ein blockierter oder nicht
   ausgeführter Test gilt **nicht** als bestanden.
