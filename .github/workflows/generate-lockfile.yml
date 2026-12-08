@@ -1,0 +1,68 @@
+name: composer.lock erzeugen
+
+# Einmaliges Hilfswerkzeug (M01.5): composer.lock existiert noch nicht im
+# Repository, da im Agent-Sandbox Packagist blockiert ist und composer.lock
+# daher nie lokal erzeugt werden konnte (siehe docs/DECISIONS.md). Dieser
+# Workflow läuft nur manuell, löst die Abhängigkeiten in CI einmal auf und
+# öffnet einen Pull Request mit dem Ergebnis – ohne Artefakt-Download, der
+# in der Agent-Sandbox durch die Netzwerk-Policy blockiert wäre.
+#
+# Nach erfolgreicher Zusammenführung des erzeugten PRs ist dieser Workflow
+# nicht mehr nötig (composer.lock liegt dann im Repository und wird von
+# ci.yml/build-release.sh regulär verwendet); er kann entfernt oder als
+# Reserve für einen künftigen bewussten Dependency-Update-PR behalten
+# werden.
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  generate-lockfile:
+    name: composer.lock auflösen und als PR vorschlagen
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP einrichten
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, dom, fileinfo, mysql, pdo_mysql, zip, gd, xml, curl, openssl
+          coverage: none
+
+      - name: Prüfen, dass composer.lock noch fehlt
+        run: |
+          if [ -f composer.lock ]; then
+            echo "composer.lock existiert bereits im Repository – nichts zu tun."
+            echo "SKIP=1" >> "$GITHUB_ENV"
+          fi
+
+      - name: composer install (Abhängigkeiten auflösen und sperren)
+        if: env.SKIP != '1'
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Pull Request mit composer.lock öffnen
+        if: env.SKIP != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          BRANCH="chore/composer-lock-$(date +%Y%m%d%H%M%S)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add composer.lock
+          git commit -m "chore: composer.lock initial erzeugen (M01-A01)" \
+            -m "Composer.lock existierte bislang nicht im Repository, da Packagist in der Agent-Sandbox blockiert war. Erzeugt durch manuellen Lauf von .github/workflows/generate-lockfile.yml, damit Builds reproduzierbar sind (M01-A01) und scripts/release/build-release.sh das Paket bauen kann." \
+            -m "Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>" \
+            -m "Claude-Session: https://claude.ai/code/session_01GnsfoKYi6GipMocPkpmpDx"
+          git push origin "$BRANCH"
+          gh pr create \
+            --title "chore: composer.lock initial erzeugen (M01-A01)" \
+            --body "$(printf 'Composer.lock existierte bislang nicht im Repository (Packagist in der Agent-Sandbox blockiert). Durch manuellen Lauf von `generate-lockfile.yml` einmalig erzeugt. Nach Merge sind Builds reproduzierbar (M01-A01) und `scripts/release/build-release.sh` kann das Release-Paket bauen.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nhttps://claude.ai/code/session_01GnsfoKYi6GipMocPkpmpDx')" \
+            --base main \
+            --head "$BRANCH"
