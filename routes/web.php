@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Installer\InstallerController;
 use App\Http\Controllers\PublicPageController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,3 +19,33 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', PublicPageController::class)->name('home');
+
+/*
+|--------------------------------------------------------------------------
+| Installer (M01.4)
+|--------------------------------------------------------------------------
+|
+| Solange keine storage/app/installed.lock existiert, leitet
+| InstallerGate jede Anfrage hierher um; danach ist dieser Bereich
+| gesperrt (siehe app/Http/Middleware/InstallerGate.php,
+| docs/ACCEPTANCE_TESTS.md M01-A02/M01-A03/M01-A04).
+|
+*/
+Route::prefix('install')->name('installer.')->group(function () {
+    Route::get('/', [InstallerController::class, 'showSecretForm'])->name('start');
+    Route::post('/secret', [InstallerController::class, 'verifySecret'])->name('secret.verify');
+
+    Route::get('/requirements', [InstallerController::class, 'showRequirements'])->name('requirements');
+    Route::post('/requirements', [InstallerController::class, 'confirmRequirements'])->name('requirements.confirm');
+
+    Route::get('/configuration', [InstallerController::class, 'showConfigurationForm'])->name('configuration');
+    Route::post('/configuration', [InstallerController::class, 'testAndSaveConfiguration'])->name('configuration.save');
+
+    Route::get('/migrate', [InstallerController::class, 'showMigrate'])->name('migrate');
+    Route::post('/migrate', [InstallerController::class, 'runMigrate'])->name('migrate.run');
+
+    Route::get('/portal', [InstallerController::class, 'showPortalForm'])->name('portal');
+    Route::post('/portal', [InstallerController::class, 'savePortalConfiguration'])->name('portal.save');
+
+    Route::get('/finish', [InstallerController::class, 'showFinish'])->name('finish');
+});

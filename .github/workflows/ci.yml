@@ -10,6 +10,24 @@ jobs:
     name: PHP (Tests, Pint, Larastan)
     runs-on: ubuntu-latest
 
+    # Echte MySQL-Instanz fuer den Installer-Verbindungstest (M01.4,
+    # docs/ACCEPTANCE_TESTS.md M01-A02: "gueltigen und falschen DB-Daten").
+    # Bewusst kein Mock/Fake, siehe AGENTS.md ("keine erfundenen ...
+    # Testergebnisse").
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: methodenmatrix_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
     steps:
       - uses: actions/checkout@v4
 

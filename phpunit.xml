@@ -25,6 +25,16 @@
         <env name="CACHE_STORE" value="array"/>
         <env name="DB_CONNECTION" value="sqlite"/>
         <env name="DB_DATABASE" value=":memory:"/>
+        <!-- Ziel einer ECHTEN MySQL-Instanz fuer den Installer-
+             Verbindungstest (tests/Feature/InstallerTest.php), getrennt
+             von der obigen sqlite-Testverbindung der Anwendung selbst.
+             In CI durch den mysql-Service in .github/workflows/ci.yml
+             bereitgestellt (siehe docs/ACCEPTANCE_TESTS.md M01-A02). -->
+        <env name="INSTALLER_TEST_DB_HOST" value="127.0.0.1"/>
+        <env name="INSTALLER_TEST_DB_PORT" value="3306"/>
+        <env name="INSTALLER_TEST_DB_DATABASE" value="methodenmatrix_test"/>
+        <env name="INSTALLER_TEST_DB_USERNAME" value="root"/>
+        <env name="INSTALLER_TEST_DB_PASSWORD" value="root"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="QUEUE_CONNECTION" value="sync"/>

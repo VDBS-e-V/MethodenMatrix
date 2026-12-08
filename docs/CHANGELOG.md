@@ -13,3 +13,9 @@ einzelner Methoden (siehe PROJECT_SPEC.md).
   VEREINSPORTAL_REQUIREMENTS.md, SSO_CONTRACT.md, IMPORT_CONTRACT.md,
   ACCEPTANCE_TESTS.md, DECISIONS.md, OPEN_QUESTIONS.md, PROGRESS.md) aus
   Projektplanung Revision 0.6 übernommen.
+- Technisches Grundgerüst (M01.3): Laravel/Inertia/React, Modul-Platzhalter,
+  öffentliche Informationsseite, zentrale Fehlerseite, Design-Tokens.
+- Browser-Installer (M01.4): Setup-Geheimnis, Systemprüfung,
+  Anwendungs-/Datenbankkonfiguration mit Verbindungstest, Migrationen
+  inkl. Standard-Phasen/-Sozialformen, optionale
+  Vereinsportal-Grundkonfiguration, Sperre nach Abschluss.

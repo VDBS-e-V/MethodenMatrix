@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\InstallerGate;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -13,6 +14,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // InstallerGate zuerst: leitet vor Abschluss der Installation
+        // (M01.4) jede Anfrage auf /install um bzw. erzwingt dort den
+        // dateibasierten Session-Treiber, solange keine DB konfiguriert
+        // ist. Muss vor StartSession laufen, daher prepend statt append.
+        $middleware->web(prepend: [
+            InstallerGate::class,
+        ]);
         $middleware->web(append: [
             HandleInertiaRequests::class,
         ]);

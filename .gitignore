@@ -15,6 +15,12 @@
 /bootstrap/cache/*.php
 !/bootstrap/cache/.gitignore
 
+# Installer-Laufzeitdateien (M01.4): niemals committen, siehe
+# app/Support/Installer/*.
+/storage/app/install-secret.txt
+/storage/app/installed.lock
+/storage/app/install.migrate.lock
+
 # Node / Frontend build
 /node_modules
 /public/build
