@@ -1,0 +1,39 @@
+# PHP / Laravel
+/vendor
+.env
+.env.*
+!.env.example
+/storage/*.key
+/storage/framework/cache/*
+!/storage/framework/cache/.gitignore
+/storage/framework/sessions/*
+!/storage/framework/sessions/.gitignore
+/storage/framework/views/*
+!/storage/framework/views/.gitignore
+/storage/logs/*
+!/storage/logs/.gitignore
+/bootstrap/cache/*.php
+!/bootstrap/cache/.gitignore
+
+# Node / Frontend build
+/node_modules
+/public/build
+/public/hot
+npm-debug.log*
+
+# Editors / OS
+.idea
+.vscode
+.DS_Store
+Thumbs.db
+
+# Testing
+.phpunit.result.cache
+/coverage
+
+# Secrets / Backups (verbindlich: nie committen)
+*.sql
+*.sql.gz
+backups/
+*.pem
+*.key
