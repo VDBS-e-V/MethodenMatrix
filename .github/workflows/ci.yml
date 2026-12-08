@@ -48,6 +48,13 @@ jobs:
       - name: Abhängigkeiten installieren
         run: composer install --prefer-dist --no-interaction --no-progress
 
+      - name: "composer.lock als Artefakt bereitstellen (M01-A01: reproduzierbarer Build)"
+        uses: actions/upload-artifact@v4
+        with:
+          name: composer-lock
+          path: composer.lock
+          retention-days: 14
+
       - name: .env vorbereiten
         run: cp .env.example .env && php artisan key:generate
 

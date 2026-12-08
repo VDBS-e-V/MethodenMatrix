@@ -1,0 +1,66 @@
+name: Release-Paket bauen
+
+# M01.5 (docs/ROADMAP.md M01 / docs/ACCEPTANCE_TESTS.md M01-A01, M01-U01):
+# baut das SFTP-Installationspaket ausserhalb des STRATO-Webspace, wie in
+# PROJECT_SPEC.md Abschnitt 13/14 gefordert ("Build und Composer
+# ausserhalb des Servers, fertige Assets und vendor/ im Paket"). Laeuft
+# nicht automatisch bei jedem Push, sondern nur gezielt:
+#   - manuell (workflow_dispatch), z. B. zur Vorbereitung einer Abnahme,
+#   - bei einem Versions-Tag (v*), z. B. v0.1.0, fuer ein tatsaechliches
+#     Freigabe-Paket inkl. GitHub-Release.
+on:
+  workflow_dispatch: {}
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-package:
+    name: Paket bauen und prüfen
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP einrichten
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, dom, fileinfo, mysql, pdo_mysql, zip, gd, xml, curl, openssl
+          coverage: none
+
+      - name: Node einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Release-Paket bauen (vendor/, kompilierte Assets, docs/INSTALLATION.md)
+        run: scripts/release/build-release.sh dist
+
+      - name: Paketinhalt stichprobenartig prüfen
+        run: |
+          set -euo pipefail
+          VERSION="$(tr -d '[:space:]' < VERSION)"
+          ZIP="dist/methodenmatrix-${VERSION}.zip"
+          echo "== Prüfsumme =="
+          cat "dist/methodenmatrix-${VERSION}.zip.sha256"
+          echo "== Verbotene Inhalte (müssen leer sein) =="
+          ! unzip -l "$ZIP" | grep -E '(^|/)(\.env$|\.git/|node_modules/|tests/|phpunit\.xml$)'
+          echo "== .env darf nicht enthalten sein: bestätigt =="
+
+      - name: Paket als Workflow-Artefakt hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: methodenmatrix-release
+          path: dist/*
+          retention-days: 90
+
+      - name: GitHub-Release erstellen (nur bei Versions-Tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.zip
+            dist/*.sha256
+          generate_release_notes: true
