@@ -28,7 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 ? $exception->getStatusCode()
                 : $response->getStatusCode();
 
-            if (!app()->hasDebugModeEnabled()
+            if (! app()->hasDebugModeEnabled()
                 && $request->expectsJson() === false
                 && in_array($status, [403, 404, 419, 429, 500, 503], true)
             ) {
