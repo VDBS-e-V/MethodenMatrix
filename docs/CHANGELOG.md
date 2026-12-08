@@ -19,3 +19,8 @@ einzelner Methoden (siehe PROJECT_SPEC.md).
   Anwendungs-/Datenbankkonfiguration mit Verbindungstest, Migrationen
   inkl. Standard-Phasen/-Sozialformen, optionale
   Vereinsportal-Grundkonfiguration, Sperre nach Abschluss.
+- Release-Paketierung (M01.5): `scripts/release/build-release.sh` und
+  `.github/workflows/release.yml` erzeugen ein SFTP-fertiges ZIP
+  (kompilierte Assets, `vendor/`, ohne Tests/Dev-Tooling/`.env`) samt
+  SHA-256-Prüfsumme; `docs/INSTALLATION.md` als eigenständige
+  Installationsanleitung.
