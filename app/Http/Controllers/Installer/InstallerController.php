@@ -11,7 +11,6 @@ use Database\Seeders\DefaultReferenceDataSeeder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 use PDO;
@@ -191,8 +190,12 @@ class InstallerController extends Controller
         }
 
         try {
-            DB::purge();
-
+            // Kein DB::purge() hier: die DB-Konfiguration wurde im
+            // vorigen Schritt in einer EIGENEN HTTP-Anfrage in .env
+            // geschrieben, diese Anfrage liest sie beim eigenen Boot
+            // bereits frisch (siehe DECISIONS.md M01.4). Ein Purge
+            // waere nicht nur unnoetig, sondern zerstoert in Tests die
+            // von RefreshDatabase verwaltete sqlite-:memory:-Verbindung.
             Artisan::call('migrate', ['--force' => true]);
             (new DefaultReferenceDataSeeder)->run();
         } catch (Throwable $exception) {

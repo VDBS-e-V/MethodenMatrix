@@ -23,8 +23,13 @@ class EnvFileWriterTest extends TestCase
 
     protected function tearDown(): void
     {
-        @unlink($this->envPath);
-        @unlink($this->envPath.'.tmp');
+        // EnvFileWriter::update() benennt die .tmp-Datei bereits bei
+        // Erfolg um (siehe dort); ein zusaetzlicher unlink() darauf wuerde
+        // nur eine (von PHPUnit trotz @ als Risky-Test-Warnung gewertete)
+        // "file not found"-Meldung erzeugen.
+        if (is_file($this->envPath)) {
+            unlink($this->envPath);
+        }
 
         parent::tearDown();
     }
