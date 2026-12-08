@@ -13,7 +13,7 @@ class EnvironmentCheckerTest extends TestCase
 {
     public function test_it_reports_all_expected_check_ids(): void
     {
-        $checks = (new EnvironmentChecker())->run();
+        $checks = (new EnvironmentChecker)->run();
         $ids = array_column($checks, 'id');
 
         $this->assertContains('php_version', $ids);
@@ -24,7 +24,7 @@ class EnvironmentCheckerTest extends TestCase
 
     public function test_php_version_check_passes_on_current_runtime(): void
     {
-        $checks = (new EnvironmentChecker())->run();
+        $checks = (new EnvironmentChecker)->run();
         $phpCheck = collect($checks)->firstWhere('id', 'php_version');
 
         $this->assertNotNull($phpCheck);
@@ -34,7 +34,7 @@ class EnvironmentCheckerTest extends TestCase
 
     public function test_missing_optional_build_assets_do_not_block_critical_passed(): void
     {
-        $checker = new EnvironmentChecker();
+        $checker = new EnvironmentChecker;
         $checks = $checker->run();
         $buildCheck = collect($checks)->firstWhere('id', 'build_assets');
 

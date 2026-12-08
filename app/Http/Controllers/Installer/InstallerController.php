@@ -63,7 +63,7 @@ class InstallerController extends Controller
             return redirect()->route('installer.start');
         }
 
-        $checker = new EnvironmentChecker();
+        $checker = new EnvironmentChecker;
 
         return Inertia::render('Installer/Requirements', [
             'checks' => $checker->run(),
@@ -77,7 +77,7 @@ class InstallerController extends Controller
             return redirect()->route('installer.start');
         }
 
-        if (! (new EnvironmentChecker())->allCriticalPassed()) {
+        if (! (new EnvironmentChecker)->allCriticalPassed()) {
             return redirect()->route('installer.requirements');
         }
 
@@ -194,7 +194,7 @@ class InstallerController extends Controller
             DB::purge();
 
             Artisan::call('migrate', ['--force' => true]);
-            (new DefaultReferenceDataSeeder())->run();
+            (new DefaultReferenceDataSeeder)->run();
         } catch (Throwable $exception) {
             return redirect()
                 ->route('installer.migrate')
