@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  php-tests:
+    name: PHP (Tests, Pint, Larastan)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP einrichten
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, dom, fileinfo, mysql, pdo_mysql, zip, gd, xml, curl, openssl
+          coverage: none
+
+      - name: Composer-Cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - name: Abhängigkeiten installieren
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: .env vorbereiten
+        run: cp .env.example .env && php artisan key:generate
+
+      - name: Code-Style prüfen (Pint)
+        run: vendor/bin/pint --test
+
+      - name: Statische Analyse (Larastan)
+        run: vendor/bin/phpstan analyse --error-format=github
+
+      - name: Tests ausführen
+        run: php artisan test
+
+  js-build:
+    name: JS/React (Lint, Build)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Node einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Abhängigkeiten installieren
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build (Assets fürs Deploy-Paket)
+        run: npm run build
+
+  dependency-review:
+    name: Abhängigkeits-/Lizenzprüfung (M01-A08)
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
