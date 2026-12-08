@@ -5,6 +5,57 @@ bestätigen. Die geplanten Qualifikations- und Logout-Erweiterungen sind
 noch **nicht** als real verfügbare Schnittstellen anzusehen (siehe
 [VEREINSPORTAL_REQUIREMENTS.md](VEREINSPORTAL_REQUIREMENTS.md)).
 
+**Erneute Quellcode-Verifikation 2026-12-08** (Commit
+[`9314e57`](https://github.com/VDBS-e-V/vereinsportal/commit/9314e578d99504c0c63cb084df03af257f55c8c7)
+des öffentlichen `main`-Branches, lesend geprüft; keine Änderungen am
+Portal-Repository vorgenommen): Der unten unter "Vorhanden laut
+geprüftem Portal-Repository" und "Client und Authentifizierung"
+beschriebene Stand (Discovery/Token/Userinfo/JWKS/Logout-Routen, Scopes,
+Rollenschlüssel `administration`/`coordination`/`education_coordination`/
+`team`/`school` als `roles`-Claim-Werte, `throttle:120,1` auf Userinfo,
+globaler statt selektiver Logout) ist **weiterhin zutreffend**. Zusätzlich
+konkret bestätigt:
+
+- **VP-01/VP-02 (Qualifikationen):** Im Code keine Qualifikationsverwaltung
+  und kein `qualifications`-Scope/-Claim/-Endpunkt auffindbar. Unverändert
+  nicht vorhanden.
+- **VP-03 (selektive Abmeldung):** `GET /oauth/logout`
+  (`OidcController::logout()`) widerruft weiterhin **alle** Access- und
+  Refresh-Tokens des Kontos auf einmal und beendet die Portal-Sitzung;
+  keine Auswahl einzelner Anbindungen. Unverändert nicht vorhanden.
+- **VP-05 (Nonce):** `IdTokenResponse::nonceKey()` cacht die Nonce weiterhin
+  nach `clientId:userId` (`GuardAuthorization::handle()` schreibt sie dort
+  bei `/oauth/authorize`, `Cache::pull()` liest sie atomar beim
+  Token-Austausch) – **nicht** pro Autorisierungsvorgang/Code gebunden.
+  Zwei parallele Anmeldevorgänge derselben Person am selben Client können
+  sich weiterhin überschreiben. `auth_time` wird im ID-Token bei jeder
+  Token-Ausstellung neu auf den aktuellen Zeitpunkt gesetzt, nicht auf die
+  ursprüngliche Authentifizierung fixiert. Unverändert nicht korrigiert.
+- **VP-04 (zentrale Sitzungssteuerung):** `userinfo()` prüft bei jedem
+  Aufruf den Kontostatus frisch (`OidcClaims::usable()`) und berechnet die
+  `roles` ebenfalls frisch (`Capabilities::activeRoleKeys()`) – ein
+  Rollenentzug/eine Kontosperrung wirkt sich dadurch sofort auf den
+  nächsten Userinfo-Abruf aus. Die `allowed_roles`-Prüfung der Anbindung
+  selbst erfolgt jedoch nur einmalig bei `/oauth/authorize`
+  (`GuardAuthorization`), nicht erneut bei Token-Refresh oder Userinfo;
+  in der Praxis dürfte das unkritisch sein, da MethodenMatrix ohnehin den
+  `roles`-Claim-Inhalt für die eigene Autorisierung auswertet – vor M02
+  dennoch gemeinsam mit dem Portal-Team gegenprüfen.
+- **VP-06 (Clientregistrierung):** Die Verwaltungsoberfläche
+  (`Admins › Anbindungen`, `OAuthClientController`) zum Anlegen
+  vertraulicher Clients mit Redirect-URIs und erlaubten Rollen existiert
+  bereits und wirkt funktional vollständig; die eigentliche Registrierung
+  zweier Clients (Test/Produktion) für MethodenMatrix ist ein
+  operativer Schritt, keine offene Code-Lücke.
+
+**Fazit:** VP-01, VP-02, VP-03 und VP-05 sind weiterhin **nicht**
+umgesetzt; VP-05 ist laut ROADMAP.md ausdrücklich "Muss vor
+M02-Abnahme". M02 kann auf MethodenMatrix-Seite technisch vorbereitet
+werden (z. B. gegen einen Test-/Mock-IdP), die reale Portal-Integration
+und insbesondere die M02-Abnahme sind aber erst möglich, sobald diese
+Punkte im Vereinsportal-Repository umgesetzt und freigegeben sind (siehe
+VEREINSPORTAL_REQUIREMENTS.md, Abschnitt "Entwicklungsorganisation").
+
 ## Vorhanden laut geprüftem Portal-Repository
 
 - OIDC Discovery: `/.well-known/openid-configuration`
