@@ -70,6 +70,33 @@ folgen erst nach Anlage des Clients.
 | Login-Button und authentifizierte Statusseite im Frontend | getestet | 2026-12-10 | Siehe oben (Teil des OIDC-Client-Kerns). CI-Lauf [48610549205](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/48610549205) gruen (JS-Job: ESLint/Build). |
 | Selektive Abmeldung und zentrale Sitzungspruefung | getestet | 2026-12-10 | `AuthController::logout()` leitet nach `PortalSession::clear()` zusaetzlich auf die selektive Abmeldeseite des Portals weiter (VP-03, `GET/POST /konto/anwendungen/abmelden?client_id=…[&post_logout_redirect_uri=…]`), damit auch die Portal-Tokens widerrufen werden statt nur die lokale Sitzung zu beenden. War keine lokale Sitzung aktiv, entfaellt der Portal-Umweg. Da `/logout` per Inertia `router.post()` aufgerufen wird, ueber `Inertia::location()` (409 + `X-Inertia-Location`), nicht per gewoehnlichem 3xx-Redirect (waere als XHR an CORS gescheitert). Tests in `tests/Feature/Auth/LogoutTest.php` (inkl. explizitem Test fuer den dokumentierten 302-Fallback ohne `X-Inertia`-Header). CI-Lauf [48610549205](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/48610549205) gruen. Qualifikationskatalog-Abruf fuer Verwaltungsrollen (Grundlage fuer M04) ist bewusst noch nicht gebaut – kein M02-Akzeptanzkriterium, `RoleAuthorizer::canAccessQualificationCatalog()` existiert bereits als Vorarbeit. |
 
+### M02 – Status zur Abnahme (Stand 2026-12-10, Teilumfang)
+
+PR [#7](https://github.com/VDBS-e-V/MethodenMatrix/pull/7) ist nach
+`main` gemergt (Commit `f583a82`). Alle fünf oben gelisteten Teilaufgaben
+sind implementiert und gegen ein **simuliertes** Portal (`Http::fake()`)
+automatisiert verifiziert (CI-Lauf
+[48610549205](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/48610549205)
+durchgehend grün: PHP-Tests/Pint/Larastan, JS-Lint/Build,
+Abhängigkeits-/Lizenzprüfung).
+
+**Bewusst offen bleibt:** die realen Integrations-/Regressionstests gegen
+das tatsächliche Vereinsportal (M02-E05/E06/E07) sowie ein vollständiger
+Regressionstest im Zusammenspiel mit dem echten Portal. Diese sind laut
+Projektverantwortlichem derzeit **blockiert**, da der
+MethodenMatrix-OAuth-Client im Portal noch nicht angelegt ist (Stand
+2026-12-10). Sobald der Client angelegt ist (Redirect-URI, Scopes und
+Rollen-Checkboxen wie im Chat besprochen), müssen diese drei Testfälle
+noch real durchgeführt werden, bevor M02 insgesamt als `freigegeben` gelten
+kann – ein blockierter oder nicht ausgeführter Test gilt laut AGENTS.md
+nicht als bestanden.
+
+**M02 wird daher nur für den simuliert getesteten Teilumfang zur
+Zwischen-Abnahme vorgelegt; die vollständige Freigabe des Meilensteins
+steht noch aus** und folgt, sobald M02-E05/E06/E07 real durchgeführt
+wurden, siehe AGENTS.md ("Nach jedem Meilenstein... Erst nach persönlicher
+Freigabe des Projektverantwortlichen weiterarbeiten").
+
 ## Freigaben
 
 | Meilenstein | Freigegeben am | Von |
