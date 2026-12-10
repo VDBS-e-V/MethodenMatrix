@@ -38,6 +38,6 @@ final class AuthServiceProvider extends ServiceProvider
         // hier aber nie zum tatsaechlichen Einloggen benutzt - nur damit
         // Illuminate\Session\DatabaseSessionHandler bei SESSION_DRIVER=
         // database nicht gegen eine leere Guard-Konfiguration laeuft.
-        Auth::provider('null', fn (): NullUserProvider => new NullUserProvider());
+        Auth::provider('null', fn (): NullUserProvider => new NullUserProvider);
     }
 }
