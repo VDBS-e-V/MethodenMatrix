@@ -22,14 +22,18 @@ return [
     // Codepfad wird dort nie erreicht) - siehe DECISIONS.md, Fund beim
     // ersten echten STRATO-Deployment von M02.
     //
-    // Fix: ein minimaler 'web'-Guard mit provider => null. Dieser Guard
-    // wird von der Anwendung nie aktiv benutzt (kein Auth::login() o. Ae.
-    // irgendwo im Code); er dient ausschliesslich dazu, dass Laravels
-    // interne Auth::guard()-Aufrufe (wie der obige) nicht mehr gegen eine
-    // leere Konfiguration laufen. Da kein echter Provider konfiguriert
-    // ist, wuerde ein tatsaechlicher Login-Versuch ueber diesen Guard
-    // ohnehin fehlschlagen - es bleibt also weiterhin keine lokale
-    // Benutzerverwaltung vorhanden.
+    // Fix: ein minimaler 'web'-Guard. Illuminate\Auth\SessionGuard
+    // verlangt zwingend einen echten UserProvider (provider => null ist
+    // in dieser Laravel-Version kein gueltiger Wert mehr - ein erster
+    // Versuch mit provider => null warf beim CI-Lauf einen TypeError),
+    // daher App\Modules\Auth\Support\NullUserProvider: liefert
+    // konsequent "kein Benutzer" und "ungueltige Zugangsdaten", wird von
+    // der Anwendung nirgends aktiv zum Einloggen benutzt (kein
+    // Auth::login() o. Ae. im Code). Dient ausschliesslich dazu, dass
+    // Laravels interne Auth::guard()-Aufrufe (wie der obige) nicht mehr
+    // gegen eine leere Konfiguration laufen. Registriert als Custom-
+    // Provider-Treiber 'null' in App\Modules\Auth\AuthServiceProvider.
+    // Es bleibt weiterhin keine lokale Benutzerverwaltung vorhanden.
     'defaults' => [
         'guard' => 'web',
         'passwords' => null,
@@ -38,11 +42,15 @@ return [
     'guards' => [
         'web' => [
             'driver' => 'session',
-            'provider' => null,
+            'provider' => 'none',
         ],
     ],
 
-    'providers' => [],
+    'providers' => [
+        'none' => [
+            'driver' => 'null',
+        ],
+    ],
 
     'passwords' => [],
 

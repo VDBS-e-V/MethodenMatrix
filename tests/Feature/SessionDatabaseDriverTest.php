@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Support\Installer\InstallerLock;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
 /**
@@ -50,5 +51,17 @@ class SessionDatabaseDriverTest extends TestCase
         $response = $this->get('/');
 
         $response->assertSuccessful();
+    }
+
+    /**
+     * Der fuer SESSION_DRIVER=database benoetigte 'web'-Guard darf nicht
+     * aus Versehen zu einer echten lokalen Benutzerverwaltung werden
+     * (PROJECT_SPEC.md Abschnitt 1): App\Modules\Auth\Support\
+     * NullUserProvider muss konsequent "kein Benutzer" liefern.
+     */
+    public function test_web_guard_never_resolves_a_local_user(): void
+    {
+        $this->assertNull(Auth::guard('web')->user());
+        $this->assertFalse(Auth::guard('web')->attempt(['irrelevant' => 'wert']));
     }
 }
