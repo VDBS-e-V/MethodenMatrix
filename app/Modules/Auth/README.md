@@ -21,12 +21,11 @@ angelegt).
   (administration/coordination/education_coordination/team; `school`
   bewusst keine MVP-Rolle, siehe DECISIONS.md O19).
 - `Http/Controllers/AuthController.php` – `/login`, `/auth/callback`,
-  `/logout`.
+  `/logout` (leitet nach lokalem Session-Ende zusätzlich auf die
+  selektive Abmeldeseite des Portals weiter, VP-03).
 - `Http/Middleware/RequiresPortalSession.php` – fail-closed: frischer
   Userinfo-Abruf je geschützter Anfrage, kein anfrageübergreifender
   Berechtigungs-Cache; Portal nicht erreichbar ⇒ Zugriff gesperrt.
 
-**Noch offen:** selektive Abmeldung über die zentrale Portal-Auswahlseite
-(VP-03), Unit-Tests je Rollenkombination (M02-E01), reale
-Integrations-/Regressionstests (M02-E05/E06/E07) sobald der
-MethodenMatrix-Client im Portal angelegt ist.
+**Noch offen:** reale Integrations-/Regressionstests (M02-E05/E06/E07)
+sobald der MethodenMatrix-Client im Portal angelegt ist.

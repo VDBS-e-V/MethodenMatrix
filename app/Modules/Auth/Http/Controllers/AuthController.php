@@ -10,6 +10,8 @@ use App\Modules\Auth\Support\Pkce;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Inertia\Inertia;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Login/Callback/Logout für die SSO-Anbindung ans Vereinsportal (M02,
@@ -81,15 +83,42 @@ final class AuthController extends Controller
     }
 
     /**
-     * Beendet nur die lokale Sitzung (kein Tokenwiderruf beim Portal). Für
-     * eine zentrale/selektive Abmeldung leitet die aufrufende Seite stattdessen
-     * auf die Portal-Auswahlseite (VP-03); siehe LogoutController (Task "Selektive
-     * Abmeldung und zentrale Sitzungsprüfung").
+     * Beendet die lokale Sitzung und leitet anschließend auf die
+     * selektive Abmeldeseite des Vereinsportals weiter (VP-03,
+     * `GET/POST /konto/anwendungen/abmelden?client_id=…[&post_logout_redirect_uri=…]`).
+     * Die auslösende Anwendung (MethodenMatrix, über `client_id`) wird dort
+     * laut Vertrag immer abgemeldet; weitere verbundene Anwendungen und die
+     * Portal-Websitzung selbst kann die Person dort zusätzlich einzeln
+     * abwählen (Standard: nur MethodenMatrix). Kein lokaler Tokenwiderruf
+     * ohne diesen Portalaufruf – sonst blieben die Tokens beim Portal
+     * gueltig, nur die lokale Sitzung waere weg.
+     *
+     * War lokal keine Sitzung aktiv, entfällt der Umweg über das Portal.
+     *
+     * Aufgerufen per Inertia `router.post()` (Dashboard.jsx): ein normaler
+     * `redirect()->away()` würde dort als XHR interpretiert und am
+     * fremden Portal-Origin an CORS scheitern. `Inertia::location()`
+     * liefert stattdessen einen `409`mit `X-Inertia-Location`-Header, den
+     * der Inertia-Client als echten `window.location`-Sprung ausführt.
      */
-    public function logout(): RedirectResponse
+    public function logout(): Response
     {
+        $hadSession = $this->portalSession->hasTokens();
+
         $this->portalSession->clear();
 
-        return redirect()->route('home');
+        if (! $hadSession) {
+            return Inertia::location(route('home'));
+        }
+
+        $baseUrl = rtrim((string) config('services.vereinsportal.base_url'), '/');
+        $clientId = (string) config('services.vereinsportal.client_id');
+
+        $query = http_build_query([
+            'client_id' => $clientId,
+            'post_logout_redirect_uri' => route('home'),
+        ]);
+
+        return Inertia::location("{$baseUrl}/konto/anwendungen/abmelden?{$query}");
     }
 }
