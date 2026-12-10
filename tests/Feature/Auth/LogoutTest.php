@@ -50,7 +50,7 @@ class LogoutTest extends TestCase
                 'refresh_token' => 'test-refresh-token',
                 'expires_at' => now()->addHour()->timestamp,
             ],
-        ])->post('/logout');
+        ])->withHeaders(['X-Inertia' => 'true'])->post('/logout');
 
         $response->assertStatus(409);
 
@@ -69,9 +69,34 @@ class LogoutTest extends TestCase
 
     public function test_logout_without_active_session_skips_the_portal_detour(): void
     {
-        $response = $this->post('/logout');
+        $response = $this->withHeaders(['X-Inertia' => 'true'])->post('/logout');
 
         $response->assertStatus(409);
         $this->assertSame(url('/'), $response->headers->get('X-Inertia-Location'));
+    }
+
+    /**
+     * `Inertia::location()` fällt ohne den `X-Inertia`-Header auf einen
+     * gewöhnlichen 3xx-Redirect zurück (Inertia\ResponseFactory::location()).
+     * In dieser Anwendung ruft ausschließlich Dashboard.jsx `/logout` per
+     * Inertia auf, aber das Verhalten ist dokumentiert, damit ein künftiger
+     * zweiter Aufrufer (z. B. ein einfacher `<form>`-POST) nicht versehentlich
+     * von einem erwarteten 409 ausgeht.
+     */
+    public function test_logout_without_the_inertia_header_falls_back_to_a_normal_redirect(): void
+    {
+        $response = $this->withSession([
+            'vereinsportal.tokens' => [
+                'access_token' => 'test-access-token',
+                'refresh_token' => 'test-refresh-token',
+                'expires_at' => now()->addHour()->timestamp,
+            ],
+        ])->post('/logout');
+
+        $response->assertStatus(302);
+        $this->assertStringStartsWith(
+            'https://portal.example.test/konto/anwendungen/abmelden?',
+            (string) $response->headers->get('Location')
+        );
     }
 }

@@ -51,10 +51,18 @@ final class PortalSession
 
     /**
      * Holt den laufenden Anmeldevorgang zu einem `state` und entfernt ihn
-     * sofort (einmalige Verwendung). Liefert `null` bei fehlendem,
-     * unpassendem oder abgelaufenem `state` – ohne Unterscheidung in der
-     * Fehlermeldung nach außen, um den konkreten Grund nicht an einen
-     * Angreifer zu verraten.
+     * bei Übereinstimmung sofort (einmalige Verwendung). Liefert `null`
+     * bei fehlendem, unpassendem oder abgelaufenem `state` – ohne
+     * Unterscheidung in der Fehlermeldung nach außen, um den konkreten
+     * Grund nicht an einen Angreifer zu verraten.
+     *
+     * Wichtig: ein **nicht passender** `state` darf den gespeicherten
+     * Vorgang NICHT löschen. Bei zwei parallelen Tabs (M02-E02) trifft der
+     * verspätete Callback des ersten, bereits überschriebenen Vorgangs
+     * sonst zufällig vor dem Callback des zweiten, aktuell gültigen
+     * Vorgangs ein und würde dessen `state`/`nonce` sonst mitlöschen –
+     * der zweite, eigentlich gültige Callback schlüge dann fälschlich
+     * ebenfalls fehl.
      *
      * @return array{state: string, nonce: string, code_verifier: string}|null
      */
@@ -62,11 +70,14 @@ final class PortalSession
     {
         /** @var array{state?: string, nonce?: string, code_verifier?: string, started_at?: int}|null $pending */
         $pending = $this->session->get(self::PENDING_KEY);
-        $this->session->forget(self::PENDING_KEY);
 
         if ($pending === null || ! is_string($pending['state'] ?? null) || ! hash_equals($pending['state'], $state)) {
             return null;
         }
+
+        // Ab hier ist der state-Wert eindeutig der richtige, zu diesem
+        // Callback gehoerende Vorgang: jetzt (und nur jetzt) entfernen.
+        $this->session->forget(self::PENDING_KEY);
 
         if (! is_int($pending['started_at'] ?? null) || now()->timestamp - $pending['started_at'] > self::PENDING_MAX_AGE_SECONDS) {
             return null;
