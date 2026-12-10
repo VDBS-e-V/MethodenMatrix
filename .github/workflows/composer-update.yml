@@ -1,0 +1,67 @@
+name: composer.lock aktualisieren
+
+# Allgemeines Hilfswerkzeug (abgeleitet aus generate-lockfile.yml, M01.5):
+# Packagist ist im Agent-Sandbox blockiert, composer.lock kann daher nicht
+# lokal aktualisiert werden. Dieser Workflow laeuft nur manuell auf einem
+# GitHub-Actions-Runner mit echtem Packagist-Zugriff, fuehrt ein gezieltes
+# `composer update` aus und oeffnet das Ergebnis als Pull Request.
+
+on:
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: 'Zu aktualisierende Pakete, leerzeichengetrennt (leer = alle laut composer.json-Constraints)'
+        required: false
+        type: string
+      reason:
+        description: 'Kurze Begruendung fuer den PR-Titel/-Text'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-lockfile:
+    name: composer update ausfuehren und als PR vorschlagen
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP einrichten
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, dom, fileinfo, mysql, pdo_mysql, zip, gd, xml, curl, openssl
+          coverage: none
+
+      - name: composer update
+        run: composer update ${{ inputs.packages }} --with-all-dependencies --prefer-dist --no-interaction --no-progress
+
+      - name: Pull Request mit aktualisiertem composer.lock oeffnen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- composer.lock; then
+            echo "composer.lock unveraendert - nichts zu tun."
+            exit 0
+          fi
+          BRANCH="chore/composer-update-$(date +%Y%m%d%H%M%S)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add composer.lock
+          git commit -m "chore: composer.lock aktualisieren" \
+            -m "${{ inputs.reason }}" \
+            -m "Erzeugt durch manuellen Lauf von .github/workflows/composer-update.yml (Packagist in der Agent-Sandbox blockiert)." \
+            -m "Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>" \
+            -m "Claude-Session: https://claude.ai/code/session_01GnsfoKYi6GipMocPkpmpDx"
+          git push origin "$BRANCH"
+          gh pr create \
+            --title "chore: composer.lock aktualisieren (${{ inputs.packages }})" \
+            --body "$(printf '%s\n\nErzeugt durch manuellen Lauf von `composer-update.yml` (Packagist in der Agent-Sandbox blockiert).\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nhttps://claude.ai/code/session_01GnsfoKYi6GipMocPkpmpDx' "${{ inputs.reason }}")" \
+            --base main \
+            --head "$BRANCH"
