@@ -5,6 +5,76 @@ bestätigen. Die geplanten Qualifikations- und Logout-Erweiterungen sind
 noch **nicht** als real verfügbare Schnittstellen anzusehen (siehe
 [VEREINSPORTAL_REQUIREMENTS.md](VEREINSPORTAL_REQUIREMENTS.md)).
 
+**Erneute Quellcode-Verifikation 2026-12-10** (Commit
+[`a20d3fb`](https://github.com/VDBS-e-V/vereinsportal/commit/a20d3fbeb48562c1e83b80120699398bf542b2b9)
+des öffentlichen `main`-Branches, lesend geprüft; keine Änderungen am
+Portal-Repository vorgenommen – löst die frühere Verifikation vom
+2026-12-08 gegen Commit `9314e57` ab, die VP-01, VP-02, VP-03 und VP-05
+noch als nicht umgesetzt auswies): **VP-01 bis VP-06 sind inzwischen alle
+umgesetzt und auf `main` gemergt.** Im Einzelnen:
+
+- **VP-01/VP-02 (Qualifikationen):** Eigenes Modul
+  `app/Modules/Qualifications` (Model `Qualification`/
+  `QualificationAssignment`, Verwaltung unter `Admins › Qualifikationen`,
+  Zuweisen/Entziehen je Person auf der Einarbeitungsseite). Scope
+  `qualifications` liefert den Userinfo-Claim (`OidcClaims::forUser()`,
+  `app/Modules/Sso/Services/OidcClaims.php`), Scope
+  `qualifications.catalog.read` (kein Nutzer-Claim) schaltet den neuen
+  Endpunkt `GET /api/v1/qualifications`
+  (`OidcController::qualificationsCatalog()`) frei – nur mit
+  `auth:api`-Token und aktueller Verwaltungsrolle
+  (`administration`/`coordination`/`education_coordination`). Beide Scopes
+  in `OidcClaims::SCOPES` eingetragen. Entspricht dem unten unter
+  "Qualifikationsdaten – Zielvertrag" beschriebenen Zielvertrag.
+- **VP-03 (selektive Abmeldung):** Neuer, von `GET /oauth/logout`
+  getrennter Weg: `GET/POST /konto/anwendungen/abmelden?client_id=…
+  [&post_logout_redirect_uri=…]`
+  (`SelectiveLogoutController::show()`/`store()`). Eine anbindende
+  Anwendung leitet mit ihrer eigenen Client-Kennung dorthin; die
+  auslösende Anwendung wird immer abgemeldet, weitere verbundene
+  Anwendungen und die Portal-Websitzung selbst sind einzeln zuwählbar
+  (Standard: nur die auslösende Anwendung). Widerrufen werden
+  ausschließlich Tokens der tatsächlich ausgewählten Anwendungen dieses
+  Kontos. Umfang je Anwendung: alle Geräte dieser Anwendung (keine
+  gerätebezogene Kennung je Token). `GET /oauth/logout` bleibt zusätzlich
+  als globaler, vollständiger Logout bestehen (unverändert).
+- **VP-05 (Nonce/auth_time):** Behoben. `NonceCodeRepository` (ersetzt
+  `Laravel\Passport\Bridge\AuthCodeRepository` via
+  `SsoServiceProvider::boot()`) bindet Nonce und `auth_time` jetzt an den
+  konkret ausgestellten Autorisierungscode (`oidc:nonce-by-code:<codeId>`
+  bzw. `oidc:auth_time-by-code:<codeId>`), nicht mehr nur an
+  (Client, Nutzer) – zwei parallele Anmeldevorgänge derselben Person am
+  selben Client überschreiben sich nicht mehr (Regressionstest
+  `OidcTest.php`: "keeps separate nonces for two parallel authorization
+  attempts"). `auth_time` bleibt zusätzlich langlebig je (Client, Nutzer)
+  gemerkt und überlebt dadurch eine Refresh-Token-Erneuerung, statt bei
+  jeder Token-Ausstellung auf "jetzt" zu springen (Regressionstest:
+  "keeps auth_time fixed across a refresh token exchange"). Zusätzlich,
+  über VP-05 der ROADMAP hinaus: eigener benannter Rate-Limiter
+  `oidc-userinfo` (statt des pauschalen `throttle:120,1`) mit getrennten
+  Kontingenten je (Anbindung, Konto), je Anbindung insgesamt und – ohne
+  gültigen Bearer-Token – je IP-Adresse; die Route verzichtet dafür
+  bewusst auf die Middleware `auth:api` (siehe Code-Kommentar in
+  `routes.php`), da Laravels feste Middleware-Priorität
+  `AuthenticatesRequests` sonst immer vor `ThrottleRequests` einordnen
+  würde.
+- **VP-04 (zentrale Sitzungssteuerung):** Wie in der vorigen Verifikation
+  beschrieben weiterhin gegeben (`userinfo()` prüft Kontostatus und Rollen
+  pro Aufruf frisch); zusätzlich jetzt per `AccessTokenCreated`-Event
+  (`RevokeTokenForDisallowedAccount`-Listener) abgesichert, dass eine
+  Tokenerneuerung über das Refresh-Token einen zwischenzeitlichen
+  Rollenentzug oder eine Kontosperrung nicht überlebt.
+- **VP-06 (Clientregistrierung):** Wie zuvor bereits bestätigt,
+  unverändert vollständig vorhanden; weiterhin ein operativer Schritt
+  (zwei Clients für MethodenMatrix anlegen), keine Code-Lücke.
+
+**Fazit:** Alle sechs Arbeitspakete (VP-01–VP-06) sind laut diesem
+Quellcode-Stand umgesetzt. Die reale M02-Abnahme (ROADMAP.md) erfordert
+weiterhin die tatsächliche Registrierung der MethodenMatrix-Clients
+(Test/Produktion) im Portal sowie Integrations-/Regressionstests gegen
+die echte, laufende Portal-Instanz – diese Punkte sind technisch bereit,
+aber operativ noch nicht durchgeführt.
+
 ## Vorhanden laut geprüftem Portal-Repository
 
 - OIDC Discovery: `/.well-known/openid-configuration`
