@@ -62,20 +62,17 @@ export default function Navigation() {
 }
 
 /**
- * Platzhalter für den echten OIDC-Login (M02, SSO_CONTRACT.md). Bewusst
- * kein Link ins Vereinsportal-Repository oder auf eine erfundene
- * Login-URL – der tatsächliche Authorization-Code-Flow existiert noch
- * nicht.
+ * Startet den echten OIDC-Autorisierungscode-Fluss (M02, SSO_CONTRACT.md).
+ * Normaler Linkaufruf (kein Inertia-visit), da der Browser zum Vereinsportal
+ * weitergeleitet werden muss, nicht zu einer weiteren MethodenMatrix-Seite.
  */
 function LoginButton({ className = '' }) {
     return (
-        <button
-            type="button"
-            disabled
-            title="Anmeldung über das Vereinsportal folgt in M02"
-            className={`cursor-not-allowed rounded bg-gray-300 px-4 py-2 text-sm font-medium text-gray-600 ${className}`}
+        <a
+            href="/login"
+            className={`rounded bg-brand px-4 py-2 text-sm font-medium text-white hover:brightness-95 ${className}`}
         >
-            Anmelden (folgt in M02)
-        </button>
+            Anmelden über das Vereinsportal
+        </a>
     );
 }
