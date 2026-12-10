@@ -50,6 +50,26 @@ Installationsanleitung: [docs/INSTALLATION.md](INSTALLATION.md).
   Repository-Administrator prüfen.
 - Vereinsportal-/SSO-Anbindung ist bewusst nicht Teil von M01 (M02).
 
+## M02 – SSO und Berechtigungen | in Arbeit
+
+Vorbereitung (Verifikation VP-01–VP-06 gegen den aktuellen Vereinsportal-Code,
+siehe SSO_CONTRACT.md "Erneute Quellcode-Verifikation 2026-12-10") ist
+abgeschlossen und freigegeben (PR [#5](https://github.com/VDBS-e-V/MethodenMatrix/pull/5),
+PR [#6](https://github.com/VDBS-e-V/MethodenMatrix/pull/6)). Der
+MethodenMatrix-OAuth-Client ist laut Projektverantwortlichem im Portal noch
+nicht angelegt (Stand 2026-12-10); M02 wird daher zunächst gegen ein
+simuliertes Portal (`Http::fake()`) implementiert und getestet. Reale
+Integrations-/Regressionstests gegen das echte Portal (M02-E05/E06/E07)
+folgen erst nach Anlage des Clients.
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| OIDC-Client-Kern (Login, Callback, Token-/ID-Token-Validierung) | implementiert | 2026-12-10 | Branch `feature/m02-oidc-client`. Discovery/JWKS (`OidcDiscoveryClient`, kurzlebiger Cache, keine personenbezogenen Daten), Authorization-URL mit PKCE S256 + zufaelligem `state`/`nonce` (`Pkce`), Token-Austausch und ID-Token-Validierung (Issuer/Audience/Nonce/Signatur via `firebase/php-jwt`) in `OidcClient`, serverseitige Ablage in `PortalSession` (Laravel-Session, nie Tokens im Browser). `AuthController` (`/login`, `/auth/callback`, `/logout`), einfache authentifizierte Zwischenseite (`DashboardController`/`Dashboard.jsx`) und echter Login-Button in `Navigation.jsx`. Tests in `tests/Feature/Auth/LoginTest.php` (Happy Path, state-Mismatch, abgelaufener Vorgang, zwei parallele Login-Versuche) gegen ein simuliertes Portal. **Noch offen:** `composer.lock` muss ueber `.github/workflows/composer-update.yml` (neu, da Packagist in der Agent-Sandbox blockiert ist) mit der neuen Abhaengigkeit `firebase/php-jwt` aktualisiert werden, bevor CI die neuen Tests tatsaechlich ausfuehren kann – noch nicht ausgeloest. Bis dahin gilt dieser Teilschritt als `implementiert`, nicht `getestet` (ein nicht ausgefuehrter Test gilt laut AGENTS.md nicht als bestanden). |
+| Fail-closed Middleware mit frischem Userinfo-Abruf je Anfrage | implementiert | 2026-12-10 | `RequiresPortalSession` (kein anfrageuebergreifender Berechtigungs-Cache, Refresh bei abgelaufenem Access-Token, 401 ⇒ Abmeldung, Portal nicht erreichbar/sonstiger Fehlerstatus ⇒ 503 fail-closed statt stillem Durchlass). Noch ohne eigene Tests (folgt mit der naechsten Teilaufgabe). |
+| Rollen-Vereinigungsprinzip als testbare Autorisierungslogik | implementiert | 2026-12-10 | `RoleAuthorizer` (administration/coordination/education_coordination ⇒ manage, team ⇒ read, `school` bewusst nicht als MVP-Rolle behandelt, keine bekannte Rolle ⇒ none; fremde Entwuerfe nur `administration`; Qualifikationskatalog nur Verwaltungsrollen). Noch ohne eigene Unit-Tests je Rollenkombination (M02-E01) – folgt als eigener Teilschritt. |
+| Login-Button und authentifizierte Statusseite im Frontend | implementiert | 2026-12-10 | Siehe oben (Teil des OIDC-Client-Kerns). |
+| Selektive Abmeldung und zentrale Sitzungspruefung | offen | | Logout beendet bisher nur die lokale Sitzung (`PortalSession::clear()`); Weiterleitung auf die Portal-Auswahlseite (VP-03) fehlt noch. |
+
 ## Freigaben
 
 | Meilenstein | Freigegeben am | Von |

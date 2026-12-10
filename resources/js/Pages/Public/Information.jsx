@@ -3,7 +3,8 @@ import PublicLayout from '@/Layouts/PublicLayout';
 
 /**
  * Öffentliche Informationsseite (F-01). Unangemeldet sichtbar, zeigt
- * keine Methodeninhalte. Der echte Login-Flow folgt in M02.
+ * keine Methodeninhalte. Der Login-Button in der Navigation startet den
+ * echten OIDC-Fluss gegen das Vereinsportal (M02, SSO_CONTRACT.md).
  */
 export default function Information() {
     return (
@@ -20,8 +21,9 @@ export default function Information() {
                     Methoden für ihre Workshops.
                 </p>
                 <p className="mt-6 text-sm text-gray-500">
-                    Die Anwendung befindet sich im Aufbau (Meilenstein M01).
-                    Die Anmeldung über das Vereinsportal folgt mit M02.
+                    Die Anwendung befindet sich im Aufbau (Meilenstein M02).
+                    Teamende, Koordination und Bildungsreferent*innen melden
+                    sich über das Vereinsportal an.
                 </p>
             </div>
         </PublicLayout>
