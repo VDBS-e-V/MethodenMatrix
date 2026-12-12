@@ -1,0 +1,68 @@
+name: composer.lock aktualisieren (bestehende Datei)
+
+# Wiederverwendbares Hilfswerkzeug: anders als generate-lockfile.yml (nur
+# fuer die einmalige Ersterzeugung, siehe docs/DECISIONS.md M01.5) aktualisiert
+# dieser Workflow eine bereits vorhandene composer.lock, nachdem composer.json
+# in einem Feature-Branch um eine neue Abhaengigkeit ergaenzt wurde. Noetig,
+# weil Packagist in der Agent-Sandbox blockiert ist (siehe
+# ~/.ccr/README.md) und composer.lock daher dort nicht aktualisiert werden
+# kann. Laeuft nur manuell und schreibt direkt auf den angegebenen
+# Feature-Branch (kein eigener PR), da der Branch ohnehin noch in Arbeit ist.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Feature-Branch, dessen composer.lock aktualisiert werden soll"
+        required: true
+        type: string
+      packages:
+        description: "Nur diese Pakete aktualisieren (leer = alle aus composer.json auflösen)"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  update-lockfile:
+    name: composer update (nur Lock-Datei) und zurückschieben
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: PHP einrichten
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, dom, fileinfo, mysql, pdo_mysql, zip, gd, xml, curl, openssl
+          coverage: none
+
+      - name: composer update --lock
+        run: |
+          set -euo pipefail
+          if [ -n "${{ inputs.packages }}" ]; then
+            composer update ${{ inputs.packages }} --lock --prefer-dist --no-interaction --no-progress
+          else
+            composer update --lock --prefer-dist --no-interaction --no-progress
+          fi
+
+      - name: composer.lock committen und zurückschieben
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- composer.lock; then
+            echo "composer.lock unveraendert - nichts zu committen."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add composer.lock
+          git commit -m "chore: composer.lock aktualisieren" \
+            -m "Automatisch durch update-composer-lock.yml erzeugt (Packagist in der Agent-Sandbox nicht erreichbar)." \
+            -m "Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>"
+          git push origin HEAD:${{ inputs.ref }}
