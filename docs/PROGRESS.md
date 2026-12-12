@@ -182,16 +182,16 @@ Projektverantwortlichen, siehe DECISIONS.md (2026-12-13, "M02/M03
 **Erster realer CI-Lauf** ([49041817561](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49041817561)): zwei Gates rot.
 1. Pint (Code-Style): 6 echte Verstöße (`fully_qualified_strict_types`,
    `new_with_parentheses`, `ordered_traits`) – behoben (Commit `f94e0c6`).
-2. **Abhängigkeits-/Lizenzprüfung (M01-A08), weiterhin offen:**
-   `quill@2.0.3` ist von CVE-2025-15056/GHSA-v3m3-f69x-jf25 betroffen
-   (XSS über die HTML-Export-Funktion), laut Advisory ohne gepatchte
-   Version. Mitigation im Code umgesetzt (Quill-`formats`-Allowlist ohne
-   `formula`/`video`, die betroffenen Blot-Typen), siehe DECISIONS.md. Der
-   Gate selbst bleibt dadurch aber rot, da er versionsbasiert prüft, nicht
-   codebasiert – **Entscheidung des Projektverantwortlichen ausstehend**,
-   ob eine gezielte Gate-Ausnahme ergänzt oder Quill ersetzt wird. Larastan
-   und PHPUnit (das neue M03-Testpaket) sind in diesem Lauf noch nicht
-   gelaufen/bestätigt, da der Pint-Schritt den Job zuerst abbrach.
+2. **Abhängigkeits-/Lizenzprüfung (M01-A08):** `quill@2.0.3` ist von
+   CVE-2025-15056/GHSA-v3m3-f69x-jf25 betroffen (XSS über die HTML-Export-
+   Funktion), laut Advisory ohne gepatchte Version. Mitigation im Code
+   umgesetzt (Quill-`formats`-Allowlist ohne `formula`/`video`, die
+   betroffenen Blot-Typen). Projektverantwortlicher hat eine gezielte
+   Gate-Ausnahme nur für diese eine GHSA-ID entschieden (siehe
+   DECISIONS.md) – umgesetzt in `.github/workflows/ci.yml`
+   (`allow-ghsas: GHSA-v3m3-f69x-jf25`), noch nicht erneut per CI bestätigt.
+   Larastan und PHPUnit (das neue M03-Testpaket) sind im ersten Lauf noch
+   nicht gelaufen/bestätigt, da der Pint-Schritt den Job zuerst abbrach.
 
 **Nächster Schritt:** Pull Request öffnen, CI abwarten, reale Testergebnisse
 hier eintragen. Solange kein grüner CI-Lauf vorliegt, gilt kein Punkt dieses
