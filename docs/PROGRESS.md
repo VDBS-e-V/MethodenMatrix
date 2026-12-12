@@ -163,6 +163,28 @@ Bis dieser Test real und erfolgreich durchlaufen ist, bleibt der Status
 dieses Abschnitts unverändert bei "blockiert zur Zwischen-Abnahme"; M02
 gilt weiterhin nicht als `freigegeben`.
 
+## M03 – Methodenverwaltung | in Arbeit
+
+**Hinweis zur Reihenfolge:** M02 ist weiterhin **nicht** freigegeben (der
+reale Anmeldetest steht noch aus, siehe Abschnitt oben). Die Arbeit an M03
+erfolgt dennoch bereits jetzt auf ausdrückliche Weisung des
+Projektverantwortlichen, siehe DECISIONS.md (2026-12-13, "M02/M03
+(Prozessabweichung)").
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| Datenmodell (`methods`, `method_versions`, Sozialform-Pivot) | implementiert | 2026-12-13 | Branch `feature/m03-methodenverwaltung`. Stabile Methoden-Identität je `Method`, Stand als `draft`/`published`/`historical` je `MethodVersion` (eine Zeile durchläuft ihren gesamten Lebenszyklus, nie kopiert beim Veröffentlichen). Kein DB-seitiger Unique-Index für "höchstens ein Entwurf/eine Veröffentlichung je Methode" (MySQL/MariaDB kennt keine partiellen Unique-Indizes) – stattdessen anwendungsseitig über `lockForUpdate()`-Transaktionen durchgesetzt. |
+| Services (`HtmlSanitizerService`, `MethodLifecycleService`, `MethodLockService`) | implementiert | 2026-12-13 | Serverseitige HTML-Bereinigung per Allowlist (`symfony/html-sanitizer`, siehe DECISIONS.md zur Paketwahl); Lebenszyklus (anlegen/speichern/veröffentlichen/verwerfen/duplizieren/archivieren/endgültig löschen/historischen Stand als neue Veröffentlichung wiederherstellen); Bearbeitungssperre mit 15-Minuten-Timeout und tokenbasierter Konflikterkennung, die auch nach Ablauf des Timeouts noch greift, falls zwischenzeitlich jemand anderes die Sperre übernommen hat. |
+| Controller/Routen (`MethodController`, inkl. Bild-Upload für den Editor) | implementiert | 2026-12-13 | Fremde Entwürfe werden als 404 (nicht 403) ausgeliefert – keine Offenlegung ihrer Existenz (SSO_CONTRACT.md). Editor-Bilder liegen auf dem `protected`-Disk und werden ausschließlich über eine authentifizierte, eigentums-/rollengeprüfte Route ausgeliefert, nie über einen öffentlichen Pfad (Begründung in DECISIONS.md). |
+| Frontend (`Methods/Index`, `Methods/Drafts`, `Methods/Show`, `Methods/Edit`, `RichTextEditor`) | implementiert | 2026-12-13 | Rich-Text-Editor mit Quill (Begründung/Lizenz in DECISIONS.md). `Methods/Edit.jsx`: Pflichtfeld-Eingaben, Sperr-Token wird bei jedem Speichern mitgeschickt, ein Sperrkonflikt wird als Fehlermeldung angezeigt statt die fremde Änderung still zu überschreiben, automatisches Zwischenspeichern alle 20 Sekunden, Historie mit Wiederherstellen-Aktion je zugreifbarem Stand. **Bekannte Einschränkung:** kein eigener Toolbar-Button zum WYSIWYG-Neueinfügen von Tabellen (Quills Tabellenunterstützung ist noch experimentell); vom Sanitizer bereits erlaubte, anderweitig eingefügte Tabellen-HTML wird aber korrekt dargestellt. Ebenfalls noch offen (nicht Teil dieser Teilauslieferung, aus einer früheren M02-Untersuchung bekannt): die `auth_error`-Session-Flash wird im Frontend nirgends angezeigt, und `Navigation.jsx` spiegelt keinen angemeldeten Zustand. |
+| Testpaket (`tests/Feature/Methods/MethodLifecycleAcceptanceTest.php`) | implementiert, **Ausführung ausstehend** | 2026-12-13 | Deckt laut ACCEPTANCE_TESTS.md M03/M04: fremder Entwurf wird als 404 ausgeliefert; Zugriff auf fremden Entwurf endet sofort bei Rollenentzug (kein anfrageübergreifender Cache); mehrfaches Veröffentlichen hält den jeweils vorherigen Stand 60 Tage wiederherstellbar; ein abgelaufener historischer Stand ist weder zugreifbar noch wiederherstellbar; ein unvollständiger Entwurf ist speicherbar, aber nicht veröffentlichbar; ein veraltetes Sperr-Token wird abgelehnt statt eine fremde Änderung still zu überschreiben. Neuer Helfer `tests/Concerns/ActsAsPortalUser.php` (wiederverwendbarer Login-Fluss gegen ein simuliertes Portal, analog zu `LoginTest.php`). **Wichtig (AGENTS.md "keine erfundenen Testergebnisse"):** Die Agent-Sandbox kann `composer install`/`composer update` nicht ausführen (Packagist-403, siehe frühere PROGRESS.md-Einträge) – `vendor/` enthält daher noch nicht `symfony/html-sanitizer` lokal, Pint/Larastan/PHPUnit konnten in dieser Sitzung **nicht lokal ausgeführt werden**. Alle PHP-Dateien wurden mit `php -l` auf Syntaxfehler geprüft; `npm run build` und `npm run lint` liefen lokal erfolgreich durch. Die tatsächliche Testausführung erfolgt im nächsten CI-Lauf (GitHub Actions, voller Internetzugriff) – der reale Status wird nach diesem Lauf hier nachgetragen, nicht vorab behauptet. |
+
+**Nächster Schritt:** Pull Request öffnen, CI abwarten, reale Testergebnisse
+hier eintragen. Solange kein grüner CI-Lauf vorliegt, gilt kein Punkt dieses
+Abschnitts als `getestet`. M03 gilt außerdem erst nach persönlicher Freigabe
+des Projektverantwortlichen als `freigegeben`; bis dahin bleibt zusätzlich
+die reguläre M02-Freigabe (realer Anmeldetest) nachzuholen.
+
 ## Freigaben
 
 | Meilenstein | Freigegeben am | Von |

@@ -27,6 +27,11 @@ class HandleInertiaRequests extends Middleware
      * (siehe SSO_CONTRACT.md: "pro geschuetzter Backend-Anfrage aktuell
      * abrufen, kein anfrageuebergreifender Berechtigungs-Cache").
      *
+     * `status` (M03): einzeilige Erfolgs-/Hinweismeldung aus
+     * `back()->with('status', ...)`, z. B. "Entwurf gespeichert." oder der
+     * Sperren-Konflikthinweis in MethodController::update(). `errors`
+     * selbst wird bereits von Inertia\Middleware::share() bereitgestellt.
+     *
      * @return array<string, mixed>
      */
     public function share(Request $request): array
@@ -36,6 +41,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => null, // ersetzt in M02 durch Portal-Identität
             ],
+            'status' => fn () => $request->session()->get('status'),
         ];
     }
 }
