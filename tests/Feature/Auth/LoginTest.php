@@ -89,6 +89,26 @@ class LoginTest extends TestCase
         $this->assertNotEmpty($query['code_challenge']);
     }
 
+    /**
+     * Regressionstest (2026-12-12, siehe DECISIONS.md): Ein realer Nutzer
+     * erhielt einen rohen 500, weil das Portal beim Start des
+     * Anmeldevorgangs (Discovery-Dokument) nicht erreichbar war und
+     * `AuthController::login()` die daraus resultierende OidcException
+     * nicht abfing.
+     */
+    public function test_login_handles_unreachable_discovery_document_gracefully(): void
+    {
+        Http::fake([
+            self::ISSUER.'/.well-known/openid-configuration' => Http::response(status: 503),
+        ]);
+
+        $response = $this->get('/login');
+
+        $response->assertRedirect(route('home'));
+        $response->assertSessionHas('auth_error');
+        $this->assertNull(session('vereinsportal.pending'));
+    }
+
     public function test_callback_completes_login_with_valid_code_and_establishes_session(): void
     {
         [$state, $nonce] = $this->startLoginFlow();

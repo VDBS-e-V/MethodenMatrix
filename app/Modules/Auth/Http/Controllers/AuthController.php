@@ -24,12 +24,25 @@ final class AuthController extends Controller
         private readonly PortalSession $portalSession,
     ) {}
 
-    /** Startet den Autorisierungscode-Fluss mit PKCE S256, state und nonce. */
+    /**
+     * Startet den Autorisierungscode-Fluss mit PKCE S256, state und nonce.
+     * Ist das Vereinsportal (bzw. dessen Discovery-Dokument) schon hier
+     * nicht erreichbar, führt das fail-closed zu einer allgemeinen
+     * Fehlermeldung statt zu einem rohen Serverfehler (siehe DECISIONS.md).
+     */
     public function login(): RedirectResponse
     {
         $state = Pkce::generateState();
         $nonce = Pkce::generateNonce();
         $codeVerifier = Pkce::generateCodeVerifier();
+
+        try {
+            $authorizationUrl = $this->client->authorizationUrl($state, $nonce, Pkce::codeChallengeFor($codeVerifier));
+        } catch (OidcException $e) {
+            Log::warning('Vereinsportal-Anmeldung: Portal beim Start des Anmeldevorgangs nicht erreichbar.', ['message' => $e->getMessage()]);
+
+            return redirect()->route('home')->with('auth_error', 'Das Vereinsportal ist gerade nicht erreichbar. Bitte später erneut versuchen.');
+        }
 
         $this->portalSession->startFlow([
             'state' => $state,
@@ -37,9 +50,7 @@ final class AuthController extends Controller
             'code_verifier' => $codeVerifier,
         ]);
 
-        return redirect()->away(
-            $this->client->authorizationUrl($state, $nonce, Pkce::codeChallengeFor($codeVerifier))
-        );
+        return redirect()->away($authorizationUrl);
     }
 
     /**
