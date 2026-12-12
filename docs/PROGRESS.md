@@ -179,6 +179,20 @@ Projektverantwortlichen, siehe DECISIONS.md (2026-12-13, "M02/M03
 | Frontend (`Methods/Index`, `Methods/Drafts`, `Methods/Show`, `Methods/Edit`, `RichTextEditor`) | implementiert | 2026-12-13 | Rich-Text-Editor mit Quill (Begründung/Lizenz in DECISIONS.md). `Methods/Edit.jsx`: Pflichtfeld-Eingaben, Sperr-Token wird bei jedem Speichern mitgeschickt, ein Sperrkonflikt wird als Fehlermeldung angezeigt statt die fremde Änderung still zu überschreiben, automatisches Zwischenspeichern alle 20 Sekunden, Historie mit Wiederherstellen-Aktion je zugreifbarem Stand. **Bekannte Einschränkung:** kein eigener Toolbar-Button zum WYSIWYG-Neueinfügen von Tabellen (Quills Tabellenunterstützung ist noch experimentell); vom Sanitizer bereits erlaubte, anderweitig eingefügte Tabellen-HTML wird aber korrekt dargestellt. Ebenfalls noch offen (nicht Teil dieser Teilauslieferung, aus einer früheren M02-Untersuchung bekannt): die `auth_error`-Session-Flash wird im Frontend nirgends angezeigt, und `Navigation.jsx` spiegelt keinen angemeldeten Zustand. |
 | Testpaket (`tests/Feature/Methods/MethodLifecycleAcceptanceTest.php`) | implementiert, **Ausführung ausstehend** | 2026-12-13 | Deckt laut ACCEPTANCE_TESTS.md M03/M04: fremder Entwurf wird als 404 ausgeliefert; Zugriff auf fremden Entwurf endet sofort bei Rollenentzug (kein anfrageübergreifender Cache); mehrfaches Veröffentlichen hält den jeweils vorherigen Stand 60 Tage wiederherstellbar; ein abgelaufener historischer Stand ist weder zugreifbar noch wiederherstellbar; ein unvollständiger Entwurf ist speicherbar, aber nicht veröffentlichbar; ein veraltetes Sperr-Token wird abgelehnt statt eine fremde Änderung still zu überschreiben. Neuer Helfer `tests/Concerns/ActsAsPortalUser.php` (wiederverwendbarer Login-Fluss gegen ein simuliertes Portal, analog zu `LoginTest.php`). **Wichtig (AGENTS.md "keine erfundenen Testergebnisse"):** Die Agent-Sandbox kann `composer install`/`composer update` nicht ausführen (Packagist-403, siehe frühere PROGRESS.md-Einträge) – `vendor/` enthält daher noch nicht `symfony/html-sanitizer` lokal, Pint/Larastan/PHPUnit konnten in dieser Sitzung **nicht lokal ausgeführt werden**. Alle PHP-Dateien wurden mit `php -l` auf Syntaxfehler geprüft; `npm run build` und `npm run lint` liefen lokal erfolgreich durch. Die tatsächliche Testausführung erfolgt im nächsten CI-Lauf (GitHub Actions, voller Internetzugriff) – der reale Status wird nach diesem Lauf hier nachgetragen, nicht vorab behauptet. |
 
+**Erster realer CI-Lauf** ([49041817561](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49041817561)): zwei Gates rot.
+1. Pint (Code-Style): 6 echte Verstöße (`fully_qualified_strict_types`,
+   `new_with_parentheses`, `ordered_traits`) – behoben (Commit `f94e0c6`).
+2. **Abhängigkeits-/Lizenzprüfung (M01-A08), weiterhin offen:**
+   `quill@2.0.3` ist von CVE-2025-15056/GHSA-v3m3-f69x-jf25 betroffen
+   (XSS über die HTML-Export-Funktion), laut Advisory ohne gepatchte
+   Version. Mitigation im Code umgesetzt (Quill-`formats`-Allowlist ohne
+   `formula`/`video`, die betroffenen Blot-Typen), siehe DECISIONS.md. Der
+   Gate selbst bleibt dadurch aber rot, da er versionsbasiert prüft, nicht
+   codebasiert – **Entscheidung des Projektverantwortlichen ausstehend**,
+   ob eine gezielte Gate-Ausnahme ergänzt oder Quill ersetzt wird. Larastan
+   und PHPUnit (das neue M03-Testpaket) sind in diesem Lauf noch nicht
+   gelaufen/bestätigt, da der Pint-Schritt den Job zuerst abbrach.
+
 **Nächster Schritt:** Pull Request öffnen, CI abwarten, reale Testergebnisse
 hier eintragen. Solange kein grüner CI-Lauf vorliegt, gilt kein Punkt dieses
 Abschnitts als `getestet`. M03 gilt außerdem erst nach persönlicher Freigabe
