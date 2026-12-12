@@ -5,6 +5,8 @@ namespace App\Modules\Auth\Services;
 use App\Modules\Auth\Exceptions\OidcException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 /**
  * OIDC-Discovery-Dokument und Schlüsselliste (JWKS) des Vereinsportals.
@@ -29,9 +31,31 @@ final class OidcDiscoveryClient
             'vereinsportal:oidc:discovery:'.md5($this->baseUrl),
             self::CACHE_TTL_SECONDS,
             function (): array {
-                $response = Http::timeout(10)->get(rtrim($this->baseUrl, '/').'/.well-known/openid-configuration');
+                $url = rtrim($this->baseUrl, '/').'/.well-known/openid-configuration';
+
+                try {
+                    $response = Http::timeout(10)->get($url);
+                } catch (Throwable $exception) {
+                    // Nacharbeit (2026-12-12): Diagnose-Logging, da die generische
+                    // OidcException bislang nicht erkennen ließ, ob eine Verbindungs-
+                    // oder eine HTTP-Statusursache vorlag (siehe DECISIONS.md).
+                    Log::warning('Vereinsportal-Discovery: Verbindungsfehler.', [
+                        'url' => $url,
+                        'exception' => $exception::class,
+                        'message' => $exception->getMessage(),
+                    ]);
+
+                    throw new OidcException('Vereinsportal-Discovery-Dokument nicht erreichbar oder fehlerhaft.', previous: $exception);
+                }
 
                 if ($response->failed()) {
+                    Log::warning('Vereinsportal-Discovery: fehlerhafte HTTP-Antwort.', [
+                        'url' => $url,
+                        'status' => $response->status(),
+                        'headers' => $response->headers(),
+                        'body' => mb_substr($response->body(), 0, 2000),
+                    ]);
+
                     throw new OidcException('Vereinsportal-Discovery-Dokument nicht erreichbar oder fehlerhaft.');
                 }
 
