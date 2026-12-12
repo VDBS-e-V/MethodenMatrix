@@ -210,7 +210,8 @@ final class MethodLifecycleService
      * historische Stand selbst bleibt unveraendert in der Historie
      * erhalten, es entsteht eine neue veroeffentlichte Kopie.
      *
-     * @throws ValidationException
+     * @throws LogicException Wenn der Stand nicht historisch oder nicht
+     *                         (mehr) erreichbar ist.
      */
     public function restoreHistorical(MethodVersion $historical, string $portalUserSub): MethodVersion
     {

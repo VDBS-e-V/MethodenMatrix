@@ -31,19 +31,31 @@ class Method extends Model
         return $this->hasMany(MethodVersion::class);
     }
 
-    /** Hoechstens ein aktiver Entwurf je Methode (siehe Migration/O09/O10). */
+    /**
+     * Hoechstens ein aktiver Entwurf je Methode (siehe Migration/O09/O10).
+     *
+     * @return HasOne<MethodVersion, $this>
+     */
     public function draft(): HasOne
     {
         return $this->hasOne(MethodVersion::class)->where('status', MethodVersion::STATUS_DRAFT);
     }
 
-    /** Genau ein veroeffentlichter Stand je Methode. */
+    /**
+     * Genau ein veroeffentlichter Stand je Methode.
+     *
+     * @return HasOne<MethodVersion, $this>
+     */
     public function published(): HasOne
     {
         return $this->hasOne(MethodVersion::class)->where('status', MethodVersion::STATUS_PUBLISHED);
     }
 
-    /** Historische Staende, unabhaengig von ihrer 60-Tage-Erreichbarkeit. */
+    /**
+     * Historische Staende, unabhaengig von ihrer 60-Tage-Erreichbarkeit.
+     *
+     * @return HasMany<MethodVersion, $this>
+     */
     public function historicalVersions(): HasMany
     {
         return $this->hasMany(MethodVersion::class)
