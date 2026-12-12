@@ -4,6 +4,7 @@ namespace App\Modules\Methods\Services;
 
 use App\Modules\Methods\Exceptions\LockConflictException;
 use App\Modules\Methods\Models\MethodVersion;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
@@ -24,7 +25,7 @@ final class MethodLockService
      * fehl, wenn eine andere Person die Sperre gerade aktiv (nicht
      * abgelaufen) haelt und kein Admin-Override vorliegt.
      *
-     * @return array{token: string, expires_at: \Illuminate\Support\Carbon}
+     * @return array{token: string, expires_at: Carbon}
      */
     public function acquire(MethodVersion $draft, string $portalUserSub, bool $allowOverride = false): array
     {

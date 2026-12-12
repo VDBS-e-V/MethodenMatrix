@@ -8,6 +8,8 @@ use App\Modules\Methods\Models\Method;
 use App\Modules\Methods\Models\MethodVersion;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
+use LogicException;
 
 /**
  * F-03/F-04 Lebenszyklus einer Methode (M03): Entwurf anlegen/speichern,
@@ -121,7 +123,7 @@ final class MethodLifecycleService
      * historisch (60 Tage erreichbar), der Entwurf wird zum neuen
      * veroeffentlichten Stand.
      *
-     * @throws \Illuminate\Validation\ValidationException
+     * @throws ValidationException
      */
     public function publish(MethodVersion $draft, string $portalUserSub): MethodVersion
     {
@@ -196,7 +198,7 @@ final class MethodLifecycleService
     public function delete(Method $method): void
     {
         if (! $method->isArchived()) {
-            throw new \LogicException('Methode muss vor dem endgueltigen Loeschen archiviert werden.');
+            throw new LogicException('Methode muss vor dem endgueltigen Loeschen archiviert werden.');
         }
 
         $method->delete();
@@ -208,12 +210,12 @@ final class MethodLifecycleService
      * historische Stand selbst bleibt unveraendert in der Historie
      * erhalten, es entsteht eine neue veroeffentlichte Kopie.
      *
-     * @throws \Illuminate\Validation\ValidationException
+     * @throws ValidationException
      */
     public function restoreHistorical(MethodVersion $historical, string $portalUserSub): MethodVersion
     {
         if (! $historical->isHistorical() || ! $historical->isAccessible()) {
-            throw new \LogicException('Historischer Stand ist nicht (mehr) wiederherstellbar.');
+            throw new LogicException('Historischer Stand ist nicht (mehr) wiederherstellbar.');
         }
 
         return DB::transaction(function () use ($historical, $portalUserSub) {
