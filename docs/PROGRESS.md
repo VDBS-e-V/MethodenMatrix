@@ -131,12 +131,23 @@ davon war mit dem simulierten Portal (`Http::fake()`) sichtbar:
    Redeployment über das dort dokumentierte Update-Verfahren
    (`docs/68_WEBHOSTING.md` Abschnitt 7, `portal:update`) behoben – ohne
    eine Migration für das verwaiste Feature nachzubauen.
+4. **P1, behoben:** Nutzer meldete einen rohen 500 auf `GET /login`
+   (`App\Modules\Auth\Exceptions\OidcException: Vereinsportal-Discovery-
+   Dokument nicht erreichbar oder fehlerhaft.`), sobald das Portal beim
+   *Start* des Anmeldevorgangs nicht erreichbar war – `AuthController::
+   login()` fing das anders als `callback()` nicht ab. Ursache und Fix
+   siehe DECISIONS.md (2026-12-12). Branch
+   `fix/login-oidc-discovery-fehler`, PR ausstehend. **Verifikation
+   beschränkt sich bisher auf `php -l` und manuelle Prüfung** (keine CI in
+   der Agent-Sandbox ausgeführt); CI-Bestätigung und ggf. ein erneuter
+   realer Test stehen noch aus.
 
 **Nächster Schritt:** der reale Login-Test (M02-E05/E06/E07: Login über
 das Portal, Zustimmung, Callback, Dashboard mit korrekten
 Rollen/`contentAccess`, Abmeldung inkl. selektiver Portal-Abmeldung) muss
-nach dem Vereinsportal-Redeployment **erneut** durchgeführt werden – bisher
-noch nicht erfolgreich abgeschlossen, da er durch die drei oben genannten
+nach dem Vereinsportal-Redeployment und nach Merge von
+`fix/login-oidc-discovery-fehler` **erneut** durchgeführt werden – bisher
+noch nicht erfolgreich abgeschlossen, da er durch die vier oben genannten
 Probleme nacheinander unterbrochen wurde. Bis dieser Test real und
 erfolgreich durchlaufen ist, bleibt der Status dieses Abschnitts
 unverändert bei "blockiert zur Zwischen-Abnahme"; M02 gilt weiterhin nicht
