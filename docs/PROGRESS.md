@@ -97,6 +97,51 @@ steht noch aus** und folgt, sobald M02-E05/E06/E07 real durchgeführt
 wurden, siehe AGENTS.md ("Nach jedem Meilenstein... Erst nach persönlicher
 Freigabe des Projektverantwortlichen weiterarbeiten").
 
+### M02 – Befunde aus der realen Inbetriebnahme (Stand 2026-12-11)
+
+Der MethodenMatrix-OAuth-Client wurde zwischenzeitlich im Vereinsportal
+angelegt (siehe DECISIONS.md, 2026-12-10), das 0.2.0-Paket wurde real auf
+STRATO installiert, und der reale Login-Test (M02-E05/E06/E07) wurde
+begonnen. Dabei kamen drei reale, bisher unbekannte Probleme zutage – keines
+davon war mit dem simulierten Portal (`Http::fake()`) sichtbar:
+
+1. **P1, behoben:** `InvalidArgumentException: Auth guard [] is not
+   defined.` auf jeder Anfrage, sobald `SESSION_DRIVER=database` gesetzt
+   war (die in `.env.example` vorgesehene Einstellung). Ursache und Fix
+   siehe DECISIONS.md (2026-12-11) und `config/auth.php`/
+   `app/Modules/Auth/Support/NullUserProvider.php`. PR
+   [#12](https://github.com/VDBS-e-V/MethodenMatrix/pull/12), Commit
+   `801bf40`, CI-Lauf vollständig grün (PHP/Pint/Larastan, JS/React,
+   Abhängigkeits-/Lizenzprüfung), nach `main` gemergt. Neuer
+   Regressionstest `tests/Feature/SessionDatabaseDriverTest.php` deckt
+   diesen Fall künftig automatisiert ab.
+2. **Konfigurationsfehler, kein Code-Bug, vom Projektverantwortlichen
+   behoben:** `VEREINSPORTAL_BASE_URL` zeigte zunächst auf eine nicht
+   existierende Domain (`vereinsportal-test.vdb.schule` statt
+   `test-vereinsportal.vdb.schule`, Wortstellung vertauscht) –
+   `cURL error 6: Could not resolve host`. In der Produktions-`.env`
+   korrigiert.
+3. **P1, Ursache beim Vereinsportal (nicht MethodenMatrix), inzwischen
+   durch Redeployment behoben:** `/oauth/authorize` lieferte serverseitig
+   500 (`oauth_consents`-Tabelle fehlt). Durch Quellcode-Prüfung des
+   Vereinsportal-Repositories festgestellt, dass die Testinstanz Code
+   eines nie gemergten, verwaisten Branches ausführte, nicht `main` (siehe
+   DECISIONS.md, 2026-12-11, für die vollständige Herleitung). Durch
+   Auslösen von `build-release.yml` (`ref=main`) im Vereinsportal-Repo und
+   Redeployment über das dort dokumentierte Update-Verfahren
+   (`docs/68_WEBHOSTING.md` Abschnitt 7, `portal:update`) behoben – ohne
+   eine Migration für das verwaiste Feature nachzubauen.
+
+**Nächster Schritt:** der reale Login-Test (M02-E05/E06/E07: Login über
+das Portal, Zustimmung, Callback, Dashboard mit korrekten
+Rollen/`contentAccess`, Abmeldung inkl. selektiver Portal-Abmeldung) muss
+nach dem Vereinsportal-Redeployment **erneut** durchgeführt werden – bisher
+noch nicht erfolgreich abgeschlossen, da er durch die drei oben genannten
+Probleme nacheinander unterbrochen wurde. Bis dieser Test real und
+erfolgreich durchlaufen ist, bleibt der Status dieses Abschnitts
+unverändert bei "blockiert zur Zwischen-Abnahme"; M02 gilt weiterhin nicht
+als `freigegeben`.
+
 ## Freigaben
 
 | Meilenstein | Freigegeben am | Von |
