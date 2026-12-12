@@ -136,22 +136,32 @@ davon war mit dem simulierten Portal (`Http::fake()`) sichtbar:
    Dokument nicht erreichbar oder fehlerhaft.`), sobald das Portal beim
    *Start* des Anmeldevorgangs nicht erreichbar war – `AuthController::
    login()` fing das anders als `callback()` nicht ab. Ursache und Fix
-   siehe DECISIONS.md (2026-12-12). Branch
-   `fix/login-oidc-discovery-fehler`, PR ausstehend. **Verifikation
-   beschränkt sich bisher auf `php -l` und manuelle Prüfung** (keine CI in
-   der Agent-Sandbox ausgeführt); CI-Bestätigung und ggf. ein erneuter
-   realer Test stehen noch aus.
+   siehe DECISIONS.md (2026-12-12). PR [#16](https://github.com/VDBS-e-V/MethodenMatrix/pull/16),
+   CI vollständig grün, nach `main` gemergt (Commit `cc69ff0`); per
+   `workflow_dispatch` neu gebautes Release-Paket (Lauf
+   [49023816581](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49023816581))
+   auf STRATO eingespielt. **Fix im realen Betrieb bestätigt:**
+   `storage/logs/laravel.log` zeigt seitdem nur noch saubere
+   `WARNING`-Einträge ("Vereinsportal-Anmeldung: Portal beim Start des
+   Anmeldevorgangs nicht erreichbar.") statt des rohen 500ers.
+5. **Kein MethodenMatrix-Fehler, Ursache beim Vereinsportal:** Der reale
+   Login-Test blieb danach weiterhin erfolglos, weil
+   `https://test-vereinsportal.vdb.schule/.well-known/openid-configuration`
+   durchgehend mit 503 antwortet – der Antwortkörper ist die eigene
+   „Vorübergehend nicht verfügbar"-Wartungsseite des Vereinsportals, laut
+   Log seit mindestens 2026-12-12 16:39 bis mindestens 22:43 Uhr. Wird vom
+   Projektverantwortlichen geprüft (Zugriff auf Hosting/Verwaltung des
+   Test-Vereinsportals vorhanden).
 
 **Nächster Schritt:** der reale Login-Test (M02-E05/E06/E07: Login über
 das Portal, Zustimmung, Callback, Dashboard mit korrekten
 Rollen/`contentAccess`, Abmeldung inkl. selektiver Portal-Abmeldung) muss
-nach dem Vereinsportal-Redeployment und nach Merge von
-`fix/login-oidc-discovery-fehler` **erneut** durchgeführt werden – bisher
-noch nicht erfolgreich abgeschlossen, da er durch die vier oben genannten
-Probleme nacheinander unterbrochen wurde. Bis dieser Test real und
-erfolgreich durchlaufen ist, bleibt der Status dieses Abschnitts
-unverändert bei "blockiert zur Zwischen-Abnahme"; M02 gilt weiterhin nicht
-als `freigegeben`.
+**erneut** durchgeführt werden, sobald das Test-Vereinsportal wieder
+erreichbar ist (Punkt 5) – bisher noch nicht erfolgreich abgeschlossen, da
+er durch die fünf oben genannten Probleme nacheinander unterbrochen wurde.
+Bis dieser Test real und erfolgreich durchlaufen ist, bleibt der Status
+dieses Abschnitts unverändert bei "blockiert zur Zwischen-Abnahme"; M02
+gilt weiterhin nicht als `freigegeben`.
 
 ## Freigaben
 
