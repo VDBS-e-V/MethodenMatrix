@@ -152,14 +152,44 @@ davon war mit dem simulierten Portal (`Http::fake()`) sichtbar:
    Log seit mindestens 2026-12-12 16:39 bis mindestens 22:43 Uhr. Wird vom
    Projektverantwortlichen geprüft (Zugriff auf Hosting/Verwaltung des
    Test-Vereinsportals vorhanden).
+6. **Kein MethodenMatrix-Fehler, Ursache beim Vereinsportal, inzwischen
+   behoben:** Weitere Prüfung ergab, dass `test-vereinsportal.vdb.schule`
+   nicht nur vorübergehend down war, sondern inzwischen gar keine
+   separate Testinstanz mehr existiert – nur noch die Produktivinstanz
+   unter `https://vereinsportal.vdb.schule`. Mit Zustimmung des
+   Projektverantwortlichen (ausdrückliche Entscheidung: bewusst live
+   gegen die Produktivinstanz testen, dort ist bereits alles eingerichtet)
+   wurde `VEREINSPORTAL_BASE_URL`/`_CLIENT_ID`/`_CLIENT_SECRET`/
+   `_REDIRECT_URI` in der Produktions-`.env` entsprechend umgestellt
+   (reine Konfigurationsänderung auf dem Server, kein Code-/Repo-Änderung
+   nötig, da `config/services.php` diese Werte bereits ausschließlich aus
+   der Umgebung liest). Auch danach weiterhin 503 auf
+   `https://vereinsportal.vdb.schule/.well-known/openid-configuration`
+   (bestätigt per `storage/logs/laravel.log`, Einträge bis 2026-12-13
+   00:07 Uhr) – obwohl der Projektverantwortliche dieselbe URL im eigenen
+   Browser (auch im privaten/Inkognito-Fenster) durchgehend mit gültigem
+   JSON abrufen konnte. Das zugehörige Vereinsportal-eigene
+   `storage/logs/laravel.log` zeigte zu diesen Zeitpunkten **keinen**
+   neuen Eintrag (letzter Eintrag weiterhin 2026-12-12 14:56 Uhr, der
+   `oauth_consents`-Befund von Punkt 3/DECISIONS.md 2026-12-11) – ein
+   typisches Zeichen dafür, dass eine Anfrage bereits durch Laravels
+   Wartungsmodus abgefangen wurde, bevor sie protokolliert werden konnte.
+   Auf Rückfrage bestätigt: Die Vereinsportal-Produktivinstanz **war
+   tatsächlich im Wartungsmodus** (`php artisan down` bzw. vorhandene
+   `storage/framework/down`-Datei), vermutlich von vorheriger
+   Wartungsarbeit übrig geblieben. Nach Beenden des Wartungsmodus durch
+   den Projektverantwortlichen („Fehler gelöst") ist die reale
+   Discovery-Erreichbarkeit nicht mehr Gegenstand dieses Befunds; der
+   nächste reale Login-Test steht aus.
 
 **Nächster Schritt:** der reale Login-Test (M02-E05/E06/E07: Login über
 das Portal, Zustimmung, Callback, Dashboard mit korrekten
 Rollen/`contentAccess`, Abmeldung inkl. selektiver Portal-Abmeldung) muss
-**erneut** durchgeführt werden, sobald das Test-Vereinsportal wieder
-erreichbar ist (Punkt 5) – bisher noch nicht erfolgreich abgeschlossen, da
-er durch die fünf oben genannten Probleme nacheinander unterbrochen wurde.
-Bis dieser Test real und erfolgreich durchlaufen ist, bleibt der Status
+**erneut** durchgeführt werden, jetzt gegen die Produktivinstanz
+(`vereinsportal.vdb.schule`, siehe Punkt 6) und nach deren Beendigung des
+Wartungsmodus – bisher noch nicht erfolgreich abgeschlossen, da er durch
+die sechs oben genannten Probleme nacheinander unterbrochen wurde. Bis
+dieser Test real und erfolgreich durchlaufen ist, bleibt der Status
 dieses Abschnitts unverändert bei "blockiert zur Zwischen-Abnahme"; M02
 gilt weiterhin nicht als `freigegeben`.
 
