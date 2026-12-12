@@ -98,8 +98,17 @@ class LoginTest extends TestCase
      */
     public function test_login_handles_unreachable_discovery_document_gracefully(): void
     {
+        // Eigener Issuer-Host statt self::ISSUER: Http::fake() lässt die in
+        // setUp() zuerst registrierte Erfolgsantwort für self::ISSUER sonst
+        // unverändert gewinnen (früheste passende Stub-Registrierung zählt),
+        // ein zweiter Http::fake()-Aufruf für dieselbe URL würde sie nicht
+        // überschreiben.
+        $downIssuer = 'https://portal-unreachable.example.test';
+
+        config(['services.vereinsportal.base_url' => $downIssuer]);
+
         Http::fake([
-            self::ISSUER.'/.well-known/openid-configuration' => Http::response(status: 503),
+            $downIssuer.'/.well-known/openid-configuration' => Http::response(status: 503),
         ]);
 
         $response = $this->get('/login');
