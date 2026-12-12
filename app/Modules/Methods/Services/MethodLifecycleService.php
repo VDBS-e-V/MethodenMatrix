@@ -60,7 +60,7 @@ final class MethodLifecycleService
 
             if ($existing !== null) {
                 if ($existing->created_by !== $portalUserSub && ! RoleAuthorizer::canManageForeignDrafts($roles)) {
-                    throw new ForeignDraftException();
+                    throw new ForeignDraftException;
                 }
 
                 return $existing;

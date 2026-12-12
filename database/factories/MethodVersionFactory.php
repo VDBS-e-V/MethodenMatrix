@@ -6,6 +6,7 @@ use App\Modules\Methods\Models\Method;
 use App\Modules\Methods\Models\MethodVersion;
 use App\Modules\ReferenceData\Models\Phase;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 /** @extends Factory<MethodVersion> */
 class MethodVersionFactory extends Factory
@@ -64,7 +65,7 @@ class MethodVersionFactory extends Factory
     {
         return $this->state(fn () => [
             'locked_by' => $by ?? $this->faker->uuid(),
-            'lock_token' => $token ?? (string) \Illuminate\Support\Str::uuid(),
+            'lock_token' => $token ?? (string) Str::uuid(),
             'locked_at' => now(),
             'lock_expires_at' => now()->addMinutes(MethodVersion::LOCK_TIMEOUT_MINUTES),
         ]);

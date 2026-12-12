@@ -30,6 +30,15 @@ export default function RichTextEditor({ value, onChange, uploadUrl, disabled = 
         const quill = new Quill(containerRef.current, {
             theme: 'snow',
             readOnly: disabled,
+            // CVE-2025-15056 / GHSA-v3m3-f69x-jf25 (siehe docs/DECISIONS.md):
+            // die 'formula'- und 'video'-Blots von Quill 2.0.3 geben beim
+            // HTML-Export ungeschuetzte, nutzersteuerbare Werte zurueck
+            // (XSS) - es gibt bislang keine gepatchte Version. Da weder
+            // Toolbar noch Pflichtenheft diese Formate verlangen, werden
+            // sie hier per Allowlist vollstaendig deaktiviert (auch fuer
+            // Zwischenablage-Einfuegungen, nicht nur die Toolbar), statt
+            // nur den Toolbar-Button wegzulassen.
+            formats: ['header', 'bold', 'italic', 'underline', 'list', 'link', 'image'],
             modules: {
                 toolbar: {
                     container: [

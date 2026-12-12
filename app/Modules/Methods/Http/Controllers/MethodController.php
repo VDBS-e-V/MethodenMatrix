@@ -12,6 +12,7 @@ use App\Modules\Methods\Services\MethodLifecycleService;
 use App\Modules\Methods\Services\MethodLockService;
 use App\Modules\ReferenceData\Models\Phase;
 use App\Modules\ReferenceData\Models\SocialForm;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -19,6 +20,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use LogicException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -233,7 +235,7 @@ class MethodController extends Controller
 
         try {
             $this->lifecycle->delete($method);
-        } catch (\LogicException $e) {
+        } catch (LogicException $e) {
             return back()->withErrors(['method' => $e->getMessage()]);
         }
 
@@ -251,7 +253,7 @@ class MethodController extends Controller
 
         try {
             $this->lifecycle->restoreHistorical($version, $sub);
-        } catch (\LogicException $e) {
+        } catch (LogicException $e) {
             return back()->withErrors(['version' => $e->getMessage()]);
         }
 
@@ -267,7 +269,7 @@ class MethodController extends Controller
      * wenig direkt/unauthentifiziert erreichbar sein duerfen wie der Text
      * selbst. Ausgeliefert ausschliesslich ueber {@see showImage()}.
      */
-    public function uploadImage(Request $request, Method $method): \Illuminate\Http\JsonResponse
+    public function uploadImage(Request $request, Method $method): JsonResponse
     {
         $sub = $this->sub($request);
         $roles = $this->roles($request);

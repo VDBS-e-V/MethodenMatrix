@@ -25,7 +25,7 @@ final class HtmlSanitizerService
     {
         $appHost = (string) parse_url((string) config('app.url'), PHP_URL_HOST);
 
-        $config = (new HtmlSanitizerConfig())
+        $config = (new HtmlSanitizerConfig)
             // Deckt Grundformatierung (p, br, strong, em, u, blockquote,
             // Listen ul/ol/li, Ueberschriften h1-h6, Links a) sicher ab;
             // Skripte/Styles/Event-Handler werden dabei stets entfernt.

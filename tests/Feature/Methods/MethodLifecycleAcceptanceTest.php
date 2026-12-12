@@ -20,8 +20,8 @@ use Tests\TestCase;
  */
 class MethodLifecycleAcceptanceTest extends TestCase
 {
-    use RefreshDatabase;
     use ActsAsPortalUser;
+    use RefreshDatabase;
 
     protected function setUp(): void
     {

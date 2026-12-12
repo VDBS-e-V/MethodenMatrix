@@ -55,7 +55,7 @@ final class MethodLockService
     public function assertTokenValid(MethodVersion $draft, string $token): void
     {
         if ($draft->lock_token === null || ! hash_equals($draft->lock_token, $token)) {
-            throw new LockConflictException();
+            throw new LockConflictException;
         }
     }
 
