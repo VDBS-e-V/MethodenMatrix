@@ -17,6 +17,11 @@ on:
         description: 'Kurze Begruendung fuer den PR-Titel/-Text'
         required: true
         type: string
+      ref:
+        description: 'Feature-Branch mit bereits geaenderter composer.json (leer = main; Ergebnis wird dann als eigener PR gegen main vorgeschlagen statt direkt zurueckgeschrieben)'
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: write
@@ -29,6 +34,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref != '' && inputs.ref || github.ref }}
 
       - name: PHP einrichten
         uses: shivammathur/setup-php@v2
@@ -40,7 +47,7 @@ jobs:
       - name: composer update
         run: composer update ${{ inputs.packages }} --with-all-dependencies --prefer-dist --no-interaction --no-progress
 
-      - name: Pull Request mit aktualisiertem composer.lock oeffnen
+      - name: composer.lock committen (direkt auf Feature-Branch oder als eigener PR gegen main)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -49,19 +56,33 @@ jobs:
             echo "composer.lock unveraendert - nichts zu tun."
             exit 0
           fi
-          BRANCH="chore/composer-update-$(date +%Y%m%d%H%M%S)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b "$BRANCH"
-          git add composer.lock
-          git commit -m "chore: composer.lock aktualisieren" \
-            -m "${{ inputs.reason }}" \
-            -m "Erzeugt durch manuellen Lauf von .github/workflows/composer-update.yml (Packagist in der Agent-Sandbox blockiert)." \
-            -m "Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>" \
-            -m "Claude-Session: https://claude.ai/code/session_01GnsfoKYi6GipMocPkpmpDx"
-          git push origin "$BRANCH"
-          gh pr create \
-            --title "chore: composer.lock aktualisieren (${{ inputs.packages }})" \
-            --body "$(printf '%s\n\nErzeugt durch manuellen Lauf von `composer-update.yml` (Packagist in der Agent-Sandbox blockiert).\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nhttps://claude.ai/code/session_01GnsfoKYi6GipMocPkpmpDx' "${{ inputs.reason }}")" \
-            --base main \
-            --head "$BRANCH"
+
+          if [ -n "${{ inputs.ref }}" ]; then
+            # Feature-Branch ist bereits ein eigener, in Arbeit befindlicher PR:
+            # Lock-Update direkt dorthin zurueckschreiben statt einen weiteren,
+            # separaten PR zu eroeffnen.
+            git add composer.lock
+            git commit -m "chore: composer.lock aktualisieren" \
+              -m "${{ inputs.reason }}" \
+              -m "Erzeugt durch manuellen Lauf von .github/workflows/composer-update.yml (Packagist in der Agent-Sandbox blockiert)." \
+              -m "Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>" \
+              -m "Claude-Session: https://claude.ai/code/session_01GnsfoKYi6GipMocPkpmpDx"
+            git push origin HEAD:${{ inputs.ref }}
+          else
+            BRANCH="chore/composer-update-$(date +%Y%m%d%H%M%S)"
+            git checkout -b "$BRANCH"
+            git add composer.lock
+            git commit -m "chore: composer.lock aktualisieren" \
+              -m "${{ inputs.reason }}" \
+              -m "Erzeugt durch manuellen Lauf von .github/workflows/composer-update.yml (Packagist in der Agent-Sandbox blockiert)." \
+              -m "Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>" \
+              -m "Claude-Session: https://claude.ai/code/session_01GnsfoKYi6GipMocPkpmpDx"
+            git push origin "$BRANCH"
+            gh pr create \
+              --title "chore: composer.lock aktualisieren (${{ inputs.packages }})" \
+              --body "$(printf '%s\n\nErzeugt durch manuellen Lauf von `composer-update.yml` (Packagist in der Agent-Sandbox blockiert).\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nhttps://claude.ai/code/session_01GnsfoKYi6GipMocPkpmpDx' "${{ inputs.reason }}")" \
+              --base main \
+              --head "$BRANCH"
+          fi
