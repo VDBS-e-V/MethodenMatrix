@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Modules\Auth\Support\RoleAuthorizer;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -48,6 +49,11 @@ class HandleInertiaRequests extends Middleware
      * Sperren-Konflikthinweis in MethodController::update(). `errors`
      * selbst wird bereits von Inertia\Middleware::share() bereitgestellt.
      *
+     * `auth.user.canManage` (M04): abgeleitet aus `RoleAuthorizer::contentAccess()`,
+     * damit die Navigation Verwaltungs-Links (z. B. Referenzdaten) nur für
+     * Verwaltungsrollen zeigt, ohne die Rollenlogik ein zweites Mal in JS
+     * nachzubilden.
+     *
      * `auth_error` (M02): Fehlermeldung aus den `with('auth_error', ...)`-
      * Flashes in AuthController/RequiresPortalSession (z. B. "Sitzung
      * abgelaufen", "Anmeldung abgebrochen") – ohne diesen Share blieben
@@ -68,9 +74,16 @@ class HandleInertiaRequests extends Middleware
                         return null;
                     }
 
+                    $roles = array_values(array_filter((array) ($portalUser['roles'] ?? []), 'is_string'));
+
                     return [
                         'name' => is_string($portalUser['name'] ?? null) ? $portalUser['name'] : null,
-                        'roles' => array_values(array_filter((array) ($portalUser['roles'] ?? []), 'is_string')),
+                        'roles' => $roles,
+                        // M04: zentrale Verwaltungsseiten (Phasen/Sozialformen) nur
+                        // für Verwaltungsrollen in der Navigation verlinken; dieselbe
+                        // Rollenlogik wie serverseitig (RoleAuthorizer), nicht separat
+                        // in JS nachgebildet – vermeidet abweichende Mappings.
+                        'canManage' => RoleAuthorizer::contentAccess($roles) === RoleAuthorizer::ACCESS_MANAGE,
                     ];
                 },
             ],
