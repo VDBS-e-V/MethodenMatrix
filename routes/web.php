@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Installer\InstallerController;
 use App\Http\Controllers\PublicPageController;
+use App\Http\Controllers\Update\UpdateController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -48,4 +49,26 @@ Route::prefix('install')->name('installer.')->group(function () {
     Route::post('/portal', [InstallerController::class, 'savePortalConfiguration'])->name('portal.save');
 
     Route::get('/finish', [InstallerController::class, 'showFinish'])->name('finish');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Browser-Update-Assistent (M08)
+|--------------------------------------------------------------------------
+|
+| Eigenes, wiederverwendbares Zugangsgeheimnis (App\Support\Update\
+| UpdateSecret) - unabhängig vom normalen Vereinsportal-SSO, da ein
+| Update auch bei einer teilweise funktionsunfähigen Instanz (z. B.
+| fehlende Migrationen, siehe docs/DECISIONS.md "M04 (Produktivfehler,
+| Migration)") erreichbar bleiben muss.
+|
+*/
+Route::prefix('update')->name('update.')->group(function () {
+    Route::get('/', [UpdateController::class, 'showSecretForm'])->name('start');
+    Route::post('/secret', [UpdateController::class, 'verifySecret'])->name('secret.verify');
+
+    Route::get('/dashboard', [UpdateController::class, 'showDashboard'])->name('dashboard');
+    Route::post('/migrations/run', [UpdateController::class, 'runPendingMigrations'])->name('migrations.run');
+    Route::post('/maintenance/enable', [UpdateController::class, 'enableMaintenanceMode'])->name('maintenance.enable');
+    Route::post('/maintenance/disable', [UpdateController::class, 'disableMaintenanceMode'])->name('maintenance.disable');
 });
