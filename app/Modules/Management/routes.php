@@ -19,4 +19,5 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['web', RequiresPortalSession::class])->name('management.')->group(function () {
     Route::get('/verwaltung', [ManagementController::class, 'index'])->name('index');
     Route::get('/verwaltung/archiv', [ManagementController::class, 'archivedMethods'])->name('archived');
+    Route::put('/verwaltung/anhang-groessenlimit', [ManagementController::class, 'updateAttachmentSettings'])->name('attachment-settings.update');
 });

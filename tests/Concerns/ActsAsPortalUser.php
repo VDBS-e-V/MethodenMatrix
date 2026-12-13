@@ -39,6 +39,25 @@ trait ActsAsPortalUser
      */
     private array $currentPortalUserinfo = [];
 
+    /**
+     * Haelt die Token-Antwort des *aktuellen* Anmeldevorgangs; von der
+     * token-Fake-Closure unten live gelesen (siehe fakePortal()). Wird von
+     * loginAsPortalUser() vor jedem Autorisierungscode-Tausch aktualisiert.
+     *
+     * Wichtig: Http::fake() ist additiv und bei mehrfacher Registrierung
+     * derselben URL gewinnt immer der ZUERST registrierte Stub (siehe
+     * fakePortal()). Ein zweiter loginAsPortalUser()-Aufruf im selben Test
+     * (z. B. Download-/PDF-Sichtbarkeitstests mit zwei Personen) wuerde bei
+     * einem erneuten Http::fake() fuer die token-URL also weiterhin die
+     * ERSTE Antwort (mit dem ID-Token des ersten Logins) bekommen - dessen
+     * `nonce` passt dann nicht mehr zum zweiten Anmeldevorgang und der
+     * Callback schlaegt faelschlich fehl. Deshalb - wie bei userinfo - nur
+     * EINMAL faken und den Zustand per Closure live auslesen.
+     *
+     * @var array<string, mixed>
+     */
+    private array $currentPortalTokenResponse = [];
+
     protected function fakePortal(): void
     {
         config([
@@ -68,6 +87,9 @@ trait ActsAsPortalUser
             self::PORTAL_ISSUER.'/.well-known/jwks.json' => Http::response($this->portalJwks),
             self::PORTAL_ISSUER.'/oauth/userinfo' => function () {
                 return Http::response($this->currentPortalUserinfo);
+            },
+            self::PORTAL_ISSUER.'/oauth/token' => function () {
+                return Http::response($this->currentPortalTokenResponse);
             },
         ]);
     }
@@ -102,17 +124,16 @@ trait ActsAsPortalUser
             'exp' => now()->addMinutes(5)->timestamp,
         ], $this->portalPrivateKey, 'RS256', 'test-key-1');
 
-        // Nur den Token-Endpunkt (pro Login mit neuem id_token) erneut
-        // faken - die URL unterscheidet sich von userinfo, daher kein
-        // "erster Stub gewinnt"-Konflikt mit der Closure aus fakePortal().
-        Http::fake([
-            self::PORTAL_ISSUER.'/oauth/token' => Http::response([
-                'access_token' => 'test-access-token-'.$sub,
-                'refresh_token' => 'test-refresh-token-'.$sub,
-                'id_token' => $idToken,
-                'expires_in' => 3600,
-            ]),
-        ]);
+        // Wie bei userinfo: nur den Zustand aktualisieren, den die in
+        // fakePortal() einmalig registrierte Closure live ausliest - ein
+        // erneutes Http::fake() fuer dieselbe URL wuerde (additiv, "erster
+        // Stub gewinnt") bei einem zweiten Login im selben Test ignoriert.
+        $this->currentPortalTokenResponse = [
+            'access_token' => 'test-access-token-'.$sub,
+            'refresh_token' => 'test-refresh-token-'.$sub,
+            'id_token' => $idToken,
+            'expires_in' => 3600,
+        ];
 
         $this->get('/auth/callback?'.http_build_query(['code' => 'test-code-'.$sub, 'state' => $state]))
             ->assertRedirect('/dashboard');

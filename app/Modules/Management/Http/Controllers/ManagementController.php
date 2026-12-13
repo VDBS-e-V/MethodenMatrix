@@ -7,22 +7,30 @@ use App\Modules\Auth\Support\InteractsWithPortalUser;
 use App\Modules\Auth\Support\RoleAuthorizer;
 use App\Modules\Methods\Models\Method;
 use App\Modules\Methods\Models\MethodVersion;
+use App\Modules\Methods\Services\AttachmentSettingsService;
 use App\Modules\ReferenceData\Models\Phase;
 use App\Modules\ReferenceData\Models\WorkshopSeries;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use InvalidArgumentException;
 
 /**
  * F-05 Zentrale Verwaltungsübersicht (M04, siehe README.md dieses
  * Moduls). Reine Aggregation/Navigation - Aktionen auf archivierten
  * Methoden (wiederherstellen/endgueltig loeschen) laufen bewusst ueber
  * die bereits bestehenden `MethodController`-Routen (`methods.unarchive`/
- * `methods.destroy`) statt hier dupliziert zu werden.
+ * `methods.destroy`) statt hier dupliziert zu werden. Seit M06 zusaetzlich
+ * das einzige administrierbare F-07-Groessenlimit (PROJECT_SPEC.md
+ * Abschnitt 8) - keine vollwertige "technische Einstellungen"-Oberflaeche
+ * (die ist laut ROADMAP.md erst M08), sondern genau dieser eine Wert.
  */
 class ManagementController extends Controller
 {
     use InteractsWithPortalUser;
+
+    public function __construct(private readonly AttachmentSettingsService $attachmentSettings) {}
 
     public function index(Request $request): Response
     {
@@ -58,7 +66,25 @@ class ManagementController extends Controller
                 'archivedMethods' => Method::query()->archived()->count(),
             ],
             'recentlyEdited' => $recentlyEdited,
+            'attachmentMaxSizeMb' => round($this->attachmentSettings->maxSizeBytes() / (1024 * 1024), 1),
         ]);
+    }
+
+    public function updateAttachmentSettings(Request $request): RedirectResponse
+    {
+        $this->ensureManager($this->roles($request));
+
+        $data = $request->validate([
+            'max_size_mb' => ['required', 'numeric', 'min:0.1', 'max:50'],
+        ]);
+
+        try {
+            $this->attachmentSettings->setMaxSizeBytes((int) ($data['max_size_mb'] * 1024 * 1024));
+        } catch (InvalidArgumentException $e) {
+            return back()->withErrors(['max_size_mb' => $e->getMessage()]);
+        }
+
+        return back()->with('status', 'Größenlimit gespeichert.');
     }
 
     public function archivedMethods(Request $request): Response
