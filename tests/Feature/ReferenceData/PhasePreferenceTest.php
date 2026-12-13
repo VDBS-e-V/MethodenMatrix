@@ -68,21 +68,29 @@ class PhasePreferenceTest extends TestCase
         $a = Phase::factory()->create(['sort_order' => 1]);
         $b = Phase::factory()->create(['sort_order' => 2]);
 
+        // Zwei unabhaengige Konten in derselben Sitzung simuliert: ein
+        // zweiter echter Login-Durchlauf (loginAsPortalUser) wuerde die
+        // Session per PortalSession::storeTokens()/session()->migrate()
+        // ein zweites Mal rotieren - changePortalUserRoles() aendert
+        // stattdessen nur den von der userinfo()-Fake-Closure gemeldeten
+        // `sub`, ohne den Session-/Token-Zustand neu aufzubauen (siehe
+        // ActsAsPortalUser), und reicht dafuer aus: RequiresPortalSession
+        // liest Rollen/`sub` ohnehin bei jeder Anfrage frisch aus userinfo().
         $this->loginAsPortalUser('sub-one', ['team']);
         $this->put('/meine-phasenreihenfolge', ['orderedIds' => [$b->id, $a->id]])
             ->assertSessionHasNoErrors();
 
-        $this->loginAsPortalUser('sub-two', ['team']);
+        $this->changePortalUserRoles('sub-two', ['team']);
         $this->put('/meine-phasenreihenfolge', ['orderedIds' => [$a->id, $b->id]])
             ->assertSessionHasNoErrors();
 
-        $this->loginAsPortalUser('sub-one', ['team']);
+        $this->changePortalUserRoles('sub-one', ['team']);
         $this->get('/meine-phasenreihenfolge')->assertInertia(fn ($page) => $page
             ->where('phases.0.id', $b->id)
             ->where('phases.1.id', $a->id)
         );
 
-        $this->loginAsPortalUser('sub-two', ['team']);
+        $this->changePortalUserRoles('sub-two', ['team']);
         $this->get('/meine-phasenreihenfolge')->assertInertia(fn ($page) => $page
             ->where('phases.0.id', $a->id)
             ->where('phases.1.id', $b->id)
@@ -134,10 +142,12 @@ class PhasePreferenceTest extends TestCase
         $this->loginAsPortalUser('sub-one', ['team']);
         $this->put('/meine-phasenreihenfolge', ['orderedIds' => [$b->id, $a->id]]);
 
-        $this->loginAsPortalUser('sub-admin', ['administration']);
+        // Rollenwechsel statt zweitem Login (siehe Kommentar in
+        // test_saving_a_custom_order_is_independent_per_account()).
+        $this->changePortalUserRoles('sub-admin', ['administration']);
         $this->delete("/referenzdaten/phasen/{$b->id}")->assertSessionHasNoErrors();
 
-        $this->loginAsPortalUser('sub-one', ['team']);
+        $this->changePortalUserRoles('sub-one', ['team']);
         $this->get('/meine-phasenreihenfolge')->assertInertia(fn ($page) => $page
             ->has('phases', 1)
             ->where('phases.0.id', $a->id)
@@ -152,11 +162,11 @@ class PhasePreferenceTest extends TestCase
         $this->loginAsPortalUser('sub-one', ['team']);
         $this->put('/meine-phasenreihenfolge', ['orderedIds' => [$a->id, $b->id]]);
 
-        $this->loginAsPortalUser('sub-admin', ['administration']);
+        $this->changePortalUserRoles('sub-admin', ['administration']);
         $this->patch('/referenzdaten/phasen/reihenfolge', ['orderedIds' => [$b->id, $a->id]])
             ->assertSessionHasNoErrors();
 
-        $this->loginAsPortalUser('sub-one', ['team']);
+        $this->changePortalUserRoles('sub-one', ['team']);
         $this->get('/meine-phasenreihenfolge')->assertInertia(fn ($page) => $page
             ->where('phases.0.id', $a->id)
             ->where('phases.1.id', $b->id)
