@@ -486,7 +486,7 @@ docs/DECISIONS.md M04/M05/M06-Planung).
 
 | Unterfeature | Status | Datum | Notiz |
 |---|---|---|---|
-| Suche | implementiert | 2026-12-13 | PR folgt (Branch `feature/m05-suche`, Basis: Branch der Verwaltungsübersicht). Lokal `php -l`, `npm run lint`/`npm run build` fehlerfrei; Pint/Larastan/PHPUnit über den echten CI-Lauf nach dem Push. |
+| Suche | getestet | 2026-12-13 | PR #26 (Branch `feature/m05-suche`, Basis: PR #25). CI grün nach vier Fix-Zyklen (Larastan `return.type`/Collection-Invarianz, Pint Docblock-Typ): https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49053644785 – Pint, Larastan, PHPUnit 94/94 (695 Assertions), Abhängigkeits-/Lizenzprüfung, JS/React alle bestanden. Noch nicht gemerged. |
 | Startseite | offen | | |
 
 ### Suche – Details
@@ -518,5 +518,9 @@ docs/DECISIONS.md M04/M05/M06-Planung).
   Workshop-Reihen-Filter, bevorzugte Ansicht lesen/speichern/
   validieren).
 
-**Nächster Schritt:** CI abwarten und bei Bedarf nachbessern, danach
-Startseite (zweites M05-Unterfeature).
+PR #26 geöffnet (Basis: PR #25), CI nach vier Fix-Zyklen vollständig
+grün (Pint, Larastan, PHPUnit 94/94 bestanden/695 Assertions,
+Abhängigkeits-/Lizenzprüfung, JS/React), mit CI-Link kommentiert, noch
+nicht gemerged.
+
+**Nächster Schritt:** Startseite (zweites M05-Unterfeature).
