@@ -30,5 +30,21 @@ Seit M04 ergänzt um:
   Berechtigungscache-Verletzung (SSO_CONTRACT.md), da reine
   Anzeigepräferenz ohne Sicherheitsrelevanz.
 
-Workshop-Reihen folgen als separates Unterfeature (siehe docs/PROGRESS.md
-M04-Abschnitt).
+- **Workshop-Reihen** (`WorkshopSeriesController`, `WorkshopSeriesService`,
+  `/workshop-reihen`): Name Pflicht, Beschreibung optional. Übersicht
+  (Karten mit Methodenanzahl) und Detailseite (nach Phasen gruppierte
+  Methoden, leere Phasen ausgeblendet, zentrale Phasenreihenfolge) für
+  jede authentifizierte Person lesbar; Anlegen/Ändern/Löschen,
+  Methodenzuordnung und Qualifikationsmapping nur für Verwaltungsrollen.
+  Zuordnung Methode <-> Reihe (`method_workshop_series`) ist eine
+  Eigenschaft der Methode als Ganzes, nicht eines einzelnen
+  Entwurfs-/Veröffentlichungsstands. Qualifikationsmapping
+  (`workshop_series_qualifications`, docs/OPEN_QUESTIONS.md O11) rein
+  manuell (Portal-Qualifikations-ID + optionale Anzeigebezeichnung),
+  **ohne** Live-Abgleich gegen den Portal-Qualifikationskatalog – das
+  würde den bei M02 bewusst nicht angefragten Scope
+  `qualifications.catalog.read` benötigen (siehe docs/DECISIONS.md).
+  Zuordnung ausschließlich von der Reihen-Detailseite aus; die
+  spiegelbildliche Zuordnung direkt von der Methodenseite aus
+  (PROJECT_SPEC.md: "Zuordnung von Methode oder Reihe aus möglich") ist
+  als eigene, kleinere Ergänzung in docs/PROGRESS.md vorgemerkt.
