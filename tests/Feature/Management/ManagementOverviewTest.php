@@ -143,4 +143,30 @@ class ManagementOverviewTest extends TestCase
             ->where('methods.0.title', 'Nur Entwurf')
         );
     }
+
+    /** F-07 Anhänge (M06): einziges administrierbares Größenlimit. */
+    public function test_administration_can_update_attachment_size_limit(): void
+    {
+        $this->loginAsPortalUser('sub-admin', ['administration']);
+
+        $this->get('/verwaltung')->assertInertia(fn ($page) => $page->where('attachmentMaxSizeMb', 10.0));
+
+        $this->put('/verwaltung/anhang-groessenlimit', ['max_size_mb' => 5])->assertSessionHasNoErrors();
+
+        $this->get('/verwaltung')->assertInertia(fn ($page) => $page->where('attachmentMaxSizeMb', 5.0));
+    }
+
+    public function test_team_role_cannot_update_attachment_size_limit(): void
+    {
+        $this->loginAsPortalUser('sub-team', ['team']);
+
+        $this->put('/verwaltung/anhang-groessenlimit', ['max_size_mb' => 5])->assertForbidden();
+    }
+
+    public function test_attachment_size_limit_above_fifty_mb_is_rejected(): void
+    {
+        $this->loginAsPortalUser('sub-admin', ['administration']);
+
+        $this->put('/verwaltung/anhang-groessenlimit', ['max_size_mb' => 51])->assertSessionHasErrors('max_size_mb');
+    }
 }

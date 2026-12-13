@@ -1,4 +1,5 @@
-import { Head, Link } from '@inertiajs/react';
+import { useState } from 'react';
+import { Head, Link, router } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
 
 function CountCard({ label, value, href }) {
@@ -20,7 +21,14 @@ function CountCard({ label, value, href }) {
  * Betriebs-Unterseiten sind bewusst nicht Teil dieser Übersicht (siehe
  * app/Modules/Management/README.md).
  */
-export default function ManagementIndex({ counts, recentlyEdited }) {
+export default function ManagementIndex({ counts, recentlyEdited, attachmentMaxSizeMb }) {
+    const [maxSizeMb, setMaxSizeMb] = useState(attachmentMaxSizeMb);
+
+    function saveAttachmentLimit(event) {
+        event.preventDefault();
+        router.put('/verwaltung/anhang-groessenlimit', { max_size_mb: maxSizeMb }, { preserveScroll: true });
+    }
+
     return (
         <PublicLayout>
             <Head title="Verwaltung" />
@@ -47,6 +55,28 @@ export default function ManagementIndex({ counts, recentlyEdited }) {
                 <Link href="/verwaltung/archiv" className="rounded bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300">
                     Archivierte Methoden
                 </Link>
+            </div>
+
+            <div className="mt-10">
+                <h2 className="text-lg font-semibold text-gray-900">Anhänge: Größenlimit</h2>
+                <p className="mt-1 text-sm text-gray-600">
+                    Maximale Dateigröße je Anhang (PDF/Word/Excel/PowerPoint/Bilder), begrenzt durch das Hosting.
+                </p>
+                <form onSubmit={saveAttachmentLimit} className="mt-2 flex items-center gap-2">
+                    <input
+                        type="number"
+                        min="0.1"
+                        max="50"
+                        step="0.1"
+                        value={maxSizeMb}
+                        onChange={(e) => setMaxSizeMb(e.target.value)}
+                        className="w-24 rounded border-gray-300 text-sm"
+                    />
+                    <span className="text-sm text-gray-700">MB</span>
+                    <button type="submit" className="rounded bg-gray-200 px-3 py-1.5 text-sm font-medium text-gray-800 hover:bg-gray-300">
+                        Speichern
+                    </button>
+                </form>
             </div>
 
             <div className="mt-10">

@@ -15,10 +15,18 @@ function groupSizeLabel(method) {
     return `${method.groupSizeMin}–${method.groupSizeMax} Personen`;
 }
 
+function formatBytes(bytes) {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
 /**
- * F-03 Detailseite (M03). PDF-Download (F-06) und Zuordnung zu
- * Workshop-Reihen (F-09, erst ab M04 verwaltbar) folgen in spaeteren
- * Meilensteinen; hier ausschliesslich die in M03 verbindlichen Felder.
+ * F-03 Detailseite (M03), seit M06 ergaenzt um F-06 (PDF-Download,
+ * prominent neben dem Titel, PROJECT_SPEC.md Abschnitt 4: "Titel oben,
+ * PDF-Download prominent daneben") und F-07 (Anhaenge, nur Download).
+ * Zuordnung zu Workshop-Reihen (F-09) auf dieser Seite bleibt eine
+ * eigene, kleinere, bereits in docs/PROGRESS.md vorgemerkte Ergaenzung.
  */
 export default function MethodsShow({ method, canManage }) {
     return (
@@ -26,23 +34,33 @@ export default function MethodsShow({ method, canManage }) {
             <Head title={method.title || 'Methode'} />
             <div className="flex items-start justify-between gap-4">
                 <h1 className="text-2xl font-semibold text-gray-900">{method.title}</h1>
-                {canManage && (
-                    <div className="flex shrink-0 gap-3">
-                        <Link
-                            href={`/methoden/${method.methodId}/bearbeiten`}
-                            className="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
-                        >
-                            Bearbeiten
-                        </Link>
-                        <button
-                            type="button"
-                            onClick={() => router.post(`/methoden/${method.methodId}/duplizieren`)}
-                            className="rounded bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300"
-                        >
-                            Duplizieren
-                        </button>
-                    </div>
-                )}
+                <div className="flex shrink-0 gap-3">
+                    <a
+                        href={`/methoden/${method.methodId}/pdf`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+                    >
+                        Als PDF
+                    </a>
+                    {canManage && (
+                        <>
+                            <Link
+                                href={`/methoden/${method.methodId}/bearbeiten`}
+                                className="rounded bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300"
+                            >
+                                Bearbeiten
+                            </Link>
+                            <button
+                                type="button"
+                                onClick={() => router.post(`/methoden/${method.methodId}/duplizieren`)}
+                                className="rounded bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300"
+                            >
+                                Duplizieren
+                            </button>
+                        </>
+                    )}
+                </div>
             </div>
 
             <dl className="mt-6 grid grid-cols-2 gap-4 text-sm text-gray-700 sm:grid-cols-4">
@@ -83,6 +101,22 @@ export default function MethodsShow({ method, canManage }) {
                     dangerouslySetInnerHTML={{ __html: method.durchfuehrungHtml }}
                 />
             </div>
+
+            {method.attachments?.length > 0 && (
+                <div className="mt-8">
+                    <h2 className="text-lg font-semibold text-gray-900">Anhaenge</h2>
+                    <ul className="mt-2 space-y-1 text-sm">
+                        {method.attachments.map((attachment) => (
+                            <li key={attachment.id}>
+                                <a href={attachment.downloadUrl} className="text-blue-700 hover:underline">
+                                    {attachment.displayName}
+                                </a>
+                                <span className="ml-2 text-xs text-gray-500">{formatBytes(attachment.sizeBytes)}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
         </PublicLayout>
     );
 }

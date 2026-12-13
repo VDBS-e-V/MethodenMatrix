@@ -13,6 +13,114 @@ import RichTextEditor from '@/Components/RichTextEditor';
  * der Server das ueber `errors.lock` an statt still zu ueberschreiben
  * (PROJECT_SPEC.md Abschnitt 5).
  */
+function formatBytes(bytes) {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+/**
+ * F-07 Anhänge (M06): Upload/Umbenennen/Entfernen nur auf dem aktiven
+ * Entwurf. Upload per FormData (Dateiauswahl), da Inertias
+ * `useForm` kein gemischtes Datei-+Textfeld-Objekt im selben Request
+ * unterstützt, ohne den gesamten Methoden-Entwurf mitzuschicken.
+ */
+function AttachmentsPanel({ methodId, attachments, errors }) {
+    const [file, setFile] = useState(null);
+    const [displayName, setDisplayName] = useState('');
+    const [renaming, setRenaming] = useState({});
+
+    function upload(event) {
+        event.preventDefault();
+        if (!file) return;
+
+        const formData = new FormData();
+        formData.append('file', file);
+        if (displayName) formData.append('display_name', displayName);
+
+        router.post(`/methoden/${methodId}/entwurf/anhaenge`, formData, {
+            forceFormData: true,
+            preserveScroll: true,
+            onSuccess: () => {
+                setFile(null);
+                setDisplayName('');
+            },
+        });
+    }
+
+    function rename(attachmentId) {
+        const value = renaming[attachmentId];
+        if (!value) return;
+
+        router.patch(`/methoden/${methodId}/entwurf/anhaenge/${attachmentId}`, { display_name: value }, { preserveScroll: true });
+    }
+
+    function remove(attachmentId) {
+        // eslint-disable-next-line no-alert
+        if (window.confirm('Anhang wirklich entfernen?')) {
+            router.delete(`/methoden/${methodId}/entwurf/anhaenge/${attachmentId}`, { preserveScroll: true });
+        }
+    }
+
+    return (
+        <div>
+            <span className="block text-sm font-medium text-gray-900">Anhänge</span>
+            {attachments.length > 0 && (
+                <ul className="mt-1 space-y-2 text-sm text-gray-700">
+                    {attachments.map((attachment) => (
+                        <li key={attachment.id} className="rounded border border-gray-200 p-2">
+                            <div className="flex items-center justify-between gap-2">
+                                <a href={attachment.downloadUrl} className="truncate text-blue-700 hover:underline">
+                                    {attachment.displayName}
+                                </a>
+                                <button type="button" onClick={() => remove(attachment.id)} className="text-xs text-red-700 hover:underline">
+                                    Entfernen
+                                </button>
+                            </div>
+                            <div className="mt-1 text-xs text-gray-500">{formatBytes(attachment.sizeBytes)}</div>
+                            <div className="mt-1 flex gap-2">
+                                <input
+                                    type="text"
+                                    placeholder="umbenennen…"
+                                    value={renaming[attachment.id] ?? ''}
+                                    onChange={(e) => setRenaming({ ...renaming, [attachment.id]: e.target.value })}
+                                    className="w-full rounded border-gray-300 text-xs"
+                                />
+                                <button type="button" onClick={() => rename(attachment.id)} className="text-xs text-gray-700 hover:underline">
+                                    Speichern
+                                </button>
+                            </div>
+                        </li>
+                    ))}
+                </ul>
+            )}
+
+            <form onSubmit={upload} className="mt-2 space-y-2">
+                <input
+                    type="file"
+                    onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                    className="block w-full text-xs"
+                />
+                <input
+                    type="text"
+                    placeholder="Bezeichnung (optional)"
+                    value={displayName}
+                    onChange={(e) => setDisplayName(e.target.value)}
+                    className="w-full rounded border-gray-300 text-xs"
+                />
+                <button
+                    type="submit"
+                    disabled={!file}
+                    className="rounded bg-gray-200 px-3 py-1 text-xs font-medium text-gray-800 hover:bg-gray-300 disabled:opacity-50"
+                >
+                    Hochladen
+                </button>
+            </form>
+            {errors?.file && <p className="mt-1 text-sm text-red-600">{errors.file}</p>}
+        </div>
+    );
+}
+
 export default function MethodsEdit({ method, phases, socialForms, history, errors, status }) {
     const { data, setData, patch, processing } = useForm({
         lock_token: method.lockToken,
@@ -85,7 +193,17 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
     return (
         <PublicLayout>
             <Head title={method.title || 'Neue Methode'} />
-            <h1 className="text-2xl font-semibold text-gray-900">Methode bearbeiten</h1>
+            <div className="flex items-center justify-between gap-4">
+                <h1 className="text-2xl font-semibold text-gray-900">Methode bearbeiten</h1>
+                <a
+                    href={`/methoden/${method.methodId}/entwurf/pdf-vorschau`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="shrink-0 rounded border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                >
+                    PDF-Vorschau
+                </a>
+            </div>
 
             {status === 'conflict' && errors?.lock && (
                 <div className="mt-4 rounded border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
@@ -239,6 +357,8 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
                         </div>
                         {errors?.social_form_ids && <p className="mt-1 text-sm text-red-600">{errors.social_form_ids}</p>}
                     </div>
+
+                    <AttachmentsPanel methodId={method.methodId} attachments={method.attachments ?? []} errors={errors} />
 
                     {history.length > 0 && (
                         <div>

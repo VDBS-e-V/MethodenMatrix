@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * F-03/F-04 Methodenstand (M03): Entwurf, veroeffentlichter Stand oder
@@ -69,6 +70,12 @@ class MethodVersion extends Model
     public function socialForms(): BelongsToMany
     {
         return $this->belongsToMany(SocialForm::class, 'method_version_social_form');
+    }
+
+    /** @return HasMany<MethodVersionAttachment, $this> */
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(MethodVersionAttachment::class)->orderBy('position');
     }
 
     public function isDraft(): bool

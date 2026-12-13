@@ -7,6 +7,7 @@ use App\Modules\Methods\Exceptions\ForeignDraftException;
 use App\Modules\Methods\Models\Method;
 use App\Modules\Methods\Models\MethodVersion;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use LogicException;
@@ -24,6 +25,7 @@ final class MethodLifecycleService
 {
     public function __construct(
         private readonly HtmlSanitizerService $sanitizer,
+        private readonly AttachmentService $attachments,
     ) {}
 
     public function createWithDraft(string $portalUserSub): Method
@@ -81,6 +83,7 @@ final class MethodLifecycleService
 
             if ($published !== null) {
                 $newDraft->socialForms()->sync($published->socialForms()->pluck('social_forms.id'));
+                $this->attachments->copyAllTo($published, $newDraft);
             }
 
             return $newDraft;
@@ -156,14 +159,22 @@ final class MethodLifecycleService
     /** Entwurf ohne Veroeffentlichung verwerfen; war es der einzige Stand, verschwindet die Methode vollstaendig. */
     public function discardDraft(MethodVersion $draft): void
     {
-        DB::transaction(function () use ($draft) {
-            $method = $draft->method;
+        $method = $draft->method;
+        $methodId = $method->id;
+        $draftId = $draft->id;
+
+        DB::transaction(function () use ($draft, $method) {
             $draft->delete();
 
             if ($method->versions()->count() === 0) {
                 $method->delete();
             }
         });
+
+        // Physische Anhang-/Editorbild-Dateien des verworfenen Entwurfs
+        // entfernen (DB-Cascade löscht nur die Datenbankzeilen, siehe
+        // Migrations-Docblock von method_version_attachments).
+        Storage::disk('protected')->deleteDirectory("methoden/{$methodId}/{$draftId}");
     }
 
     /** Erzeugt eine eigenstaendige neue Methode mit einem Entwurf, der den Inhalt des angegebenen Standes uebernimmt. */
@@ -179,6 +190,7 @@ final class MethodLifecycleService
                 ...$this->copyableAttributes($source),
             ]);
             $draft->socialForms()->sync($source->socialForms()->pluck('social_forms.id'));
+            $this->attachments->copyAllTo($source, $draft);
 
             return $method->load('draft');
         });
@@ -201,7 +213,12 @@ final class MethodLifecycleService
             throw new LogicException('Methode muss vor dem endgueltigen Loeschen archiviert werden.');
         }
 
+        $methodId = $method->id;
         $method->delete();
+
+        // Physische Dateien aller Staende (Anhaenge, Editorbilder) in
+        // einem Rutsch entfernen - DB-Cascade loescht nur die Zeilen.
+        Storage::disk('protected')->deleteDirectory("methoden/{$methodId}");
     }
 
     /**
@@ -236,6 +253,7 @@ final class MethodLifecycleService
                 ...$this->copyableAttributes($historical),
             ]);
             $restored->socialForms()->sync($historical->socialForms()->pluck('social_forms.id'));
+            $this->attachments->copyAllTo($historical, $restored);
 
             return $restored;
         });

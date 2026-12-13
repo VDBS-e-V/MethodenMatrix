@@ -558,3 +558,56 @@ kommentiert, noch nicht gemerged.
 **Nächster Schritt:** M05 ist damit inhaltlich vollständig (beide
 Unterfeatures implementiert und getestet: #26, #27); weiter mit M06
 (PDF und Materialien).
+
+## M06 – PDF und Materialien | in Arbeit
+
+**Umfang** (docs/ROADMAP.md): F-07 Anhänge (optionale Materialien je
+Methodenstand, administrierbares Größenlimit) und F-06 PDF
+(automatisch erzeugtes A4-PDF des veröffentlichten Standes bzw. einer
+Entwurfsvorschau, PDF-Anhänge als zusätzliche Seiten, QR-Code). Anders
+als M04/M05 bewusst als **eine** PR statt mehrerer Unterfeature-PRs
+(Begründung in docs/DECISIONS.md: F-06 baut fachlich direkt auf F-07s
+Datenmodell auf).
+
+- Neue Tabellen: `method_version_attachments` (Migration
+  2026_12_13_000011), `attachment_settings` (Migration
+  2026_12_13_000012, einzeilig, Vorgabe 10 MiB).
+- `Services\AttachmentService`: Upload (Format-/Größenprüfung),
+  Umbenennen, Entfernen, physisches Kopieren beim Kopieren eines
+  Standes (`copyAllTo()`, aufgerufen aus `MethodLifecycleService` bei
+  `openDraft()`/`duplicate()`/`restoreHistorical()`). Physische
+  Bereinigung auch beim Verwerfen eines Entwurfs und beim endgültigen
+  Löschen einer Methode (DB-Cascade löscht nur Zeilen, keine Dateien).
+- `Services\AttachmentSettingsService`: administrierbares Größenlimit
+  (0,1–50 MiB), Verwaltungsformular in der bestehenden
+  Verwaltungsübersicht (`/verwaltung/anhang-groessenlimit`).
+- `Http\Controllers\MethodAttachmentController`: Upload/Umbenennen/
+  Entfernen nur auf dem aktiven Entwurf; Download je nach
+  Standsichtbarkeit.
+- `Services\MethodPdfService`/`Http\Controllers\MethodPdfController`:
+  Dompdf (Inhaltsseiten aus Blade-Vorlage) + FPDI (Zusammenführen mit
+  PDF-Anhängen) + bacon/bacon-qr-code (QR-Code als SVG-Data-URI).
+  Entwurfsvorschau deutlich als Entwurf markiert, nur Eigentümer/-in
+  mit Verwaltungsrecht bzw. Administration. Keine Workshop-Reihen im
+  PDF (PROJECT_SPEC.md Abschnitt 7).
+- Frontend: Anhänge-Verwaltung in `Methods/Edit.jsx` (Upload/Umbenennen/
+  Entfernen), Anhänge-Downloadliste + PDF-Button in `Methods/Show.jsx`,
+  PDF-Vorschau-Link in `Methods/Edit.jsx`, Größenlimit-Formular in
+  `Management/Index.jsx`.
+- Tests: `tests/Feature/Methods/AttachmentTest.php` (Upload/Format-/
+  Größenprüfung, Umbenennen/Entfernen, Eigentümerschaft, Download-
+  Sichtbarkeit nach Standtyp, physisches Kopieren beim Öffnen eines
+  neuen Entwurfs, Bereinigung beim Verwerfen), `tests/Feature/Methods/
+  MethodPdfTest.php` (Sichtbarkeit wie Detailseite, Entwurfsvorschau nur
+  Eigentümer/-in bzw. Administration, kein PDF ohne veröffentlichten
+  Stand, Seitenzahl-Zuwachs durch einen PDF-Anhang via FPDI selbst
+  nachgezählt), Ergänzung in `ManagementOverviewTest.php`
+  (Größenlimit lesen/ändern/Obergrenze).
+- Neue Composer-Abhängigkeiten (`dompdf/dompdf`, `setasign/fpdi`,
+  `setasign/fpdi-fpdf`, `bacon/bacon-qr-code`) - `composer.lock` konnte
+  in der Agent-Sandbox nicht aktualisiert werden (Packagist weiterhin
+  blockiert); Aktualisierung über `.github/workflows/composer-update.yml`
+  vorgesehen, siehe docs/DECISIONS.md.
+
+**Nächster Schritt:** `composer.lock` per `composer-update.yml`
+aktualisieren, PR öffnen, CI abwarten und iterieren.
