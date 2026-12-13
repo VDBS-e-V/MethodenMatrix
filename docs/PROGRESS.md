@@ -222,6 +222,10 @@ davon war mit dem simulierten Portal (`Http::fake()`) sichtbar:
      Middleware-Kette inkl. `RequiresPortalSession` bereits durchlaufen
      ist.
 
+**Vollständig grüner CI-Lauf bestätigt** (PR #20, Commit `2936e62`):
+Pint (72 Dateien), Larastan, PHPUnit/Pest (49/49 Tests, 230 Assertions),
+Abhängigkeits-/Lizenzprüfung und JS/React (Lint, Build) – alle bestanden.
+
 **Nächster Schritt:** der reale Login-Test (M02-E05/E06/E07: Login über
 das Portal, Zustimmung, Callback, Dashboard mit korrekten
 Rollen/`contentAccess`, Abmeldung inkl. selektiver Portal-Abmeldung) muss
