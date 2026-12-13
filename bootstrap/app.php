@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\InstallerGate;
+use App\Http\Middleware\UpdateGate;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -20,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // ist. Muss vor StartSession laufen, daher prepend statt append.
         $middleware->web(prepend: [
             InstallerGate::class,
+            UpdateGate::class,
         ]);
         $middleware->web(append: [
             HandleInertiaRequests::class,

@@ -438,7 +438,21 @@ herausstellte, dass dort mangels Update-Mechanismus (erst ab M08) noch
 keine Migration seit M01 gelaufen war. Behoben durch einen expliziten,
 58 Zeichen langen Indexnamen in der Migration selbst; Regressionstest
 `tests/Feature/ReferenceData/WorkshopSeriesQualificationIndexNameTest.php`
-ergänzt.
+ergänzt (PR #30, gemergt).
+
+Produktiv-Nachtragsskript für die Datenbank als
+`database/manual-patches/2026_12_13_production-nachmigration-m03-m06.php`
+abgelegt (nicht als `.sql`, siehe DECISIONS.md "M04 (Produktivfehler,
+Ablage Hand-SQL-Patches)" - `.gitignore` schließt `*.sql` verbindlich
+aus); `tests/Feature/ProductionCatchupSqlTest.php` führt es gegen eine
+echte MySQL-Instanz aus und prüft Schema-Vollständigkeit,
+FK-CASCADE/RESTRICT-Durchsetzung, JSON-Spalten sowie dass `php artisan
+migrate` die zwölf Migrationen danach als bereits angewendet betrachtet.
+Die an den Projektverantwortlichen gelieferte `.sql`-Datei zur
+einmaligen Ausführung über phpMyAdmin/Adminer ist eine lokal erzeugte,
+byte-identische Wiedergabe dieser Datei. PR #31 geöffnet, CI vollständig
+grün (alle drei Jobs), Datei an den Projektverantwortlichen geliefert;
+noch nicht gemerged.
 
 PR #24 geöffnet (Basis: PR #23), CI nach einem Fix-Zyklus vollständig
 grün (Pint, Larastan, PHPUnit 79/79 bestanden/479 Assertions,
@@ -797,3 +811,61 @@ vor Umsetzungsbeginn final entschieden (siehe docs/DECISIONS.md,
 **Nächster Schritt:** Datei-Upload, Vorschau/Validierung/Korrektur und
 Duplikaterkennung (Titelvergleich nach O14-Beschluss) als nächste
 M07-Unterfeature-PR.
+
+## M08 – Betriebsbereitschaft | in Arbeit
+
+Umfang laut ROADMAP.md: Browser-Update-Assistent (signierte Pakete,
+Versions-/Integritätsprüfung, Wartungsmodus, Fehler-/Wiederanlauf,
+Migrationen), manuelle Backups inkl. aller historischen Stände +
+browserbasierte Wiederherstellung, technische Systemübersicht,
+Systemprotokoll (90 Tage), Kurzhilfe/Installations-/Betriebs-/
+Entwicklerdoku, Datenschutzverweise, abschließende Tests. Auf
+ausdrücklichen Nutzerwunsch vorgezogen bearbeitet (Produktivfehler, siehe
+"M04 (Produktivfehler, Migration)"); nach Rückfrage bestätigt: alles
+technisch Umsetzbare wird gebaut, reale STRATO-/SSO-Praxistests und die
+1.0.0-Freigabe selbst bleiben beim Projektverantwortlichen (kein M09 -
+ROADMAP.md endet bei M08).
+
+| Unterfeature | Status | Datum | Hinweise |
+|---|---|---|---|
+| Update-Assistent Grundgerüst (Geheimnis, ausstehende Migrationen, Wartungsmodus, Systemprotokoll) | implementiert | 2026-12-13 | Siehe Details unten. |
+
+### Update-Assistent Grundgerüst – Details
+
+- Eigenes, wiederverwendbares Zugangsgeheimnis `storage/app/update-secret.txt`
+  (`App\Support\Update\UpdateSecret`), unabhängig vom Vereinsportal-SSO.
+- `/update/dashboard`: Version (aus `VERSION`), PHP-Version, freier
+  Speicherplatz, Wartungsmodus-Status, ausstehende Migrationen
+  (`App\Support\Update\PendingMigrationsInspector` - Abgleich
+  `database/migrations`-Verzeichnis gegen `migrations`-Tabelle), letzte
+  20 Systemprotokoll-Einträge.
+- "Ausstehende Migrationen ausführen"-Aktion (`php artisan migrate
+  --force` über den Assistenten) - schließt die mit dem
+  SQL-Nachtragsskript (PR #31) behobene Lücke dauerhaft, ohne
+  Konsolenzugriff.
+- Wartungsmodus über Laravels dokumentierten Geheimnis-Bypass
+  (`php artisan down --secret=...`), damit `/update/*` während der
+  Wartung erreichbar bleibt.
+- Neue Tabelle `system_log_entries` (`App\Support\SystemLog\
+  SystemLogger`) für die technische Systemübersicht, mit
+  Aufbewahrung von 90 Tagen per "purge-on-write" statt Scheduler/Cron.
+- Architekturentscheidungen (Signaturverfahren, Aufteilung in
+  Unterschritte, Wartungsmodus-Mechanismus) siehe DECISIONS.md "M08
+  (Betriebsbereitschaft, Browser-Update-Assistent)".
+- Ed25519-Schlüsselpaar erzeugt; öffentlicher Schlüssel in
+  `config/update.php`, privater Schlüssel dem Projektverantwortlichen
+  einmalig übergeben (nicht im Repository) - Eintragung als
+  GitHub-Actions-Secret `UPDATE_SIGNING_PRIVATE_KEY` noch ausstehend
+  (musste der Projektverantwortliche selbst vornehmen).
+- Tests: `tests/Feature/Update/UpdateAssistantTest.php` (Geheimnis
+  korrekt/falsch, wiederholte Verwendung bleibt gültig im Unterschied
+  zum Installer, Dashboard erfordert verifizierte Sitzung, ausstehende
+  Migration erkannt und nach Ausführung aus der Liste verschwunden inkl.
+  Systemprotokoll-Eintrag, Wartungsmodus an/aus inkl. Systemprotokoll,
+  90-Tage-Aufbewahrung des Systemprotokolls).
+
+**Nächster Schritt:** Signierte Release-Pakete über den Assistenten
+einspielen (ZIP-Upload, Signaturprüfung, Dateiaustausch über den
+laufenden Webroot, Rückfallverfahren bei Fehlern) als eigener
+Unterschritt; danach manuelle Backups/Wiederherstellung, technische
+Systemübersicht (erweitert), Kurzhilfe/Doku.
