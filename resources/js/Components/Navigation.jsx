@@ -8,10 +8,12 @@ import { Link, router, usePage } from '@inertiajs/react';
  * von RequiresPortalSession für Anfragen im geschützten Bereich) entweder
  * den Login-Button oder Name/Rollen samt Abmelden-Button. Seit M04 zudem
  * „Workshop-Reihen" und „Meine Phasenreihenfolge" (jede angemeldete
- * Person) sowie „Referenzdaten verwalten" (nur `auth.user.canManage`).
- * Weitere angemeldete Menüpunkte (Suche, Startseite) folgen ab M05,
- * sobald es dafür echte Seiten gibt – keine funktionslosen Menüpunkte
- * für spätere Features.
+ * Person) sowie „Verwaltung" und „Referenzdaten verwalten" (nur
+ * `auth.user.canManage` – „Verwaltung" verlinkt auf die zentrale
+ * Übersicht aus app/Modules/Management, die wiederum auf alle
+ * Unterseiten inkl. Referenzdaten verweist). Weitere angemeldete
+ * Menüpunkte (Suche, Startseite) folgen ab M05, sobald es dafür echte
+ * Seiten gibt – keine funktionslosen Menüpunkte für spätere Features.
  */
 export default function Navigation() {
     const [mobileOpen, setMobileOpen] = useState(false);
@@ -105,9 +107,14 @@ function AccountMenu({ user, className = '' }) {
                 Meine Phasenreihenfolge
             </Link>
             {user.canManage && (
-                <Link href="/referenzdaten" className="text-sm text-gray-700 hover:underline">
-                    Referenzdaten verwalten
-                </Link>
+                <>
+                    <Link href="/verwaltung" className="text-sm text-gray-700 hover:underline">
+                        Verwaltung
+                    </Link>
+                    <Link href="/referenzdaten" className="text-sm text-gray-700 hover:underline">
+                        Referenzdaten verwalten
+                    </Link>
+                </>
             )}
             <span className="text-sm text-gray-700">
                 {user.name ?? 'Angemeldet'}

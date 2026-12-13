@@ -376,7 +376,7 @@ Unterfeature, nach demselben Muster wie M03.
 |---|---|---|---|
 | Phasen-/Sozialform-Verwaltung | getestet | 2026-12-13 | PR [#23](https://github.com/VDBS-e-V/MethodenMatrix/pull/23) (Basis: PR #20, siehe DECISIONS.md). **Vollständig grüner CI-Lauf** ([49050261423](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49050261423)): Pint, Larastan, PHPUnit (70/70 Tests, 406 Assertions), Abhängigkeits-/Lizenzprüfung, JS/React (Lint, Build) – alle bestanden. Zwei Nachbesserungsrunden bis grün: (1) Pint (trailing blank line, unused import), (2) Larastan (vollständige HasMany-Generics, `withCount`-Eigenschaft durch expliziten Zähl-Aufruf ersetzt, `casts()`-Methode durch klassische `$casts`-Eigenschaft ersetzt, da Larastan deren Rückgabe für den `array`-Cast falsch typisierte), (3) ein Testdesign-Fehler (zwei echte `loginAsPortalUser()`-Durchläufe im selben Test kollidierten mit der Session-ID-Rotation in `PortalSession::storeTokens()` – behoben durch `changePortalUserRoles()` statt eines zweiten Logins). Noch **nicht** als `freigegeben` (Projektverantwortlicher-Review/Merge steht aus). |
 | Workshop-Reihen | getestet | 2026-12-13 | PR #24 (Branch `feature/m04-workshop-reihen`, Basis: PR #23). CI grün nach einem Fix-Zyklus (Larastan `nullsafe.neverNull`): https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49051161662 – Pint, Larastan, PHPUnit 79/79 (479 Assertions), Abhängigkeits-/Lizenzprüfung, JS/React alle bestanden. Noch nicht gemerged. |
-| Zentrale Verwaltungsübersicht | offen | | |
+| Zentrale Verwaltungsübersicht | implementiert | 2026-12-13 | PR folgt (Branch `feature/m04-verwaltungsuebersicht`, Basis: Branch der Workshop-Reihen). Lokal `php -l`, `npm run lint`/`npm run build` fehlerfrei; Pint/Larastan/PHPUnit über den echten CI-Lauf nach dem Push. |
 
 ### Phasen-/Sozialform-Verwaltung – Details
 
@@ -433,6 +433,35 @@ nicht gemerged.
 
 **Nächster Schritt:** zentrale Verwaltungsübersicht (drittes
 M04-Unterfeature) sowie die zurückgestellte Methodenseiten-Zuordnung.
+
+### Zentrale Verwaltungsübersicht – Details
+
+- Neues schlankes Modul `App\Modules\Management` (`/verwaltung`,
+  `/verwaltung/archiv`), reine Aggregation/Navigation ohne eigene
+  Geschäftslogik (siehe DECISIONS.md und app/Modules/Management/README.md).
+- Übersicht mit Zählungen (Methoden/Entwürfe/Workshop-Reihen/Phasen/
+  archivierte Methoden), Schnellzugriffen auf alle Unterseiten und einer
+  "zuletzt bearbeitet"-Liste (laut Spezifikation ein Vorschlag).
+- Archivierte Methoden tauchten bisher in keiner Liste auf
+  (`Method::scopeNotArchived()`); neue Seite mit Wiederherstellen-/
+  Endgültig-löschen-Aktionen über die bereits bestehenden
+  `MethodController`-Routen.
+- Schnellaktionen direkt in den bestehenden Listen ergänzt: Methoden-
+  Übersicht (`Bearbeiten`/`Duplizieren`/`Archivieren` je Zeile für
+  Verwaltungsrollen) und Entwürfe-Liste (`Verwerfen` je Zeile) - jeweils
+  ohne Änderung der zugrundeliegenden Backend-Logik aus M03.
+- Navigation um einen "Verwaltung"-Link (nur `auth.user.canManage`)
+  ergänzt, der auf die neue zentrale Übersicht verweist.
+- Tests: `tests/Feature/Management/ManagementOverviewTest.php`
+  (Rollenschranke, korrekte Zählungen, Entwurfssichtbarkeit eigene vs.
+  alle für Administration, "zuletzt bearbeitet" blendet Archiviertes aus,
+  Archivliste inkl. Wiederherstellen-Flow und Titel-Fallback auf
+  Entwurfstitel ohne veröffentlichten Stand).
+
+**Nächster Schritt:** M04 ist damit inhaltlich vollständig (alle drei
+Unterfeatures implementiert); weiter mit M05 (Startseite und Suche),
+sobald der Projektverantwortliche die noch offenen PRs #23/#24/#25
+geprüft hat.
 
 ## Freigaben
 
