@@ -50,8 +50,8 @@ final class MethodSearchService
      *     groupSizeMax: ?int,
      *     groupSizeNoMax: bool,
      *     phase: ?string,
-     *     socialFormNames: \Illuminate\Support\Collection<int, string>,
-     *     workshopSeriesNames: \Illuminate\Support\Collection<int, string>,
+     *     socialFormNames: Collection<int, string>,
+     *     workshopSeriesNames: Collection<int, string>,
      *     timeWarning: bool,
      *     updatedAt: ?string,
      * }>, total: int}
