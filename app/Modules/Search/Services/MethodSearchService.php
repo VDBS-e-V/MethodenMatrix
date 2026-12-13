@@ -40,7 +40,21 @@ final class MethodSearchService
      *     groupSize?: ?int,
      *     sort?: ?string,
      * }  $filters
-     * @return array{results: Collection<int, array<string, mixed>>, total: int}
+     * @return array{results: Collection<int, array{
+     *     methodId: int,
+     *     title: ?string,
+     *     durchfuehrungExcerpt: ?string,
+     *     durationMinMinutes: ?int,
+     *     durationMaxMinutes: ?int,
+     *     groupSizeMin: ?int,
+     *     groupSizeMax: ?int,
+     *     groupSizeNoMax: bool,
+     *     phase: ?string,
+     *     socialFormNames: \Illuminate\Support\Collection<int, string>,
+     *     workshopSeriesNames: \Illuminate\Support\Collection<int, string>,
+     *     timeWarning: bool,
+     *     updatedAt: ?string,
+     * }>, total: int}
      */
     public function search(array $filters): array
     {
