@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Auth\Http\Middleware\RequiresPortalSession;
+use App\Modules\ReferenceData\Http\Controllers\HomepagePreferenceController;
 use App\Modules\ReferenceData\Http\Controllers\PhasePreferenceController;
 use App\Modules\ReferenceData\Http\Controllers\ReferenceDataController;
 use App\Modules\ReferenceData\Http\Controllers\WorkshopSeriesController;
@@ -52,4 +53,12 @@ Route::middleware(['web', RequiresPortalSession::class])->group(function () {
     Route::delete('/workshop-reihen/{workshopSeries}/qualifikationen/{qualification}', [WorkshopSeriesController::class, 'destroyQualification'])->name('workshop-series.qualifications.destroy');
     Route::post('/workshop-reihen/{workshopSeries}/methoden', [WorkshopSeriesController::class, 'storeMethod'])->name('workshop-series.methods.store');
     Route::delete('/workshop-reihen/{workshopSeries}/methoden/{method}', [WorkshopSeriesController::class, 'destroyMethod'])->name('workshop-series.methods.destroy');
+
+    // F-01 Startseiten-Darstellungspraeferenz (M05): jede authentifizierte
+    // Person, keine Verwaltungsrolle erforderlich (siehe
+    // HomepagePreferenceController-Docblock).
+    Route::put('/start/phasen', [HomepagePreferenceController::class, 'updatePhases'])->name('homepage-preferences.phases.update');
+    Route::delete('/start/phasen', [HomepagePreferenceController::class, 'resetPhases'])->name('homepage-preferences.phases.reset');
+    Route::put('/start/reihen', [HomepagePreferenceController::class, 'updateWorkshopSeries'])->name('homepage-preferences.workshop-series.update');
+    Route::delete('/start/reihen', [HomepagePreferenceController::class, 'resetWorkshopSeries'])->name('homepage-preferences.workshop-series.reset');
 });
