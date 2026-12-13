@@ -438,7 +438,21 @@ herausstellte, dass dort mangels Update-Mechanismus (erst ab M08) noch
 keine Migration seit M01 gelaufen war. Behoben durch einen expliziten,
 58 Zeichen langen Indexnamen in der Migration selbst; Regressionstest
 `tests/Feature/ReferenceData/WorkshopSeriesQualificationIndexNameTest.php`
-ergänzt.
+ergänzt (PR #30, gemergt).
+
+Produktiv-Nachtragsskript für die Datenbank als
+`database/manual-patches/2026_12_13_production-nachmigration-m03-m06.php`
+abgelegt (nicht als `.sql`, siehe DECISIONS.md "M04 (Produktivfehler,
+Ablage Hand-SQL-Patches)" - `.gitignore` schließt `*.sql` verbindlich
+aus); `tests/Feature/ProductionCatchupSqlTest.php` führt es gegen eine
+echte MySQL-Instanz aus und prüft Schema-Vollständigkeit,
+FK-CASCADE/RESTRICT-Durchsetzung, JSON-Spalten sowie dass `php artisan
+migrate` die zwölf Migrationen danach als bereits angewendet betrachtet.
+Die an den Projektverantwortlichen gelieferte `.sql`-Datei zur
+einmaligen Ausführung über phpMyAdmin/Adminer ist eine lokal erzeugte,
+byte-identische Wiedergabe dieser Datei. PR #31 geöffnet, CI vollständig
+grün (alle drei Jobs), Datei an den Projektverantwortlichen geliefert;
+noch nicht gemerged.
 
 PR #24 geöffnet (Basis: PR #23), CI nach einem Fix-Zyklus vollständig
 grün (Pint, Larastan, PHPUnit 79/79 bestanden/479 Assertions,
