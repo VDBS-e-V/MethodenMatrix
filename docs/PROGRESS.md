@@ -50,7 +50,7 @@ Installationsanleitung: [docs/INSTALLATION.md](INSTALLATION.md).
   Repository-Administrator prüfen.
 - Vereinsportal-/SSO-Anbindung ist bewusst nicht Teil von M01 (M02).
 
-## M02 – SSO und Berechtigungen | in Arbeit
+## M02 – SSO und Berechtigungen | freigegeben
 
 Vorbereitung (Verifikation VP-01–VP-06 gegen den aktuellen Vereinsportal-Code,
 siehe SSO_CONTRACT.md "Erneute Quellcode-Verifikation 2026-12-10") ist
@@ -235,15 +235,21 @@ Wartungsmodus – bisher noch nicht erfolgreich abgeschlossen, da er durch
 die sieben oben genannten Probleme nacheinander unterbrochen wurde. Der
 Projektverantwortliche führt diesen Test direkt auf STRATO durch (eigene
 Angabe, 2026-12-13); hierfür bereitgestellt: eine Testfall-Checkliste nach
-dem Testdokumentationsformat aus AGENTS.md, siehe unten. Bis dieser Test
-real und erfolgreich durchlaufen ist, bleibt der Status dieses Abschnitts
-unverändert bei "blockiert zur Zwischen-Abnahme"; M02 gilt weiterhin nicht
-als `freigegeben`.
+dem Testdokumentationsformat aus AGENTS.md
+(`docs/TESTPROTOKOLL_M02_LOGIN.md`, PR #21).
+
+**Freigabe:** M02 wurde am 2026-12-13 vom Projektverantwortlichen direkt
+im Chat freigegeben ("M02 gebe ich dir frei"), **bevor** der reale
+End-to-End-Anmeldetest oben nachweislich erfolgreich abgeschlossen wurde.
+Siehe `docs/DECISIONS.md` (2026-12-13, "M02 (Freigabe)") für die wörtliche
+Dokumentation dieses Vorgangs – dies ist keine Behauptung, der Test sei
+bestanden; der Test bleibt oben als offen vermerkt und sollte bei
+Gelegenheit nachgeholt werden.
 
 ## M03 – Methodenverwaltung | in Arbeit
 
-**Hinweis zur Reihenfolge:** M02 ist weiterhin **nicht** freigegeben (der
-reale Anmeldetest steht noch aus, siehe Abschnitt oben). Die Arbeit an M03
+**Hinweis zur Reihenfolge:** M02 ist seit 2026-12-13 freigegeben (siehe
+oben; der reale Anmeldetest steht als Nacharbeit weiterhin aus). Die Arbeit an M03
 erfolgt dennoch bereits jetzt auf ausdrückliche Weisung des
 Projektverantwortlichen, siehe DECISIONS.md (2026-12-13, "M02/M03
 (Prozessabweichung)").
@@ -342,14 +348,42 @@ Gate-Ausnahme für GHSA-v3m3-f69x-jf25); JS/React (Lint, Build): bestanden.
 Damit gilt der Stand von M03 als **getestet** (automatisiert, CI) im Sinne
 von AGENTS.md – **nicht** als `freigegeben`.
 
-**Nächster Schritt:** PR #19 aus dem Draft-Status nehmen und um Review
-bitten. Kein Merge ohne erneute ausdrückliche Zustimmung des
-Projektverantwortlichen. M03 gilt außerdem erst nach dessen persönlicher
-Freigabe als `freigegeben`; bis dahin bleibt zusätzlich die reguläre
-M02-Freigabe (realer Anmeldetest) nachzuholen.
+**Nächster Schritt:** PR #19 ist gemergt. M03 gilt dennoch erst nach
+persönlicher Freigabe des Projektverantwortlichen als `freigegeben`.
+Außerdem offen: PR #20 (auth_error/Navigation-Fix) und PR #21
+(Testprotokoll-Vorlage), beide noch nicht gemerged.
+
+## M04 – Workshop-Reihen, Phasen und Verwaltung | in Arbeit
+
+Umfang laut `docs/ROADMAP.md`: zentrale Verwaltung von Phasen und
+Sozialformen (Löschschutz bei Referenzen; persönliche Phasenreihenfolge
+und Standardreihenfolge, neue Phasen am Ende persönlicher Reihenfolgen
+ergänzen); Workshop-Reihen (Name/Beschreibung, bidirektionale
+Methodenzuordnung, Kartenübersicht, nach Phasen gruppierte Detailseite,
+leere Phasen ausblenden); manuelles Mapping von Reihen auf stabile
+Portal-Qualifikations-IDs (keine Zugriffsbeschränkung durch
+Qualifikation); zentrale Verwaltungsübersicht mit Methoden-/
+Entwurfslisten und Schnellaktionen.
+
+Begonnen auf Weisung des Projektverantwortlichen als Teil eines größeren
+Pakets (M04 → M05 → M06), siehe `docs/DECISIONS.md` (2026-12-13,
+"M04/M05/M06 (Planung)") – M04 ist dabei kein vorgezogenes Feature,
+sondern die von M05/M06 laut ROADMAP.md selbst vorausgesetzte
+Datengrundlage. Umsetzung in mehreren kleineren Pull Requests je
+Unterfeature, nach demselben Muster wie M03.
+
+| Unterfeature | Status | Datum | Notiz |
+|---|---|---|---|
+| Phasen-/Sozialform-Verwaltung | offen | | |
+| Workshop-Reihen | offen | | |
+| Zentrale Verwaltungsübersicht | offen | | |
+
+**Nächster Schritt:** Mit der Phasen-/Sozialform-Verwaltung beginnen
+(kleinster, von den anderen Unterfeatures unabhängiger Baustein).
 
 ## Freigaben
 
 | Meilenstein | Freigegeben am | Von |
 |---|---|---|
 | M01 – Technisches Grundgerüst (0.1.0) | 2026-12-08 | Projektverantwortlicher, per Freigabe im Chat (Merge von PR #4 bestätigt) |
+| M02 – SSO und Berechtigungen (0.2.0) | 2026-12-13 | Projektverantwortlicher, per Freigabe im Chat ("M02 gebe ich dir frei"); realer End-to-End-Anmeldetest zu diesem Zeitpunkt noch nicht abgeschlossen, siehe DECISIONS.md |
