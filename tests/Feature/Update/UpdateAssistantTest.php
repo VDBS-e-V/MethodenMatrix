@@ -111,7 +111,23 @@ class UpdateAssistantTest extends TestCase
         $this->withSession($session)->post('/update/maintenance/enable')->assertRedirect();
         $this->assertTrue(app()->isDownForMaintenance());
 
-        $this->withSession($session)->post('/update/maintenance/disable')->assertRedirect('/update/dashboard');
+        // Mit aktivem Wartungsmodus blockiert Laravels eigene
+        // PreventRequestsDuringMaintenance-Middleware JEDE Anfrage ohne
+        // den Bypass-Cookie (503), auch /update/*. Genau wie ein echter
+        // Browser zuerst den in UpdateController::enableMaintenanceMode()
+        // dokumentierten Geheimnis-Bypass aufrufen muss, holt der Test
+        // sich hier den von Laravel gesetzten Cookie und sendet ihn mit
+        // der eigentlichen Anfrage mit - statt den Cookie-Namen/-Wert
+        // selbst nachzubauen.
+        $bypassResponse = $this->get('/'.UpdateSecret::ensure());
+        $bypassResponse->assertRedirect('/');
+        $bypassCookie = $bypassResponse->headers->getCookies()[0] ?? null;
+        $this->assertNotNull($bypassCookie, 'Laravel hat beim Geheimnis-Bypass keinen Cookie gesetzt.');
+
+        $this->withUnencryptedCookie($bypassCookie->getName(), (string) $bypassCookie->getValue())
+            ->withSession($session)
+            ->post('/update/maintenance/disable')
+            ->assertRedirect('/update/dashboard');
         $this->assertFalse(app()->isDownForMaintenance());
 
         $this->assertSame(1, DB::table('system_log_entries')->where('action', 'maintenance.enabled')->count());
