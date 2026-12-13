@@ -374,7 +374,7 @@ Unterfeature, nach demselben Muster wie M03.
 
 | Unterfeature | Status | Datum | Notiz |
 |---|---|---|---|
-| Phasen-/Sozialform-Verwaltung | implementiert | 2026-12-13 | PR folgt; lokal `php -l` (alle neuen PHP-Dateien) und `npm run lint`/`npm run build` fehlerfrei. Pint/Larastan/PHPUnit noch nicht lokal verifiziert (Composer-Installation in der Agent-Sandbox weiterhin blockiert, siehe DECISIONS.md M01.3) – Verifikation über den echten CI-Lauf nach dem Push. |
+| Phasen-/Sozialform-Verwaltung | getestet | 2026-12-13 | PR [#23](https://github.com/VDBS-e-V/MethodenMatrix/pull/23) (Basis: PR #20, siehe DECISIONS.md). **Vollständig grüner CI-Lauf** ([49050261423](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49050261423)): Pint, Larastan, PHPUnit (70/70 Tests, 406 Assertions), Abhängigkeits-/Lizenzprüfung, JS/React (Lint, Build) – alle bestanden. Zwei Nachbesserungsrunden bis grün: (1) Pint (trailing blank line, unused import), (2) Larastan (vollständige HasMany-Generics, `withCount`-Eigenschaft durch expliziten Zähl-Aufruf ersetzt, `casts()`-Methode durch klassische `$casts`-Eigenschaft ersetzt, da Larastan deren Rückgabe für den `array`-Cast falsch typisierte), (3) ein Testdesign-Fehler (zwei echte `loginAsPortalUser()`-Durchläufe im selben Test kollidierten mit der Session-ID-Rotation in `PortalSession::storeTokens()` – behoben durch `changePortalUserRoles()` statt eines zweiten Logins). Noch **nicht** als `freigegeben` (Projektverantwortlicher-Review/Merge steht aus). |
 | Workshop-Reihen | offen | | |
 | Zentrale Verwaltungsübersicht | offen | | |
 
