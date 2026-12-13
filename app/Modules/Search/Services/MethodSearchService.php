@@ -4,7 +4,6 @@ namespace App\Modules\Search\Services;
 
 use App\Modules\Methods\Models\MethodVersion;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Collection;
 
 /**
  * F-02 Suche (M05, PROJECT_SPEC.md Abschnitt 3). Durchsucht ausschließlich
@@ -40,7 +39,7 @@ final class MethodSearchService
      *     groupSize?: ?int,
      *     sort?: ?string,
      * }  $filters
-     * @return array{results: Collection<int, array{
+     * @return array{results: list<array{
      *     methodId: int,
      *     title: ?string,
      *     durchfuehrungExcerpt: ?string,
@@ -50,8 +49,8 @@ final class MethodSearchService
      *     groupSizeMax: ?int,
      *     groupSizeNoMax: bool,
      *     phase: ?string,
-     *     socialFormNames: Collection<int, string>,
-     *     workshopSeriesNames: Collection<int, string>,
+     *     socialFormNames: list<string>,
+     *     workshopSeriesNames: list<string>,
      *     timeWarning: bool,
      *     updatedAt: ?string,
      * }>, total: int}
@@ -117,13 +116,13 @@ final class MethodSearchService
             'groupSizeMax' => $version->group_size_max,
             'groupSizeNoMax' => $version->group_size_no_max,
             'phase' => $version->phase?->name,
-            'socialFormNames' => $version->socialForms->pluck('name')->values(),
-            'workshopSeriesNames' => $version->method->workshopSeries->pluck('name')->values(),
+            'socialFormNames' => $version->socialForms->pluck('name')->values()->all(),
+            'workshopSeriesNames' => $version->method->workshopSeries->pluck('name')->values()->all(),
             'timeWarning' => $budget !== null && $version->duration_max_minutes !== null && $version->duration_max_minutes > $budget,
             'updatedAt' => $version->updated_at?->toIso8601String(),
         ]);
 
-        return ['results' => $results->values(), 'total' => $results->count()];
+        return ['results' => $results->values()->all(), 'total' => $results->count()];
     }
 
     /**
