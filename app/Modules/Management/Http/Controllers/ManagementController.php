@@ -44,7 +44,7 @@ class ManagementController extends Controller
             ->get()
             ->map(fn (Method $method) => [
                 'id' => $method->id,
-                'title' => $method->published?->title ?? $method->draft?->title ?? '(ohne Titel)',
+                'title' => $this->titleFor($method),
                 'status' => $method->draft !== null ? 'Entwurf' : 'Veroeffentlicht',
                 'updatedAt' => $method->updated_at?->toIso8601String(),
             ]);
@@ -72,10 +72,31 @@ class ManagementController extends Controller
             ->get()
             ->map(fn (Method $method) => [
                 'id' => $method->id,
-                'title' => $method->published?->title ?? $method->draft?->title ?? '(ohne Titel)',
+                'title' => $this->titleFor($method),
                 'archivedAt' => $method->archived_at?->toIso8601String(),
             ]);
 
         return Inertia::render('Management/Archived', ['methods' => $methods]);
+    }
+
+    /**
+     * Anzeigetitel ohne Nullsafe-Verkettung vor `??` (Larastan
+     * nullsafe.neverNull, siehe DECISIONS.md): bewusst mit expliziten
+     * `!== null`-Prüfungen statt `?->`, da `published`/`draft` echte,
+     * zur Laufzeit tatsächlich nullbare HasOne-Beziehungen sind (anders
+     * als z. B. in WorkshopSeriesController::show(), wo eine
+     * vorausgehende DB-Filterung bereits Nicht-Null garantiert).
+     */
+    private function titleFor(Method $method): string
+    {
+        if ($method->published !== null) {
+            return $method->published->title;
+        }
+
+        if ($method->draft !== null) {
+            return $method->draft->title;
+        }
+
+        return '(ohne Titel)';
     }
 }
