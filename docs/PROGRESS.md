@@ -376,7 +376,7 @@ Unterfeature, nach demselben Muster wie M03.
 |---|---|---|---|
 | Phasen-/Sozialform-Verwaltung | getestet | 2026-12-13 | PR [#23](https://github.com/VDBS-e-V/MethodenMatrix/pull/23) (Basis: PR #20, siehe DECISIONS.md). **Vollständig grüner CI-Lauf** ([49050261423](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49050261423)): Pint, Larastan, PHPUnit (70/70 Tests, 406 Assertions), Abhängigkeits-/Lizenzprüfung, JS/React (Lint, Build) – alle bestanden. Zwei Nachbesserungsrunden bis grün: (1) Pint (trailing blank line, unused import), (2) Larastan (vollständige HasMany-Generics, `withCount`-Eigenschaft durch expliziten Zähl-Aufruf ersetzt, `casts()`-Methode durch klassische `$casts`-Eigenschaft ersetzt, da Larastan deren Rückgabe für den `array`-Cast falsch typisierte), (3) ein Testdesign-Fehler (zwei echte `loginAsPortalUser()`-Durchläufe im selben Test kollidierten mit der Session-ID-Rotation in `PortalSession::storeTokens()` – behoben durch `changePortalUserRoles()` statt eines zweiten Logins). Noch **nicht** als `freigegeben` (Projektverantwortlicher-Review/Merge steht aus). |
 | Workshop-Reihen | getestet | 2026-12-13 | PR #24 (Branch `feature/m04-workshop-reihen`, Basis: PR #23). CI grün nach einem Fix-Zyklus (Larastan `nullsafe.neverNull`): https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49051161662 – Pint, Larastan, PHPUnit 79/79 (479 Assertions), Abhängigkeits-/Lizenzprüfung, JS/React alle bestanden. Noch nicht gemerged. |
-| Zentrale Verwaltungsübersicht | implementiert | 2026-12-13 | PR folgt (Branch `feature/m04-verwaltungsuebersicht`, Basis: Branch der Workshop-Reihen). Lokal `php -l`, `npm run lint`/`npm run build` fehlerfrei; Pint/Larastan/PHPUnit über den echten CI-Lauf nach dem Push. |
+| Zentrale Verwaltungsübersicht | getestet | 2026-12-13 | PR #25 (Branch `feature/m04-verwaltungsuebersicht`, Basis: PR #24). CI grün nach zwei Fix-Zyklen (Larastan `nullsafe.neverNull`, nicht-deterministische Phasenanzahl in einem Test): https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49052336897 – Pint, Larastan, PHPUnit 85/85 (569 Assertions), Abhängigkeits-/Lizenzprüfung, JS/React alle bestanden. Noch nicht gemerged. |
 
 ### Phasen-/Sozialform-Verwaltung – Details
 
@@ -458,10 +458,16 @@ M04-Unterfeature) sowie die zurückgestellte Methodenseiten-Zuordnung.
   Archivliste inkl. Wiederherstellen-Flow und Titel-Fallback auf
   Entwurfstitel ohne veröffentlichten Stand).
 
+PR #25 geöffnet (Basis: PR #24), CI nach zwei Fix-Zyklen vollständig
+grün (Pint, Larastan, PHPUnit 85/85 bestanden/569 Assertions,
+Abhängigkeits-/Lizenzprüfung, JS/React), mit CI-Link kommentiert, noch
+nicht gemerged.
+
 **Nächster Schritt:** M04 ist damit inhaltlich vollständig (alle drei
-Unterfeatures implementiert); weiter mit M05 (Startseite und Suche),
-sobald der Projektverantwortliche die noch offenen PRs #23/#24/#25
-geprüft hat.
+Unterfeatures implementiert und getestet: #23, #24, #25); weiter mit M05
+(Startseite und Suche), unabhängig davon, ob der Projektverantwortliche
+die noch offenen PRs bereits geprüft hat (laut expliziter Freigabe,
+autonom weiterzuarbeiten).
 
 ## Freigaben
 
