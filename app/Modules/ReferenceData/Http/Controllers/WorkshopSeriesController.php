@@ -83,7 +83,7 @@ class WorkshopSeriesController extends Controller
             ->get()
             ->map(fn (Method $method) => [
                 'id' => $method->id,
-                'title' => $method->published?->title ?? '(ohne Titel)',
+                'title' => $method->published->title,
             ]);
 
         return Inertia::render('WorkshopSeries/Show', [
