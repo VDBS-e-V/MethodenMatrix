@@ -450,7 +450,9 @@ FK-CASCADE/RESTRICT-Durchsetzung, JSON-Spalten sowie dass `php artisan
 migrate` die zwölf Migrationen danach als bereits angewendet betrachtet.
 Die an den Projektverantwortlichen gelieferte `.sql`-Datei zur
 einmaligen Ausführung über phpMyAdmin/Adminer ist eine lokal erzeugte,
-byte-identische Wiedergabe dieser Datei.
+byte-identische Wiedergabe dieser Datei. PR #31 geöffnet, CI vollständig
+grün (alle drei Jobs), Datei an den Projektverantwortlichen geliefert;
+noch nicht gemerged.
 
 PR #24 geöffnet (Basis: PR #23), CI nach einem Fix-Zyklus vollständig
 grün (Pint, Larastan, PHPUnit 79/79 bestanden/479 Assertions,
