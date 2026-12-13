@@ -487,7 +487,7 @@ docs/DECISIONS.md M04/M05/M06-Planung).
 | Unterfeature | Status | Datum | Notiz |
 |---|---|---|---|
 | Suche | getestet | 2026-12-13 | PR #26 (Branch `feature/m05-suche`, Basis: PR #25). CI grün nach vier Fix-Zyklen (Larastan `return.type`/Collection-Invarianz, Pint Docblock-Typ): https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49053644785 – Pint, Larastan, PHPUnit 94/94 (695 Assertions), Abhängigkeits-/Lizenzprüfung, JS/React alle bestanden. Noch nicht gemerged. |
-| Startseite | in Arbeit | 2026-12-13 | Branch `feature/m05-startseite` (Basis: PR #26), noch kein PR eröffnet. |
+| Startseite | getestet | 2026-12-13 | PR #27 (Branch `feature/m05-startseite`, Basis: PR #26). CI beim ersten Lauf grün: https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49054478286 – Pint, Larastan, PHPUnit 102/102 (801 Assertions), Abhängigkeits-/Lizenzprüfung, JS/React alle bestanden. Noch nicht gemerged. |
 
 ### Suche – Details
 
@@ -550,6 +550,11 @@ nicht gemerged.
   automatisch neu eingeblendet" sobald eine Präferenz existiert,
   Ablehnung unbekannter IDs).
 
-**Nächster Schritt:** PR für `feature/m05-startseite` öffnen, CI
-abwarten und iterieren; danach ist M05 inhaltlich vollständig, weiter
-mit M06 (PDF und Materialien).
+PR #27 geöffnet (Basis: PR #26), CI bereits beim ersten Lauf
+vollständig grün (Pint, Larastan, PHPUnit 102/102 bestanden/801
+Assertions, Abhängigkeits-/Lizenzprüfung, JS/React), mit CI-Link
+kommentiert, noch nicht gemerged.
+
+**Nächster Schritt:** M05 ist damit inhaltlich vollständig (beide
+Unterfeatures implementiert und getestet: #26, #27); weiter mit M06
+(PDF und Materialien).
