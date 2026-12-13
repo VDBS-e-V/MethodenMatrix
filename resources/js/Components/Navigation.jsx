@@ -7,10 +7,11 @@ import { Link, router, usePage } from '@inertiajs/react';
  * Zeigt je nach geteiltem `auth.user`-Prop (HandleInertiaRequests, gesetzt
  * von RequiresPortalSession für Anfragen im geschützten Bereich) entweder
  * den Login-Button oder Name/Rollen samt Abmelden-Button. Seit M04 zudem
- * „Meine Phasenreihenfolge" (jede angemeldete Person) und „Referenzdaten
- * verwalten" (nur `auth.user.canManage`). Weitere angemeldete Menüpunkte
- * (Suche, Workshop-Reihen) folgen ab M05, sobald es dafür echte Seiten
- * gibt – keine funktionslosen Menüpunkte für spätere Features.
+ * „Workshop-Reihen" und „Meine Phasenreihenfolge" (jede angemeldete
+ * Person) sowie „Referenzdaten verwalten" (nur `auth.user.canManage`).
+ * Weitere angemeldete Menüpunkte (Suche, Startseite) folgen ab M05,
+ * sobald es dafür echte Seiten gibt – keine funktionslosen Menüpunkte
+ * für spätere Features.
  */
 export default function Navigation() {
     const [mobileOpen, setMobileOpen] = useState(false);
@@ -97,6 +98,9 @@ function LoginButton({ className = '' }) {
 function AccountMenu({ user, className = '' }) {
     return (
         <div className={`flex items-center gap-4 ${className}`}>
+            <Link href="/workshop-reihen" className="text-sm text-gray-700 hover:underline">
+                Workshop-Reihen
+            </Link>
             <Link href="/meine-phasenreihenfolge" className="text-sm text-gray-700 hover:underline">
                 Meine Phasenreihenfolge
             </Link>

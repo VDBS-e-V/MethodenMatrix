@@ -3,6 +3,7 @@
 use App\Modules\Auth\Http\Middleware\RequiresPortalSession;
 use App\Modules\ReferenceData\Http\Controllers\PhasePreferenceController;
 use App\Modules\ReferenceData\Http\Controllers\ReferenceDataController;
+use App\Modules\ReferenceData\Http\Controllers\WorkshopSeriesController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -36,4 +37,19 @@ Route::middleware(['web', RequiresPortalSession::class])->group(function () {
     Route::get('/meine-phasenreihenfolge', [PhasePreferenceController::class, 'edit'])->name('phase-preferences.edit');
     Route::put('/meine-phasenreihenfolge', [PhasePreferenceController::class, 'update'])->name('phase-preferences.update');
     Route::delete('/meine-phasenreihenfolge', [PhasePreferenceController::class, 'reset'])->name('phase-preferences.reset');
+
+    // F-09 Workshop-Reihen (M04): Uebersicht/Detailseite lesbar fuer jede
+    // authentifizierte Person, Verwaltungsaktionen nur ACCESS_MANAGE
+    // (siehe WorkshopSeriesController-Docblock). Statische Pfade
+    // ("workshop-reihen") vor {workshopSeries}, analog zu
+    // app/Modules/Methods/routes.php.
+    Route::get('/workshop-reihen', [WorkshopSeriesController::class, 'index'])->name('workshop-series.index');
+    Route::post('/workshop-reihen', [WorkshopSeriesController::class, 'store'])->name('workshop-series.store');
+    Route::get('/workshop-reihen/{workshopSeries}', [WorkshopSeriesController::class, 'show'])->name('workshop-series.show');
+    Route::patch('/workshop-reihen/{workshopSeries}', [WorkshopSeriesController::class, 'update'])->name('workshop-series.update');
+    Route::delete('/workshop-reihen/{workshopSeries}', [WorkshopSeriesController::class, 'destroy'])->name('workshop-series.destroy');
+    Route::post('/workshop-reihen/{workshopSeries}/qualifikationen', [WorkshopSeriesController::class, 'storeQualification'])->name('workshop-series.qualifications.store');
+    Route::delete('/workshop-reihen/{workshopSeries}/qualifikationen/{qualification}', [WorkshopSeriesController::class, 'destroyQualification'])->name('workshop-series.qualifications.destroy');
+    Route::post('/workshop-reihen/{workshopSeries}/methoden', [WorkshopSeriesController::class, 'storeMethod'])->name('workshop-series.methods.store');
+    Route::delete('/workshop-reihen/{workshopSeries}/methoden/{method}', [WorkshopSeriesController::class, 'destroyMethod'])->name('workshop-series.methods.destroy');
 });

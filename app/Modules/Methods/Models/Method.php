@@ -2,11 +2,13 @@
 
 namespace App\Modules\Methods\Models;
 
+use App\Modules\ReferenceData\Models\WorkshopSeries;
 use Database\Factories\MethodFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
@@ -63,6 +65,18 @@ class Method extends Model
         return $this->hasMany(MethodVersion::class)
             ->where('status', MethodVersion::STATUS_HISTORICAL)
             ->orderByDesc('published_at');
+    }
+
+    /**
+     * F-09 Workshop-Reihen-Zuordnung (M04) - Eigenschaft der Methode als
+     * Ganzes, nicht eines einzelnen Standes (siehe Migration
+     * `method_workshop_series`).
+     *
+     * @return BelongsToMany<WorkshopSeries, $this>
+     */
+    public function workshopSeries(): BelongsToMany
+    {
+        return $this->belongsToMany(WorkshopSeries::class, 'method_workshop_series');
     }
 
     public function isArchived(): bool
