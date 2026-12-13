@@ -48,3 +48,27 @@ Seit M04 ergänzt um:
   spiegelbildliche Zuordnung direkt von der Methodenseite aus
   (PROJECT_SPEC.md: "Zuordnung von Methode oder Reihe aus möglich") ist
   als eigene, kleinere Ergänzung in docs/PROGRESS.md vorgemerkt.
+
+- **Startseiten-Darstellungspräferenz** (F-01, M05,
+  `HomepagePreferenceController`, `HomepagePreferenceService`,
+  `homepage_preferences`): jede authentifizierte Person kann auf der
+  Startseite (`DashboardController`, bewusst die bestehende
+  `/dashboard`-Route/`Dashboard`-Komponente aus M02 erweitert statt
+  einer neuen Route, um `tests/Feature/Auth/LoginTest.php` und
+  `SessionExpiryTest.php` nicht zu brechen) Phasen und Workshop-Reihen
+  unabhängig voneinander ein-/ausblenden und sortieren
+  (`PUT`/`DELETE /start/phasen`, `PUT`/`DELETE /start/reihen`). Bewusst
+  **anders** als `PhasePreferenceService` (M04): dort gibt es kein
+  Ausblenden, daher werden neu hinzugekommene Phasen dort immer
+  automatisch angehängt. Hier ist Ausblenden der eigentliche Zweck,
+  daher gilt: ohne gespeicherte Präferenz sind alle Einträge sichtbar
+  (inkl. neuer); sobald einmal eine Präferenz gespeichert wurde,
+  erscheint ein zentral neu hinzugekommener Eintrag nicht automatisch,
+  sondern erst nach manuellem erneutem Einblenden. Ohne gespeicherte
+  Workshop-Reihen-Präferenz werden Reihen mit mindestens einer zur
+  Qualifikation der Person passenden `workshop_series_qualifications`-
+  Zuordnung vorne einsortiert (PROJECT_SPEC.md Abschnitt 2,
+  "regelbasierte Vorschläge"); ohne Qualifikationen gilt die normale
+  alphabetische Übersicht ohne Priorisierung. Sobald eine persönliche
+  Reihenfolge gespeichert ist, entscheidet ausschließlich diese - keine
+  weitere Qualifikationsgewichtung mehr.

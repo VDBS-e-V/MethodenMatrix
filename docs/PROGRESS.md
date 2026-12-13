@@ -487,7 +487,7 @@ docs/DECISIONS.md M04/M05/M06-Planung).
 | Unterfeature | Status | Datum | Notiz |
 |---|---|---|---|
 | Suche | getestet | 2026-12-13 | PR #26 (Branch `feature/m05-suche`, Basis: PR #25). CI grün nach vier Fix-Zyklen (Larastan `return.type`/Collection-Invarianz, Pint Docblock-Typ): https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49053644785 – Pint, Larastan, PHPUnit 94/94 (695 Assertions), Abhängigkeits-/Lizenzprüfung, JS/React alle bestanden. Noch nicht gemerged. |
-| Startseite | offen | | |
+| Startseite | in Arbeit | 2026-12-13 | Branch `feature/m05-startseite` (Basis: PR #26), noch kein PR eröffnet. |
 
 ### Suche – Details
 
@@ -523,4 +523,33 @@ grün (Pint, Larastan, PHPUnit 94/94 bestanden/695 Assertions,
 Abhängigkeits-/Lizenzprüfung, JS/React), mit CI-Link kommentiert, noch
 nicht gemerged.
 
-**Nächster Schritt:** Startseite (zweites M05-Unterfeature).
+### Startseite – Details
+
+- `DashboardController` (M02-Route `/dashboard`, Komponente `Dashboard`
+  bewusst unverändert, siehe DECISIONS.md) um die eigentlichen
+  Startseiteninhalte ergänzt: große Suche (sendet zu `/suche?q=...`),
+  Workshop-Reihen- und Phasen-Kacheln, Anpassen-Modus (Ein-/Ausblenden
+  und Sortieren).
+- Neue Tabelle `homepage_preferences` (Migration
+  2026_12_13_000010, `portal_sub`-Muster wie `phase_preferences`/
+  `search_preferences`) mit je einer nullable JSON-Spalte für
+  sichtbare/sortierte Phasen- bzw. Workshop-Reihen-IDs.
+  `HomepagePreferenceService`: `resolvePhases()`/
+  `resolveWorkshopSeries()` (inkl. qualifikationsbasierter
+  Priorisierung ohne gespeicherte Präferenz), `setVisible*()`/
+  `reset*()` für Phasen und Workshop-Reihen unabhängig voneinander.
+  "Fehlend = ausgeblendet" bewusst anders als bei `phase_preferences`
+  (Begründung in DECISIONS.md und im Modul-README).
+- `HomepagePreferenceController` (`PUT`/`DELETE /start/phasen`,
+  `PUT`/`DELETE /start/reihen`), jede authentifizierte Person, keine
+  Verwaltungsrolle erforderlich (analog zu `PhasePreferenceController`).
+- Tests: `tests/Feature/ReferenceData/HomepagePreferenceTest.php`
+  (Standardreihenfolge ohne Präferenz, qualifikationsbasierte
+  Priorisierung mit/ohne Qualifikationen, Speichern/Zurücksetzen von
+  Phasen- und Reihenauswahl unabhängig voneinander, "fehlend = nicht
+  automatisch neu eingeblendet" sobald eine Präferenz existiert,
+  Ablehnung unbekannter IDs).
+
+**Nächster Schritt:** PR für `feature/m05-startseite` öffnen, CI
+abwarten und iterieren; danach ist M05 inhaltlich vollständig, weiter
+mit M06 (PDF und Materialien).
