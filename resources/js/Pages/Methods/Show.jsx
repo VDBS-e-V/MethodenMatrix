@@ -108,7 +108,7 @@ export default function MethodsShow({ method, canManage }) {
                     <ul className="mt-2 space-y-1 text-sm">
                         {method.attachments.map((attachment) => (
                             <li key={attachment.id}>
-                                <a href={attachment.downloadUrl} className="text-blue-700 hover:underline">
+                                <a href={attachment.downloadUrl} className="text-brand-dark hover:underline">
                                     {attachment.displayName}
                                 </a>
                                 <span className="ml-2 text-xs text-gray-500">{formatBytes(attachment.sizeBytes)}</span>

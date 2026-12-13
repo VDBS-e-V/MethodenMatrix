@@ -26,9 +26,9 @@ export default function Navigation() {
     return (
         <header className="border-b border-gray-200 bg-white">
             <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-                <Link href="/" className="flex items-center gap-2 font-semibold text-gray-900">
-                    <span className="inline-block h-8 w-8 rounded bg-brand" aria-hidden="true" />
-                    <span>MethodenMatrix</span>
+                <Link href="/" className="flex items-center gap-3 font-semibold text-gray-900">
+                    <img src="/images/brand/vdbs-bildmarke-breit.png" alt="VDBS e. V." className="h-8 w-auto" />
+                    <span className="border-l border-gray-300 pl-3">MethodenMatrix</span>
                 </Link>
 
                 {/* Desktop: horizontale Navigation */}

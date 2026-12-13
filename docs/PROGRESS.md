@@ -652,6 +652,65 @@ Merge in dieser Umgebung nicht möglich (GitHub-API/`git push --delete`
 beide durch den Proxy blockiert, HTTP 403) - verwaiste Head-Branches
 bleiben als bekannte Einschränkung bestehen.
 
+## Corporate Design (O13-Abschluss) | implementiert
+
+**Anlass:** Direkte Anweisung des Projektverantwortlichen ("baue nun
+schonmal das Design so um, dass es dem vom Vereinsportal entspricht.
+Nutze das Vereinsportal als Marken Design."). Löst O13
+(docs/OPEN_QUESTIONS.md: "Endgültiges Corporate Design wird später
+bereitgestellt") final ein; PROJECT_SPEC.md Abschnitt 12 entsprechend
+aktualisiert.
+
+- Markenfarben, Hausschrift (Lato, selbst gehostet, keine
+  -ext-Schriftschnitte da ausschließlich deutschsprachig) und eckige
+  Formensprache (Radius 0 statt abgerundet, wie im Vereinsportal
+  bewusst vom allgemeinen VDBS-Styleguide abweichend) aus dem
+  Vereinsportal (`resources/css/vdbs/tokens.css`,
+  Markenpaket v7.2 / Farbsystem v6.0) in `tailwind.config.js`
+  übernommen. Bestehende Tailwind-Klassennamen (`bg-brand`,
+  `text-brand`, `hover:bg-brand-dark` usw.) bleiben erhalten, nur die
+  dahinterliegenden Farbwerte wurden ersetzt - dadurch übernehmen
+  praktisch alle bestehenden Seiten (Installer, Dashboard, Methoden,
+  Suche, Verwaltung, Referenzdaten, Workshop-Reihen) die neue
+  Markenfarbe ohne Einzeländerung. Zwei verbliebene Stellen mit festen
+  Tailwind-Blautönen (`Methods/Show.jsx`, `Methods/Edit.jsx`,
+  Anhang-Downloadlinks) auf `text-brand-dark` umgestellt.
+- Kein Dark Mode (AGENTS.md "Technische Leitplanken") - nur die
+  Hell-Modus-Werte des Vereinsportals übernommen, keine
+  `dark:`-Utilities, kein `--color-scheme`-Umschalter.
+- VDBS-Bildmarke (`vdbs-bildmarke-breit.png`, identisch zur Nutzung im
+  Vereinsportal-Header, Höhe 40 px) ersetzt den bisherigen
+  Platzhalter (farbiges Quadrat) in `Navigation.jsx` und
+  `InstallerLayout.jsx`, jeweils mit Trennlinie und dem Schriftzug
+  "MethodenMatrix" daneben (PROJECT_SPEC.md Abschnitt 12: "Vereinslogo
+  mit Schriftzug MethodenMatrix"). Zusätzlich Favicon/Touch-Icon aus
+  der kompakten Bildmarke zugeschnitten (`public/favicon.ico`,
+  `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`), in
+  `resources/views/app.blade.php` eingebunden.
+- Schriftdateien (`public/fonts/lato/*.woff2`) und Markenbilder
+  (`public/images/brand/*.png`) 1:1 aus dem Vereinsportal-Repository
+  übernommen (dieselbe Organisation, eigenes Markenmaterial - kein
+  Lizenzproblem; Lato selbst steht zusätzlich unter der SIL Open Font
+  License zur freien Weiterverteilung).
+- Lokale Verifikation: `node_modules/.bin/eslint` sauber,
+  `node_modules/.bin/vite build` erfolgreich, `php -l` auf allen
+  geänderten PHP-/Blade-Dateien fehlerfrei. CI-Lauf: siehe PR-Verweis
+  unten.
+
+**Noch nicht angepasst (bewusst, Umfang dieser Ergänzung):**
+Status-/Hinweisfarben (Fehler/Warnung/Erfolg) nutzen weiterhin
+generische Tailwind-Töne statt der im Vereinsportal definierten
+VDBS-spezifischen Status-Abstufungen (siehe `error`/`warning`/
+`success` bereits in `tailwind.config.js` vorbereitet, aber noch nicht
+flächendeckend in den ca. 15 betroffenen Seiten eingesetzt) sowie eine
+1:1-Übernahme der Vereinsportal-eigenen Komponenten-CSS (Buttons,
+Karten usw. bleiben Tailwind-Utility-basiert statt des dortigen
+CSS-Custom-Property-Systems). Beides kann bei Bedarf als eigene,
+kleinere Ergänzung nachgezogen werden.
+
+**Nächster Schritt:** Freigabe durch den Projektverantwortlichen
+abwarten (kein Merge ohne ausdrückliche Bestätigung).
+
 ## M07 – Methodenimport | in Arbeit
 
 **Umfang** (docs/ROADMAP.md): CSV/XLSX-Importvertrag, Importvorschau mit

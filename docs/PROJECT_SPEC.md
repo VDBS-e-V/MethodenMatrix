@@ -234,9 +234,12 @@ MethodenMatrix vorausgewählt. Kein lokaler Login oder Passwort.
 ## 12. Design
 
 Horizontale Navigation oben, farbenfroh und pädagogisch, responsiv,
-Vereinslogo mit Schriftzug MethodenMatrix. Kein Dark Mode. Zunächst
-neutrales Übergangsdesign, Farben/Typografie/Abstände als zentrale
-Design-Tokens; endgültiges Corporate Design später (siehe O13).
+Vereinslogo mit Schriftzug MethodenMatrix. Kein Dark Mode. Farben/
+Typografie/Abstände als zentrale Design-Tokens (Tailwind-Konfiguration);
+Corporate Design des Vereinsportals übernommen (Markenpaket v7.2 /
+Farbsystem v6.0: VDBS-Bildmarke, Hausschrift Lato selbst gehostet,
+Markengrün als Primärfarbe, eckige Formensprache) – O13 damit
+abgeschlossen, siehe docs/DECISIONS.md.
 Barrierearme Kontraste, Tastaturbedienung, verständliche Labels, mobile
 Karten, Bearbeitung primär am Desktop. Kurze integrierte Hilfe.
 
