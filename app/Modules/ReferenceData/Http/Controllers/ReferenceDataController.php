@@ -32,13 +32,12 @@ class ReferenceDataController extends Controller
         $this->ensureManager($this->roles($request));
 
         $phases = Phase::query()
-            ->withCount(['versions as methods_count'])
             ->orderBy('sort_order')
             ->get()
             ->map(fn (Phase $phase) => [
                 'id' => $phase->id,
                 'name' => $phase->name,
-                'methodsCount' => $phase->methods_count,
+                'methodsCount' => $phase->versions()->count(),
             ]);
 
         $socialForms = SocialForm::query()

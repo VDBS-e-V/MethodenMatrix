@@ -16,11 +16,8 @@ class PhasePreference extends Model
     /** @var list<string> */
     protected $fillable = ['portal_sub', 'phase_order'];
 
-    /** @return array<string, string> */
-    protected function casts(): array
-    {
-        return [
-            'phase_order' => 'array',
-        ];
-    }
+    /** @var array<string, string> */
+    protected $casts = [
+        'phase_order' => 'array',
+    ];
 }

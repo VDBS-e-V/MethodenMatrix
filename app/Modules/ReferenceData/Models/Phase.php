@@ -30,7 +30,7 @@ class Phase extends Model
      * ReferenceDataService::deletePhase() und die Methodenzahl-Anzeige in
      * der Verwaltungsuebersicht.
      *
-     * @return HasMany<MethodVersion>
+     * @return HasMany<MethodVersion, $this>
      */
     public function versions(): HasMany
     {

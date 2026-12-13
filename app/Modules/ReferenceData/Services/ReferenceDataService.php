@@ -80,7 +80,7 @@ class ReferenceDataService
         }
 
         DB::transaction(function () use ($orderedPhaseIds): void {
-            foreach (array_values($orderedPhaseIds) as $index => $phaseId) {
+            foreach ($orderedPhaseIds as $index => $phaseId) {
                 Phase::query()->where('id', $phaseId)->update(['sort_order' => $index + 1]);
             }
         });
@@ -110,12 +110,14 @@ class ReferenceDataService
 
             /** @var PhasePreference $preference */
             foreach (PhasePreference::query()->cursor() as $preference) {
+                /** @var list<int> $storedOrder */
+                $storedOrder = array_map('intval', (array) $preference->phase_order);
                 $order = array_values(array_filter(
-                    (array) $preference->phase_order,
-                    static fn ($id) => (int) $id !== $phase->id,
+                    $storedOrder,
+                    static fn (int $id): bool => $id !== $phase->id,
                 ));
 
-                if ($order !== $preference->phase_order) {
+                if ($order !== $storedOrder) {
                     $preference->update(['phase_order' => $order]);
                 }
             }
