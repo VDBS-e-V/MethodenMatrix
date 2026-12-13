@@ -193,9 +193,42 @@ Projektverantwortlichen, siehe DECISIONS.md (2026-12-13, "M02/M03
    Larastan und PHPUnit (das neue M03-Testpaket) sind im ersten Lauf noch
    nicht gelaufen/bestätigt, da der Pint-Schritt den Job zuerst abbrach.
 
-**Nächster Schritt:** Pull Request öffnen, CI abwarten, reale Testergebnisse
-hier eintragen. Solange kein grüner CI-Lauf vorliegt, gilt kein Punkt dieses
-Abschnitts als `getestet`. M03 gilt außerdem erst nach persönlicher Freigabe
+**Weitere reale CI-Läufe** (iterativ behoben, jeweils mit echten
+Fehlermeldungen, keine Annahmen):
+3. Gate-Ausnahme bestätigt grün ([49042347787](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49042347787) ff.).
+4. Zwei weitere echte Pint-Verstöße (`fully_qualified_strict_types` in
+   `MethodLifecycleService.php`/`MethodLockService.php`: inline `\LogicException`/
+   `\Illuminate\Support\Carbon` statt `use`-Import) – behoben.
+5. **Larastan, 7 echte Typfehler** (Lauf [49042507652](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49042507652)):
+   `Method::historicalVersions()` hatte als einzige `HasMany`-Relation in
+   `Method` keinen generischen Rückgabetyp-Tag (`@return HasMany<MethodVersion, $this>`)
+   – dadurch löste Larastan sämtliche `$method->published`/`->historicalVersions()`-
+   Zugriffe in `MethodController` nur auf den generischen `Model`-Typ statt
+   `MethodVersion` auf (6 Folgefehler). Zusätzlich dokumentierte
+   `MethodLifecycleService::restoreHistorical()` fälschlich
+   `@throws ValidationException` (Copy-Paste-Rest von `publish()`) statt der
+   tatsächlich dort geworfenen `LogicException` – das ließ Larastan den
+   entsprechenden `catch`-Block in `MethodController::restoreHistorical()`
+   als nie erreichbar einstufen ("Dead catch"). Beide behoben.
+6. Ein weiterer, durch die vorherige Korrektur verursachter Pint-Verstoß
+   (`unary_operator_spaces`, ausgelöst durch eine mehrzeilige `@throws`-
+   Docblock-Formulierung) – auf die einzeilige Form wie alle übrigen
+   `@throws`-Tags in der Datei vereinheitlicht, behoben.
+7. **PHPUnit, 5 von 48 Tests fehlgeschlagen** (Lauf [49043174431](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49043174431),
+   alle mit `Class "Database\Factories\Modules\...\...Factory" not found`):
+   Laravels Standard-Namensratelogik für Model-Factories erwartet die
+   Factory-Klasse unter einem Namespace, der die `App`-Struktur spiegelt
+   (`Database\Factories\Modules\Methods\Models\MethodFactory`); unsere
+   Factories liegen aber bewusst flach direkt unter `Database\Factories`
+   (wie im übrigen Projekt bereits für `ReferenceDataSeeder` u. Ä. üblich).
+   Behoben durch explizite `newFactory()`-Overrides in `Method`,
+   `MethodVersion`, `Phase`, `SocialForm` statt Umbenennung/Verschiebung der
+   Factory-Dateien.
+
+**Nächster Schritt:** Diesen letzten Fix per CI bestätigen; danach PR aus
+dem Draft-Status nehmen und um Review bitten. Solange kein vollständig
+grüner CI-Lauf vorliegt, gilt kein Punkt dieses Abschnitts als `getestet`.
+M03 gilt außerdem erst nach persönlicher Freigabe
 des Projektverantwortlichen als `freigegeben`; bis dahin bleibt zusätzlich
 die reguläre M02-Freigabe (realer Anmeldetest) nachzuholen.
 

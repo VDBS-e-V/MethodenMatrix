@@ -2,7 +2,9 @@
 
 namespace App\Modules\Methods\Models;
 
+use Database\Factories\MethodFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -77,5 +79,17 @@ class Method extends Model
     public function scopeArchived(Builder $query): Builder
     {
         return $query->whereNotNull('archived_at');
+    }
+
+    /**
+     * Siehe ReferenceData\Models\Phase::newFactory() fuer die Begruendung
+     * der expliziten Zuordnung (flache Factory-Namespaces statt
+     * gespiegelter Struktur).
+     *
+     * @return Factory<static>
+     */
+    protected static function newFactory(): Factory
+    {
+        return MethodFactory::new();
     }
 }

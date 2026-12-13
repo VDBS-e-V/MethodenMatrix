@@ -2,6 +2,8 @@
 
 namespace App\Modules\ReferenceData\Models;
 
+use Database\Factories\SocialFormFactory;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -18,4 +20,15 @@ class SocialForm extends Model
 
     /** @var list<string> */
     protected $fillable = ['name'];
+
+    /**
+     * Siehe Phase::newFactory() fuer die Begruendung der expliziten
+     * Zuordnung (flache Factory-Namespaces statt gespiegelter Struktur).
+     *
+     * @return Factory<static>
+     */
+    protected static function newFactory(): Factory
+    {
+        return SocialFormFactory::new();
+    }
 }

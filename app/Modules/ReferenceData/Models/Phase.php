@@ -2,6 +2,8 @@
 
 namespace App\Modules\ReferenceData\Models;
 
+use Database\Factories\PhaseFactory;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -18,4 +20,17 @@ class Phase extends Model
 
     /** @var list<string> */
     protected $fillable = ['name', 'sort_order'];
+
+    /**
+     * Laravels Standard-Namensratelogik erwartet die Factory unter
+     * Database\Factories\ReferenceData\Models\PhaseFactory (gespiegelte
+     * App-Namespace-Struktur ohne "App"); unsere Factories liegen aber
+     * flach direkt unter Database\Factories, daher explizite Zuordnung.
+     *
+     * @return Factory<static>
+     */
+    protected static function newFactory(): Factory
+    {
+        return PhaseFactory::new();
+    }
 }

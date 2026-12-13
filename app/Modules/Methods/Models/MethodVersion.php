@@ -4,7 +4,9 @@ namespace App\Modules\Methods\Models;
 
 use App\Modules\ReferenceData\Models\Phase;
 use App\Modules\ReferenceData\Models\SocialForm;
+use Database\Factories\MethodVersionFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -108,5 +110,17 @@ class MethodVersion extends Model
         return $query->where(function (Builder $q) {
             $q->whereNull('retire_at')->orWhere('retire_at', '>', now());
         });
+    }
+
+    /**
+     * Siehe ReferenceData\Models\Phase::newFactory() fuer die Begruendung
+     * der expliziten Zuordnung (flache Factory-Namespaces statt
+     * gespiegelter Struktur).
+     *
+     * @return Factory<static>
+     */
+    protected static function newFactory(): Factory
+    {
+        return MethodVersionFactory::new();
     }
 }
