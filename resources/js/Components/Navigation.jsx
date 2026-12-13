@@ -1,16 +1,20 @@
 import { useState } from 'react';
-import { Link } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 
 /**
- * Horizontale Hauptnavigation mit mobiler Menüvariante (M01.3, F-01).
+ * Horizontale Hauptnavigation mit mobiler Menüvariante (M01.3, F-01, M02).
  *
- * Erhält im Grundgerüst nur die öffentliche Ansicht (Logo + Login-Button).
- * Die angemeldete Navigation (Startseite, Suche, Workshop-Reihen, Phasen,
- * Verwaltung) wird ab M02/M05 ergänzt, sobald es echte Rollen und Seiten
- * gibt – keine funktionslosen Menüpunkte für spätere Features.
+ * Zeigt je nach geteiltem `auth.user`-Prop (HandleInertiaRequests, gesetzt
+ * von RequiresPortalSession für Anfragen im geschützten Bereich) entweder
+ * den Login-Button oder Name/Rollen samt Abmelden-Button. Weitere
+ * angemeldete Menüpunkte (Suche, Workshop-Reihen, Phasen, Verwaltung)
+ * folgen ab M05, sobald es dafür echte Seiten gibt – keine
+ * funktionslosen Menüpunkte für spätere Features.
  */
 export default function Navigation() {
     const [mobileOpen, setMobileOpen] = useState(false);
+    const { auth } = usePage().props;
+    const user = auth?.user ?? null;
 
     return (
         <header className="border-b border-gray-200 bg-white">
@@ -22,7 +26,7 @@ export default function Navigation() {
 
                 {/* Desktop: horizontale Navigation */}
                 <nav className="hidden items-center gap-6 md:flex" aria-label="Hauptnavigation">
-                    <LoginButton />
+                    {user ? <AccountMenu user={user} /> : <LoginButton />}
                 </nav>
 
                 {/* Mobil: Menü-Button statt horizontaler Leiste */}
@@ -54,7 +58,11 @@ export default function Navigation() {
 
             {mobileOpen && (
                 <nav id="mobile-menu" className="border-t border-gray-200 px-4 py-3 md:hidden" aria-label="Mobile Navigation">
-                    <LoginButton className="block w-full text-center" />
+                    {user ? (
+                        <AccountMenu user={user} className="flex-col items-stretch text-center" />
+                    ) : (
+                        <LoginButton className="block w-full text-center" />
+                    )}
                 </nav>
             )}
         </header>
@@ -74,5 +82,33 @@ function LoginButton({ className = '' }) {
         >
             Anmelden über das Vereinsportal
         </a>
+    );
+}
+
+/**
+ * Angemeldeter Zustand: Name (+ Rollen, falls vorhanden) und
+ * Abmelden-Button. Der Abmelden-Button ruft denselben `/logout`-Fluss wie
+ * bisher Dashboard.jsx auf (selektive Vereinsportal-Abmeldung über
+ * `Inertia::location()`, siehe LogoutTest.php) – hier zentral statt nur
+ * auf der Dashboard-Platzhalterseite, da angemeldete Personen sich jetzt
+ * von jeder Seite aus abmelden können sollen.
+ */
+function AccountMenu({ user, className = '' }) {
+    return (
+        <div className={`flex items-center gap-4 ${className}`}>
+            <span className="text-sm text-gray-700">
+                {user.name ?? 'Angemeldet'}
+                {user.roles?.length > 0 && (
+                    <span className="text-gray-500"> ({user.roles.join(', ')})</span>
+                )}
+            </span>
+            <button
+                type="button"
+                onClick={() => router.post('/logout')}
+                className="rounded bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300"
+            >
+                Abmelden
+            </button>
+        </div>
     );
 }
