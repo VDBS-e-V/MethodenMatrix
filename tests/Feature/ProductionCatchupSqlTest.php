@@ -90,6 +90,7 @@ class ProductionCatchupSqlTest extends TestCase
         $connection->statement('DROP TABLE IF EXISTS `phases`');
         $connection->statement('DROP TABLE IF EXISTS `social_forms`');
         $connection->statement('DROP TABLE IF EXISTS `sessions`');
+        $connection->statement('DROP TABLE IF EXISTS `system_log_entries`');
         $connection->statement('DROP TABLE IF EXISTS `migrations`');
         $connection->statement('SET FOREIGN_KEY_CHECKS=1');
 
@@ -130,9 +131,22 @@ class ProductionCatchupSqlTest extends TestCase
     {
         $this->runCatchupScript();
 
-        // Laravel soll diese 12 Migrationen danach als bereits angewendet
-        // betrachten und NICHT erneut versuchen auszuführen (das würde
-        // mit "table already exists"/einem Fehler 1050 fehlschlagen).
+        $connection = DB::connection(self::CONNECTION);
+        $catchupMigrations = $connection->table('migrations')
+            ->where('migration', 'like', '2026_12_13_0000%')
+            ->pluck('migration')
+            ->all();
+        $this->assertCount(12, $catchupMigrations);
+
+        // Laravel soll diese 12 nachgetragenen Migrationen danach als
+        // bereits angewendet betrachten und NICHT erneut versuchen
+        // auszuführen (das würde mit "table already exists"/Fehler 1050
+        // fehlschlagen). Seit M08 (nach diesem Nachtragsskript entstanden)
+        // gibt es echte, bislang offene Migrationen jenseits der
+        // nachgetragenen zwölf - das ist kein Fehler des Nachtragsskripts,
+        // sondern der normale, spätere Fortschritt des Projekts; "Nothing
+        // to migrate" global zu erwarten wäre daher nur zum Zeitpunkt von
+        // PR #31 richtig gewesen, nicht mehr danach.
         $exitCode = Artisan::call('migrate', [
             '--database' => self::CONNECTION,
             '--path' => 'database/migrations',
@@ -141,7 +155,14 @@ class ProductionCatchupSqlTest extends TestCase
 
         $output = Artisan::output();
         $this->assertSame(0, $exitCode, $output);
-        $this->assertStringContainsString('Nothing to migrate', $output);
+
+        foreach ($catchupMigrations as $migration) {
+            $this->assertStringNotContainsString(
+                $migration,
+                $output,
+                "Migration {$migration} wurde erneut ausgeführt, obwohl sie laut Nachtragsskript bereits als angewendet galt."
+            );
+        }
     }
 
     public function test_foreign_keys_and_json_columns_behave_as_the_migrations_define_them(): void
@@ -263,7 +284,7 @@ class ProductionCatchupSqlTest extends TestCase
         $connection = DB::connection(self::CONNECTION);
 
         $connection->statement('SET FOREIGN_KEY_CHECKS=0');
-        foreach ([...self::TARGET_TABLES, 'migrations', 'sessions', 'phases', 'social_forms'] as $table) {
+        foreach ([...self::TARGET_TABLES, 'migrations', 'sessions', 'system_log_entries', 'phases', 'social_forms'] as $table) {
             $connection->statement("DROP TABLE IF EXISTS `{$table}`");
         }
         $connection->statement('SET FOREIGN_KEY_CHECKS=1');
