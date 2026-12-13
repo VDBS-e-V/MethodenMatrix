@@ -11,9 +11,12 @@ import { Link, router, usePage } from '@inertiajs/react';
  * Person) sowie „Verwaltung" und „Referenzdaten verwalten" (nur
  * `auth.user.canManage` – „Verwaltung" verlinkt auf die zentrale
  * Übersicht aus app/Modules/Management, die wiederum auf alle
- * Unterseiten inkl. Referenzdaten verweist). Weitere angemeldete
- * Menüpunkte (Suche, Startseite) folgen ab M05, sobald es dafür echte
- * Seiten gibt – keine funktionslosen Menüpunkte für spätere Features.
+ * Unterseiten inkl. Referenzdaten verweist). Seit M05 zudem „Suche"
+ * (jede angemeldete Person mit mindestens Lese-Inhaltsrecht; der
+ * Controller selbst verweigert `ACCESS_NONE`, kein zusaetzlicher
+ * Sichtbarkeits-Check hier - ein sichtbarer, aber 403-fuehrender Link
+ * waere kein funktionsloser Menuepunkt). Startseite (F-01) folgt als
+ * eigenes M05-Unterfeature.
  */
 export default function Navigation() {
     const [mobileOpen, setMobileOpen] = useState(false);
@@ -100,6 +103,9 @@ function LoginButton({ className = '' }) {
 function AccountMenu({ user, className = '' }) {
     return (
         <div className={`flex items-center gap-4 ${className}`}>
+            <Link href="/suche" className="text-sm text-gray-700 hover:underline">
+                Suche
+            </Link>
             <Link href="/workshop-reihen" className="text-sm text-gray-700 hover:underline">
                 Workshop-Reihen
             </Link>
