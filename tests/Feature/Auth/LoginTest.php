@@ -144,7 +144,18 @@ class LoginTest extends TestCase
             ->where('name', 'Erika Musterfrau')
             ->where('roles', ['team'])
             ->where('contentAccess', 'read')
+            // Geteilter 'auth.user'-Prop (HandleInertiaRequests), den die
+            // Navigation fuer den angemeldeten Zustand braucht.
+            ->where('auth.user.name', 'Erika Musterfrau')
+            ->where('auth.user.roles', ['team'])
         );
+
+        // Auf der oeffentlichen Seite bleibt 'auth.user' null - diese
+        // Route durchlaeuft RequiresPortalSession nicht (F-01: unangemeldet
+        // keine Methodeninhalte, aber auch kein falscher "angemeldet"-
+        // Zustand ausserhalb des geschuetzten Bereichs).
+        $home = $this->get('/');
+        $home->assertInertia(fn (Assert $page) => $page->where('auth.user', null));
     }
 
     public function test_callback_rejects_state_mismatch(): void

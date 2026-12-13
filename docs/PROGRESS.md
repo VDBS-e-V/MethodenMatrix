@@ -181,6 +181,50 @@ davon war mit dem simulierten Portal (`Http::fake()`) sichtbar:
    den Projektverantwortlichen („Fehler gelöst") ist die reale
    Discovery-Erreichbarkeit nicht mehr Gegenstand dieses Befunds; der
    nächste reale Login-Test steht aus.
+7. **Zwei echte Frontend-Lücken behoben** (2026-12-13, gefunden bei der
+   Vorbereitung des realen Login-Tests, nicht durch einen CI-Lauf):
+   - `auth_error`-Session-Flash (gesetzt in `AuthController`/
+     `RequiresPortalSession`, z. B. "Sitzung abgelaufen", "Anmeldung
+     abgebrochen") wurde bisher **nirgends angezeigt**: `HandleInertiaRequests::share()`
+     teilte ihn nicht als Inertia-Prop (nur `errors` wird von Inertias
+     eigener `Middleware::share()` automatisch bereitgestellt). Zusätzlich
+     leiteten zwei Fälle in `RequiresPortalSession` auf `route('auth.login')`
+     um – diese Route rendert nie eine Seite, sondern leitet selbst sofort
+     zum Vereinsportal weiter, der Flash wäre also auch mit Share
+     strukturell nie sichtbar geworden. Behoben durch (a) `auth_error` als
+     geteilten Prop ergänzen, (b) die betroffenen Umleitungen auf
+     `route('home')` ändern, (c) Anzeige in `PublicLayout.jsx` (global,
+     da von allen Seiten verwendet). Regressionstest:
+     `tests/Feature/Auth/SessionExpiryTest.php` (neu).
+   - `auth.user` war fest auf `null` gesetzt (TODO-Kommentar "ersetzt in
+     M02"), `Navigation.jsx` zeigte deshalb immer nur den Login-Button,
+     nie den angemeldeten Zustand. Behoben: `HandleInertiaRequests::share()`
+     liest jetzt `$request->attributes->get('portal_user')` (von
+     `RequiresPortalSession` pro Anfrage frisch gesetzt, kein Cache) und
+     teilt Name/Rollen; `Navigation.jsx` zeigt bei vorhandenem `auth.user`
+     Name, Rollen und einen zentralen Abmelden-Button statt des
+     Login-Buttons. `LoginTest.php` um Prüfung dieses Props erweitert
+     (angemeldet: `auth.user.name`/`auth.user.roles` gesetzt; öffentliche
+     Seite: `auth.user` bleibt `null`).
+   - **Realer CI-Lauf deckte einen zweiten, tieferliegenden Fehler in
+     genau diesem Fix auf** (PR [#20](https://github.com/VDBS-e-V/MethodenMatrix/pull/20),
+     Lauf [49045233472](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49045233472),
+     `LoginTest`-Regression "Property [auth.user.name] does not exist"):
+     `auth.user` wurde in `share()` **eager** aus
+     `$request->attributes->get('portal_user')` berechnet – `HandleInertiaRequests`
+     läuft aber über die globale "web"-Gruppe, also *vor* der
+     routenspezifischen `RequiresPortalSession`, die dieses Attribut erst
+     setzt. Im Gegensatz zu `status`/`auth_error` (bereits als Closure
+     geteilt) war `auth.user` also auf jeder Seite immer `null`, auch auf
+     dem Dashboard. Behoben durch dieselbe Lazy-Closure-Technik: Inertia
+     löst Closures (auch verschachtelt, hier innerhalb von `auth.user`)
+     erst beim tatsächlichen Rendern auf, also nachdem die gesamte
+     Middleware-Kette inkl. `RequiresPortalSession` bereits durchlaufen
+     ist.
+
+**Vollständig grüner CI-Lauf bestätigt** (PR #20, Commit `2936e62`):
+Pint (72 Dateien), Larastan, PHPUnit/Pest (49/49 Tests, 230 Assertions),
+Abhängigkeits-/Lizenzprüfung und JS/React (Lint, Build) – alle bestanden.
 
 **Nächster Schritt:** der reale Login-Test (M02-E05/E06/E07: Login über
 das Portal, Zustimmung, Callback, Dashboard mit korrekten
@@ -188,10 +232,13 @@ Rollen/`contentAccess`, Abmeldung inkl. selektiver Portal-Abmeldung) muss
 **erneut** durchgeführt werden, jetzt gegen die Produktivinstanz
 (`vereinsportal.vdb.schule`, siehe Punkt 6) und nach deren Beendigung des
 Wartungsmodus – bisher noch nicht erfolgreich abgeschlossen, da er durch
-die sechs oben genannten Probleme nacheinander unterbrochen wurde. Bis
-dieser Test real und erfolgreich durchlaufen ist, bleibt der Status
-dieses Abschnitts unverändert bei "blockiert zur Zwischen-Abnahme"; M02
-gilt weiterhin nicht als `freigegeben`.
+die sieben oben genannten Probleme nacheinander unterbrochen wurde. Der
+Projektverantwortliche führt diesen Test direkt auf STRATO durch (eigene
+Angabe, 2026-12-13); hierfür bereitgestellt: eine Testfall-Checkliste nach
+dem Testdokumentationsformat aus AGENTS.md, siehe unten. Bis dieser Test
+real und erfolgreich durchlaufen ist, bleibt der Status dieses Abschnitts
+unverändert bei "blockiert zur Zwischen-Abnahme"; M02 gilt weiterhin nicht
+als `freigegeben`.
 
 ## M03 – Methodenverwaltung | in Arbeit
 
