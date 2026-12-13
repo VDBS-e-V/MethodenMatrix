@@ -224,8 +224,39 @@ Fehlermeldungen, keine Annahmen):
    Behoben durch explizite `newFactory()`-Overrides in `Method`,
    `MethodVersion`, `Phase`, `SocialForm` statt Umbenennung/Verschiebung der
    Factory-Dateien.
+8. **Larastan, Rückfall** (Lauf [49043442614](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49043442614)):
+   der eben beschriebene `newFactory()`-Fix nutzte `@return Factory<static>`;
+   Larastan kann das `static`-Template nicht mit der konkreten
+   `@extends Factory<Method>`-Bindung der jeweiligen Factory-Klasse
+   vereinheitlichen und meldet dann "sollte Factory<static(...)>
+   zurückgeben, gibt aber Database\Factories\...Factory zurück". Behoben
+   durch literale Klassenangabe (`@return Factory<Method>` usw.) statt
+   `static` in allen vier `newFactory()`-Overrides.
+9. **PHPUnit, 2 von 48 Tests fehlgeschlagen** (Lauf [49043599466](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49043599466),
+   Pint und Larastan liefen hier erstmals beide fehlerfrei durch):
+   - Ein echter Testaufbaufehler in `tests/Concerns/ActsAsPortalUser.php`:
+     `changePortalUserRoles()` versuchte, die `/oauth/userinfo`-Fake-Antwort
+     durch einen erneuten `Http::fake([...])`-Aufruf auf dieselbe URL zu
+     ändern. `Http::fake()` ist additiv – bei doppelter Registrierung
+     derselben URL gewinnt immer der zuerst registrierte Stub (siehe bereits
+     vorhandener Hinweis in `LoginTest.php`), die Rollenänderung blieb also
+     wirkungslos. Behoben durch Umbau auf eine einmalig in `fakePortal()`
+     registrierte Closure, die bei jedem Aufruf live aus einer
+     Instanzvariable (`$this->currentPortalUserinfo`) liest;
+     `loginAsPortalUser()`/`changePortalUserRoles()` aktualisieren nur noch
+     diesen Zustand, ohne die URL erneut zu faken.
+   - Ein echter Testfehler (nicht im Anwendungscode) in
+     `MethodLifecycleAcceptanceTest::test_expired_historical_version_is_not_accessible_or_restorable()`:
+     erwartete fälschlich `404` für eine abgelaufene, nicht mehr
+     wiederherstellbare historische Fassung. Tatsächliches (korrektes)
+     Verhalten: `MethodController::restoreHistorical()` fängt die
+     `LogicException` ab und liefert – konsistent mit `destroy()` und dem
+     Sperrkonflikt in `update()` – einen Redirect mit Flash-Fehler
+     (`back()->withErrors(['version' => ...])`), kein 404. Der 404-Pfad ist
+     bewusst dem Fremdentwurf-Nichtoffenbarungsfall vorbehalten. Testerwartung
+     entsprechend korrigiert.
 
-**Nächster Schritt:** Diesen letzten Fix per CI bestätigen; danach PR aus
+**Nächster Schritt:** Diesen Fix per CI bestätigen; danach PR aus
 dem Draft-Status nehmen und um Review bitten. Solange kein vollständig
 grüner CI-Lauf vorliegt, gilt kein Punkt dieses Abschnitts als `getestet`.
 M03 gilt außerdem erst nach persönlicher Freigabe

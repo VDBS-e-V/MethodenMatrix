@@ -132,7 +132,13 @@ class MethodLifecycleAcceptanceTest extends TestCase
 
         $response = $this->post("/methoden/{$method->id}/historie/{$expired->id}/wiederherstellen");
 
-        $response->assertStatus(404);
+        // Kein 404 (das ist dem Fremdentwurf-Nichtoffenbarungsfall
+        // vorbehalten): abgelaufene Historie ist ein normaler
+        // Geschaeftsregel-Fehler, analog zu den anderen LogicException-
+        // Catches in MethodController (back()->withErrors()).
+        $response->assertRedirect();
+        $response->assertSessionHasErrors('version');
+        $this->assertFalse($expired->fresh()->isAccessible());
     }
 
     /**
