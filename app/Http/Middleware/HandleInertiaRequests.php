@@ -33,6 +33,16 @@ class HandleInertiaRequests extends Middleware
      * (SSO_CONTRACT.md) – dieser Share liest nur das, was die Middleware
      * für genau diese Anfrage bereits geprüft hat.
      *
+     * Als Closure (nicht eager berechnet): diese Middleware läuft über die
+     * globale "web"-Gruppe, also *vor* der routenspezifischen
+     * RequiresPortalSession – das `portal_user`-Attribut existiert zum
+     * Zeitpunkt von share() also noch gar nicht. Inertia löst Closures
+     * erst beim tatsächlichen Rendern der Antwort auf (in Inertia::render()
+     * im Controller, nachdem die gesamte Middleware-Kette inkl.
+     * RequiresPortalSession bereits durchlaufen ist) – ohne die Closure
+     * wäre `auth.user` immer `null`, unabhängig vom Anmeldestatus
+     * (Regression, siehe tests/Feature/Auth/LoginTest.php).
+     *
      * `status` (M03): einzeilige Erfolgs-/Hinweismeldung aus
      * `back()->with('status', ...)`, z. B. "Entwurf gespeichert." oder der
      * Sperren-Konflikthinweis in MethodController::update(). `errors`
@@ -47,16 +57,22 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
-        /** @var array<string, mixed>|null $portalUser */
-        $portalUser = $request->attributes->get('portal_user');
-
         return [
             ...parent::share($request),
             'auth' => [
-                'user' => $portalUser !== null ? [
-                    'name' => is_string($portalUser['name'] ?? null) ? $portalUser['name'] : null,
-                    'roles' => array_values(array_filter((array) ($portalUser['roles'] ?? []), 'is_string')),
-                ] : null,
+                'user' => function () use ($request) {
+                    /** @var array<string, mixed>|null $portalUser */
+                    $portalUser = $request->attributes->get('portal_user');
+
+                    if ($portalUser === null) {
+                        return null;
+                    }
+
+                    return [
+                        'name' => is_string($portalUser['name'] ?? null) ? $portalUser['name'] : null,
+                        'roles' => array_values(array_filter((array) ($portalUser['roles'] ?? []), 'is_string')),
+                    ];
+                },
             ],
             'status' => fn () => $request->session()->get('status'),
             'auth_error' => fn () => $request->session()->get('auth_error'),

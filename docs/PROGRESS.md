@@ -206,6 +206,21 @@ davon war mit dem simulierten Portal (`Http::fake()`) sichtbar:
      Login-Buttons. `LoginTest.php` um Prüfung dieses Props erweitert
      (angemeldet: `auth.user.name`/`auth.user.roles` gesetzt; öffentliche
      Seite: `auth.user` bleibt `null`).
+   - **Realer CI-Lauf deckte einen zweiten, tieferliegenden Fehler in
+     genau diesem Fix auf** (PR [#20](https://github.com/VDBS-e-V/MethodenMatrix/pull/20),
+     Lauf [49045233472](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49045233472),
+     `LoginTest`-Regression "Property [auth.user.name] does not exist"):
+     `auth.user` wurde in `share()` **eager** aus
+     `$request->attributes->get('portal_user')` berechnet – `HandleInertiaRequests`
+     läuft aber über die globale "web"-Gruppe, also *vor* der
+     routenspezifischen `RequiresPortalSession`, die dieses Attribut erst
+     setzt. Im Gegensatz zu `status`/`auth_error` (bereits als Closure
+     geteilt) war `auth.user` also auf jeder Seite immer `null`, auch auf
+     dem Dashboard. Behoben durch dieselbe Lazy-Closure-Technik: Inertia
+     löst Closures (auch verschachtelt, hier innerhalb von `auth.user`)
+     erst beim tatsächlichen Rendern auf, also nachdem die gesamte
+     Middleware-Kette inkl. `RequiresPortalSession` bereits durchlaufen
+     ist.
 
 **Nächster Schritt:** der reale Login-Test (M02-E05/E06/E07: Login über
 das Portal, Zustimmung, Callback, Dashboard mit korrekten
