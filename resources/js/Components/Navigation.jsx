@@ -107,7 +107,7 @@ function PageLinks({ user, currentUrl }) {
                         className={
                             active
                                 ? 'text-gray-900 underline decoration-brand decoration-[3px] underline-offset-4'
-                                : 'text-gray-700 hover:underline'
+                                : 'text-gray-900 hover:underline'
                         }
                     >
                         {link.label}
@@ -163,6 +163,7 @@ function AccountMenu({ user }) {
                     {initials}
                 </span>
                 <span className="max-w-[16rem] truncate text-sm font-medium text-gray-900">{name}</span>
+                <IconChevronDown className={open ? 'rotate-180' : ''} />
             </button>
 
             {open && (
@@ -250,6 +251,14 @@ function IconLogOut() {
             <path d="m16 17 5-5-5-5" />
             <path d="M21 12H9" />
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+        </svg>
+    );
+}
+
+function IconChevronDown({ className = '' }) {
+    return (
+        <svg {...iconProps({ width: 16, height: 16, className: `transition-transform ${className}` })}>
+            <path d="m6 9 6 6 6-6" />
         </svg>
     );
 }

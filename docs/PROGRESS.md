@@ -711,6 +711,23 @@ aktualisiert.
   automatisierten JS-/DOM-Tests für `Navigation.jsx` vorhanden, die
   Rückschlüsse auf konkrete Markup-Struktur ziehen - bestehende
   PHP-Feature-Tests prüfen nur Props/Statuscodes, keine Markup-Details).
+  **Nachbesserung** anhand eines vom Projektverantwortlichen
+  übermittelten echten Screenshots des angemeldeten
+  Vereinsportal-Headers ("Richte dich hier bitte wirklich nach dem
+  Design des Vereinsportals"): per Pixelprobe am Screenshot bestätigt,
+  dass Seitenlinks dort unabhängig vom aktiven Zustand einheitlich
+  dunkel (`--text-default`) statt in einem helleren Grauton stehen -
+  `text-gray-700` für inaktive Links daher auf `text-gray-900`
+  vereinheitlicht; zusätzlich ein Abwärtspfeil neben Avatar/Name im
+  Nutzermenü ergänzt (dreht sich bei geöffnetem Menü), da der
+  Screenshot diesen als sichtbaren Hinweis auf den Dropdown-Auslöser
+  zeigt. Die Bereichs-/Systemumschaltung in Zeile 1 des Screenshots
+  ("Vorstand, Mitglieder, ... Admins, Aufgaben") bleibt bewusst
+  unnachgebaut - sie bildet im Vereinsportal echte, unterschiedliche
+  Funktionsbereiche ab, die es in MethodenMatrix als
+  Einzelanwendung nicht gibt; erfundene Bereichsreiter ohne
+  Entsprechung wären eine Scheinschnittstelle (AGENTS.md: "keine
+  erfundenen Schnittstellen").
 - Schriftdateien (`public/fonts/lato/*.woff2`) und Markenbilder
   (`public/images/brand/*.png`) 1:1 aus dem Vereinsportal-Repository
   übernommen (dieselbe Organisation, eigenes Markenmaterial - kein
