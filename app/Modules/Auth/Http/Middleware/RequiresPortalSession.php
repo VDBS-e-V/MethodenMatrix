@@ -42,7 +42,13 @@ final class RequiresPortalSession
         if ($accessToken === null) {
             $this->portalSession->clear();
 
-            return redirect()->route('auth.login')->with('auth_error', 'Die Sitzung ist abgelaufen. Bitte erneut anmelden.');
+            // Nicht auf 'auth.login' umleiten: diese Route leitet selbst
+            // sofort zum Vereinsportal weiter (siehe AuthController::login()),
+            // rendert also nie eine Seite - der Flash waere beim naechsten
+            // Request verloren, ohne je angezeigt worden zu sein. 'home' ist
+            // die oeffentliche Seite, auf der der Hinweis tatsaechlich
+            // sichtbar wird (siehe HandleInertiaRequests::share(), 'auth_error').
+            return redirect()->route('home')->with('auth_error', 'Die Sitzung ist abgelaufen. Bitte erneut anmelden.');
         }
 
         try {
@@ -59,13 +65,15 @@ final class RequiresPortalSession
         if ($userinfo === null) {
             $this->portalSession->clear();
 
-            return redirect()->route('auth.login')->with('auth_error', 'Die Sitzung ist abgelaufen. Bitte erneut anmelden.');
+            // Siehe Kommentar oben: 'home' statt 'auth.login', damit der
+            // Flash tatsaechlich eine Seite erreicht, die ihn rendert.
+            return redirect()->route('home')->with('auth_error', 'Die Sitzung ist abgelaufen. Bitte erneut anmelden.');
         }
 
         if (! is_string($userinfo['sub'] ?? null) || $userinfo['sub'] === '') {
             $this->portalSession->clear();
 
-            return redirect()->route('auth.login')->with('auth_error', 'Ungültige Antwort des Vereinsportals.');
+            return redirect()->route('home')->with('auth_error', 'Ungültige Antwort des Vereinsportals.');
         }
 
         $request->attributes->set('portal_user', $userinfo);
