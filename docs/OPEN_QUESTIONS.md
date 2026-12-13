@@ -19,7 +19,7 @@ technischer Details.
 | O11 | M04 | Mapping einer Reihe zu einer oder mehreren Qualifikationen; Verhalten bei deaktivierten IDs; Startliste ggf. anpassen. |
 | O12 | M05 | Zeitfilter beschlossen: Minimum ≤ Budget mit Warnung bei max > Budget. Filterkombination, Materialfilter, Relevanzgewichtung, sofortige Aktualisierung vs. Anwenden-Button und Präferenzdetails festlegen. |
 | O13 | M06 | Endgültiges Corporate Design wird später bereitgestellt; Übergangsdesign genügt bis zur vereinbarten Ersetzung. Konkrete PDF-Bibliothek, Behandlung inkompatibler PDFs, Reihenfolge angehängter Seiten, Uploadformat-Allowlist und Standardlimit. |
-| O14 | M07 | Finales CSV-/XLSX-Schema, Trennzeichen, Mehrfachwerte, HTML-Allowlist, Algorithmus und Schwellenwerte des beschlossenen fehlertoleranten Titelvergleichs, Schutz fremder Entwürfe, Teilimport bei verbleibenden Fehlern, Grenzen und Formatversion bestätigen. |
+| O14 | M07 | Entschieden (2026-12-13, siehe docs/DECISIONS.md und IMPORT_CONTRACT.md): finales CSV-/XLSX-Schema, Trennzeichen, Mehrfachwerte, HTML-Allowlist, Algorithmus und Schwellenwerte des fehlertoleranten Titelvergleichs, Schutz fremder Entwürfe, zeilenweiser Teilimport, Formatversion. |
 | O15 | M08 | Signaturverfahren und Schlüsselverteilung für Updates, Recovery bei abgebrochenen Migrationen, Backupformat/Schutz und Restore-Verhalten. Optionales Backup nicht mit garantierter Rückrollbarkeit verwechseln. |
 | O16 | M08 | 90-Tage-Bereinigung auf Shared Hosting: Hosting-Planer prüfen, anfragebasierte Bereinigung allein kann bei Inaktivität Frist überschreiten; tatsächlichen Mechanismus abnehmen. |
 | O17 | M08 | Zentrale Impressums-/Datenschutz-URLs, anwendungsspezifische Informationen, Testgruppe und Produktivfreigabe. |

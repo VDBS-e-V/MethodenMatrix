@@ -15,8 +15,8 @@ import { Link, router, usePage } from '@inertiajs/react';
  * (jede angemeldete Person mit mindestens Lese-Inhaltsrecht; der
  * Controller selbst verweigert `ACCESS_NONE`, kein zusaetzlicher
  * Sichtbarkeits-Check hier - ein sichtbarer, aber 403-fuehrender Link
- * waere kein funktionsloser Menuepunkt). Startseite (F-01) folgt als
- * eigenes M05-Unterfeature.
+ * waere kein funktionsloser Menuepunkt). Seit M07 zudem „Import" (nur
+ * `auth.user.canManage`, siehe app/Modules/Import).
  */
 export default function Navigation() {
     const [mobileOpen, setMobileOpen] = useState(false);
@@ -119,6 +119,9 @@ function AccountMenu({ user, className = '' }) {
                     </Link>
                     <Link href="/referenzdaten" className="text-sm text-gray-700 hover:underline">
                         Referenzdaten verwalten
+                    </Link>
+                    <Link href="/import" className="text-sm text-gray-700 hover:underline">
+                        Import
                     </Link>
                 </>
             )}

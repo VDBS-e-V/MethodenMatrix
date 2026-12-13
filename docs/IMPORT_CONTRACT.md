@@ -1,6 +1,8 @@
-# IMPORT_CONTRACT.md – Vorgeschlagenes Importschema (F-08)
+# IMPORT_CONTRACT.md – Importschema (F-08)
 
-Relevant für M07. Finale Festlegung erst vor M07-Umsetzung (siehe O14).
+Relevant für M07. Alle zuvor unter O14 offenen Punkte sind vor
+M07-Umsetzung final festgelegt (siehe docs/DECISIONS.md, 2026-12-13,
+"M07 (Import, O14)").
 
 ## Grundsätze
 
@@ -10,14 +12,19 @@ Importdokumentation als PDF und Markdown direkt auf der Importseite
 herunterladbar; aktuelle Phasen, Sozialformen und Reihen aus dem System
 berücksichtigen.
 
-## Spaltenvorschlag
+## Schema (final)
 
 `titel`, `material`, `durchfuehrung`, `dauer_min`, `dauer_max`,
 `gruppengroesse_min`, `gruppengroesse_max`, `gruppengroesse_unbegrenzt`,
-`sozialformen`, `phase`, `workshop_reihen`.
+`sozialformen`, `phase`, `workshop_reihen`. Formatversion `1`, in XLSX als
+Infoblatt/Kommentarzelle, in CSV als auskommentierte erste Zeile
+(`# format_version=1`, beim Einlesen übersprungen).
 
-Mehrfachwerte mit Semikolon innerhalb eines korrekt gequoteten Felds;
-CSV-Encoding und Trennzeichen explizit dokumentieren.
+Mehrfachwerte (`sozialformen`, `workshop_reihen`) mit Semikolon innerhalb
+eines Felds. CSV: UTF-8 mit BOM, **Komma** als Feldtrennzeichen (RFC 4180,
+Anführungszeichen bei Komma/Zeilenumbruch im Feld) - bewusst nicht
+Semikolon, da das sonst mit dem Mehrfachwerte-Trennzeichen kollidieren
+würde.
 
 ## Validierung
 
@@ -26,16 +33,26 @@ CSV-Encoding und Trennzeichen explizit dokumentieren.
 - Unbekannte Workshop-Reihen nach Anzeige in Vorschau und Bestätigung
   automatisch anlegen.
 - Fehlertoleranter Titelvergleich im Bestand (veröffentlicht, Entwurf,
-  Archiv) und innerhalb der Importdatei; Warnung und bewusste
-  Entscheidung, kein Überschreiben. Fremde Entwürfe dürfen durch die
-  Warnung nicht offengelegt werden; generische Meldung als Vorschlag.
-  **Algorithmus und Schwellenwerte noch offen (O14, Testfall M07-A05):**
-  exakte, normalisierte und ähnlich geschriebene Titel sowie eindeutig
-  unterschiedliche Titel vor Umsetzung anhand von Testdaten dokumentieren.
+  Archiv) und innerhalb der Importdatei: Normalisierung (Kleinschreibung,
+  Trimmen, Mehrfach-Leerzeichen zusammengefasst), danach normalisiert
+  identisch → Duplikatwarnung; Levenshtein-Ähnlichkeit
+  `1 - levenshtein(a,b)/max(strlen(a),strlen(b))` ≥ 0,85 → "ähnlich"
+  (Warnung); darunter → eindeutig unterschiedlich, keine Warnung
+  (Testfall M07-A05, Schwellenwert anhand von Testdaten in
+  `tests/Feature/Import/TitleSimilarityTest.php` dokumentiert). Warnung
+  nennt ausschließlich den kollidierenden Titel, nie Eigentümer/-in oder
+  Status des gefundenen Entwurfs (Schutz fremder Entwürfe, identisch für
+  eigene wie fremde Entwürfe). Bewusste Entscheidung je Zeile ("trotzdem
+  importieren" / "überspringen"), kein Überschreiben bestehender
+  Methoden.
 - Vorschau mit direkter Korrektur fehlerhafter Daten, erneute Validierung
-  vor Bestätigung.
-- Eingeschränktes HTML für Material und Durchführung, serverseitig
-  bereinigen. Kein Ausführen von Tabellenformeln.
+  vor Bestätigung. **Teilimport zeilenweise:** nur Zeilen ohne
+  verbleibende Fehler werden importiert, fehlerhafte Zeilen werden
+  übersprungen und im Ergebnis mit Fehlergrund aufgelistet - kein
+  Blockieren des gesamten Imports durch einzelne fehlerhafte Zeilen.
+- Eingeschränktes HTML für Material und Durchführung: dieselbe
+  `HtmlSanitizerService`-Konfiguration wie im Editor (M03), keine
+  separate Allowlist. Kein Ausführen von Tabellenformeln.
 
 ## Nicht Teil des Imports
 
@@ -48,10 +65,7 @@ HTML-Allowlist, leere Werte, Beispiele, Fehlerbehebung, Zuordnung und
 Anweisungen für externe Agenten (**keine fehlenden Fakten erfinden**).
 Keine implizite Veröffentlichung.
 
-## Offene Punkte vor M07 (siehe O14)
+## Technische Umsetzung
 
-- Finales CSV-/XLSX-Schema, Trennzeichen, Mehrfachwerte, HTML-Allowlist
-- Algorithmus und Schwellenwerte des fehlertoleranten Titelvergleichs
-- Schutz fremder Entwürfe bei Duplikatwarnung
-- Teilimport bei verbleibenden Fehlern vs. vollständige Blockierung
-- Formatversion
+`phpoffice/phpspreadsheet` (MIT) für XLSX-Vorlage und -Einlesen; CSV über
+PHPs eingebaute `fgetcsv()`/`fputcsv()` ohne Zusatzbibliothek.

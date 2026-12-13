@@ -643,4 +643,57 @@ Fund ist fuer jeden kuenftigen Test mit zwei echten Logins in einem
 Testfall relevant, nicht nur fuer M06.
 
 **Nächster Schritt:** Freigabe durch den Projektverantwortlichen
-abwarten (PR #28, noch nicht gemerged, wie #20–#27).
+abwarten. PRs #22–#28 (M04/M05/M06) auf ausdrückliche Anweisung
+("mergen und mit M07 weiter machen") gemergt; Formgleiche
+Konfliktauflösung je Merge wegen der durch Squash-Merges unterbrochenen
+Git-Historie der gestapelten PR-Kette (keine inhaltlichen Änderungen,
+nur Zusammenführung bereits getesteter Branches). Branch-Löschung nach
+Merge in dieser Umgebung nicht möglich (GitHub-API/`git push --delete`
+beide durch den Proxy blockiert, HTTP 403) - verwaiste Head-Branches
+bleiben als bekannte Einschränkung bestehen.
+
+## M07 – Methodenimport | in Arbeit
+
+**Umfang** (docs/ROADMAP.md): CSV/XLSX-Importvertrag, Importvorschau mit
+Validierung/Korrektur, fehlertoleranter Titelvergleich mit
+Duplikatwarnung, bestätigte Anlage unbekannter Workshop-Reihen, sichere
+Behandlung unvollständiger/ungültiger Daten. Ausschließlich neue
+Entwürfe, keine Änderung bestehender Methoden (IMPORT_CONTRACT.md).
+
+O14 (Schema, Trennzeichen, HTML-Allowlist, Titelvergleichsalgorithmus
+und -schwellenwert, Schutz fremder Entwürfe, Teilimport, Formatversion)
+vor Umsetzungsbeginn final entschieden (siehe docs/DECISIONS.md,
+2026-12-13, "M07 (Import, O14)"; IMPORT_CONTRACT.md aktualisiert).
+
+| Unterfeature | Status | Datum | Notiz |
+|---|---|---|---|
+| Grundgerüst/Vorlage/Dokumentation | implementiert | 2026-12-13 | Branch `feature/m07-import-vorlagen`. Neues Modul `App\Modules\Import`: `/import` (Übersicht, Verwaltungsrollen), Vorlage-Download (.xlsx über `phpoffice/phpspreadsheet`, .csv über `fputcsv`), Dokumentations-Download (Markdown, PDF über Dompdf). Vorlage und Dokumentation lesen Phasen/Sozialformen/Workshop-Reihen zur Laufzeit aus dem System, damit beide nicht veralten. Noch kein Datei-Upload/keine Vorschau/Validierung/Duplikaterkennung (folgt als eigene, kleinere Ergänzung). Lokale Verifikation: `php -l` fehlerfrei; `composer.lock`-Aktualisierung für `phpoffice/phpspreadsheet` steht noch aus (Packagist in der Agent-Sandbox blockiert, über `.github/workflows/composer-update.yml` nachzuziehen), daher lokal keine PHPUnit-/Larastan-Ausführung möglich - Verifikation über den echten CI-Lauf. |
+
+### Grundgerüst/Vorlage/Dokumentation – Details
+
+- `ImportServiceProvider`/`routes.php` (`/import`,
+  `/import/vorlage.xlsx`, `/import/vorlage.csv`,
+  `/import/dokumentation.md`, `/import/dokumentation.pdf`), nur
+  Verwaltungsrollen.
+- `ImportDocumentationService`: einzige Quelle für Spalten-/
+  Referenzdaten-Inhalte, liefert sowohl Markdown- als auch
+  HTML-Fassung (letztere für den PDF-Export über
+  `ImportDocumentationPdfService`/Dompdf) - bewusst ohne separate
+  Markdown-zu-HTML-Bibliothek, um keine zusätzliche Abhängigkeit nur
+  für eine Formatumwandlung einzuführen.
+- `ImportTemplateService`: CSV (UTF-8 mit BOM, Komma-Trennzeichen,
+  auskommentierte `format_version`-Zeile) und XLSX (`phpoffice/
+  phpspreadsheet`, zweites Tabellenblatt "Hinweise" mit
+  Formatversion und aktuellen Referenzwerten als Ausfüllhilfe).
+- Frontend `Import/Index.jsx`: Download-Links, Anzeige der aktuellen
+  Phasen/Sozialformen/Workshop-Reihen. Navigation um "Import"-Link
+  (nur `auth.user.canManage`) ergänzt.
+- Tests: `tests/Feature/Import/ImportTemplateTest.php`
+  (Rollenschranke für alle fünf Routen, Seiteninhalt mit aktuellen
+  Referenzwerten, CSV-Inhalt inkl. BOM/Trennzeichen/Formatversion,
+  XLSX-/PDF-Content-Type und Nichtleere, Markdown enthält aktuelle
+  Phase).
+
+**Nächster Schritt:** Datei-Upload, Vorschau/Validierung/Korrektur und
+Duplikaterkennung (Titelvergleich nach O14-Beschluss) als nächste
+M07-Unterfeature-PR.
