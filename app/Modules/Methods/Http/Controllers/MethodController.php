@@ -371,5 +371,4 @@ class MethodController extends Controller
             'lockExpiresAt' => $version->lock_expires_at?->toIso8601String(),
         ];
     }
-
 }

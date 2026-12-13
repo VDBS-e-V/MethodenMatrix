@@ -3,7 +3,6 @@
 namespace Tests\Feature\ReferenceData;
 
 use App\Modules\ReferenceData\Models\Phase;
-use App\Modules\ReferenceData\Models\PhasePreference;
 use App\Support\Installer\InstallerLock;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\ActsAsPortalUser;
