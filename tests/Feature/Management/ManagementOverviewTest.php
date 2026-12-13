@@ -149,11 +149,13 @@ class ManagementOverviewTest extends TestCase
     {
         $this->loginAsPortalUser('sub-admin', ['administration']);
 
-        $this->get('/verwaltung')->assertInertia(fn ($page) => $page->where('attachmentMaxSizeMb', 10.0));
+        // JSON-Kodierung lässt ganzzahlige Floats ohne Nachkommastellen (z.B. 10.0 -> 10) ankommen,
+        // daher wird hier numerisch statt typstreng verglichen.
+        $this->get('/verwaltung')->assertInertia(fn ($page) => $page->where('attachmentMaxSizeMb', fn ($value) => (float) $value === 10.0));
 
         $this->put('/verwaltung/anhang-groessenlimit', ['max_size_mb' => 5])->assertSessionHasNoErrors();
 
-        $this->get('/verwaltung')->assertInertia(fn ($page) => $page->where('attachmentMaxSizeMb', 5.0));
+        $this->get('/verwaltung')->assertInertia(fn ($page) => $page->where('attachmentMaxSizeMb', fn ($value) => (float) $value === 5.0));
     }
 
     public function test_team_role_cannot_update_attachment_size_limit(): void

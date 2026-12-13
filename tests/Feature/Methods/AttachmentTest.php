@@ -10,6 +10,7 @@ use App\Support\Installer\InstallerLock;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Tests\Concerns\ActsAsPortalUser;
 use Tests\TestCase;
 
@@ -142,7 +143,11 @@ class AttachmentTest extends TestCase
         $attachment = MethodVersionAttachment::factory()->for($draft, 'methodVersion')->create();
         Storage::disk('protected')->put($attachment->stored_path, 'inhalt');
 
-        $this->loginAsPortalUser('sub-other', ['administration']);
+        // 'coordination' statt 'administration': Administration DARF fremde
+        // Entwuerfe verwalten (RoleAuthorizer::canManageForeignDrafts(),
+        // siehe MethodLifecycleAcceptanceTest) - fuer den "wirklich fremde
+        // Person ohne Zugriff"-Fall hier also eine andere Verwaltungsrolle.
+        $this->loginAsPortalUser('sub-other', ['coordination']);
         $this->get("/methoden/{$method->id}/staende/{$draft->id}/anhaenge/{$attachment->id}")->assertNotFound();
 
         $this->loginAsPortalUser('sub-owner', ['coordination']);
@@ -173,7 +178,14 @@ class AttachmentTest extends TestCase
     {
         $method = Method::factory()->create(['created_by' => 'sub-owner']);
         $draft = MethodVersion::factory()->for($method)->create(['created_by' => 'sub-owner', 'updated_by' => 'sub-owner']);
-        $attachment = MethodVersionAttachment::factory()->for($draft, 'methodVersion')->create();
+        // AttachmentService::directoryFor()-Konvention bewusst nachgebildet
+        // (statt des Factory-Standardpfads 'test-anhaenge/...'): das
+        // Verwerfen eines Entwurfs raeumt physisch das Verzeichnis
+        // "methoden/{method}/{version}" auf (MethodLifecycleService::discardDraft()),
+        // der generische Factory-Pfad liegt bewusst ausserhalb davon.
+        $attachment = MethodVersionAttachment::factory()->for($draft, 'methodVersion')->create([
+            'stored_path' => "methoden/{$method->id}/{$draft->id}/anhaenge/".Str::uuid().'.pdf',
+        ]);
         Storage::disk('protected')->put($attachment->stored_path, 'inhalt');
 
         $this->loginAsPortalUser('sub-owner', ['coordination']);
