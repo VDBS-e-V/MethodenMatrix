@@ -3,6 +3,7 @@
 namespace App\Modules\Methods\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Auth\Support\InteractsWithPortalUser;
 use App\Modules\Auth\Support\RoleAuthorizer;
 use App\Modules\Methods\Exceptions\ForeignDraftException;
 use App\Modules\Methods\Exceptions\LockConflictException;
@@ -32,6 +33,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class MethodController extends Controller
 {
+    use InteractsWithPortalUser;
+
     public function __construct(
         private readonly MethodLifecycleService $lifecycle,
         private readonly MethodLockService $locks,
@@ -345,13 +348,6 @@ class MethodController extends Controller
         return $draft;
     }
 
-    private function ensureManager(array $roles): void
-    {
-        if (RoleAuthorizer::contentAccess($roles) !== RoleAuthorizer::ACCESS_MANAGE) {
-            abort(403);
-        }
-    }
-
     /** @return array<string, mixed> */
     private function presentVersion(MethodVersion $version, Method $method, ?string $lockToken = null): array
     {
@@ -374,20 +370,5 @@ class MethodController extends Controller
             'lockToken' => $lockToken,
             'lockExpiresAt' => $version->lock_expires_at?->toIso8601String(),
         ];
-    }
-
-    /** @return list<string> */
-    private function roles(Request $request): array
-    {
-        $portalUser = $request->attributes->get('portal_user', []);
-
-        return array_values(array_filter((array) ($portalUser['roles'] ?? []), 'is_string'));
-    }
-
-    private function sub(Request $request): string
-    {
-        $portalUser = $request->attributes->get('portal_user', []);
-
-        return (string) ($portalUser['sub'] ?? '');
     }
 }

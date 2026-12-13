@@ -374,12 +374,39 @@ Unterfeature, nach demselben Muster wie M03.
 
 | Unterfeature | Status | Datum | Notiz |
 |---|---|---|---|
-| Phasen-/Sozialform-Verwaltung | offen | | |
+| Phasen-/Sozialform-Verwaltung | getestet | 2026-12-13 | PR [#23](https://github.com/VDBS-e-V/MethodenMatrix/pull/23) (Basis: PR #20, siehe DECISIONS.md). **Vollständig grüner CI-Lauf** ([49050261423](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49050261423)): Pint, Larastan, PHPUnit (70/70 Tests, 406 Assertions), Abhängigkeits-/Lizenzprüfung, JS/React (Lint, Build) – alle bestanden. Zwei Nachbesserungsrunden bis grün: (1) Pint (trailing blank line, unused import), (2) Larastan (vollständige HasMany-Generics, `withCount`-Eigenschaft durch expliziten Zähl-Aufruf ersetzt, `casts()`-Methode durch klassische `$casts`-Eigenschaft ersetzt, da Larastan deren Rückgabe für den `array`-Cast falsch typisierte), (3) ein Testdesign-Fehler (zwei echte `loginAsPortalUser()`-Durchläufe im selben Test kollidierten mit der Session-ID-Rotation in `PortalSession::storeTokens()` – behoben durch `changePortalUserRoles()` statt eines zweiten Logins). Noch **nicht** als `freigegeben` (Projektverantwortlicher-Review/Merge steht aus). |
 | Workshop-Reihen | offen | | |
 | Zentrale Verwaltungsübersicht | offen | | |
 
-**Nächster Schritt:** Mit der Phasen-/Sozialform-Verwaltung beginnen
-(kleinster, von den anderen Unterfeatures unabhängiger Baustein).
+### Phasen-/Sozialform-Verwaltung – Details
+
+- Zentrale Verwaltung (`/referenzdaten`, nur Verwaltungsrollen):
+  Anlegen/Umbenennen/Löschen von Phasen und Sozialformen, zentrale
+  Umsortierung der Phasen. Löschschutz bei Referenzen (jeder
+  Methodenstand-Status), zusätzlich zum bereits seit M03 bestehenden
+  `restrictOnDelete()`-DB-Constraint.
+- Persönliche Phasenreihenfolge (`/meine-phasenreihenfolge`, jede
+  authentifizierte Person): Verhalten exakt nach Testfall M04-A06 (neue
+  Phase am Ende angehängt, Umbenennen ändert Position nicht, zulässiges
+  Löschen entfernt die Phase aus der Präferenz, zentrale Umsortierung
+  lässt die persönliche Reihenfolge unverändert, Zurücksetzen löscht die
+  Präferenz vollständig). Neue Tabelle `phase_preferences`
+  (`portal_sub`-Zuordnung statt Nutzer-Fremdschlüssel).
+- Navigation (`Navigation.jsx`/`AccountMenu`) um die beiden neuen Seiten
+  ergänzt; `auth.user.canManage` (neu in `HandleInertiaRequests`) steuert
+  die Sichtbarkeit des Verwaltungslinks.
+- Gemeinsame Hilfsmethoden aus `MethodController` in den Trait
+  `App\Modules\Auth\Support\InteractsWithPortalUser` extrahiert (reines
+  Refactoring, siehe DECISIONS.md).
+- Tests: `tests/Feature/ReferenceData/ReferenceDataManagementTest.php`
+  (Rollenschranke, Duplikate, Löschschutz, Umsortierungs-Validierung) und
+  `tests/Feature/ReferenceData/PhasePreferenceTest.php` (alle Szenarien
+  aus Testfall M04-A06, inkl. zweier unabhängiger Testkonten).
+- Branch bewusst auf dem (noch offenen) Branch von PR #20 aufgesetzt
+  (Begründung siehe DECISIONS.md).
+
+**Nächster Schritt:** Pull Request für die Phasen-/Sozialform-Verwaltung
+öffnen und CI abwarten; danach mit Workshop-Reihen fortfahren.
 
 ## Freigaben
 
