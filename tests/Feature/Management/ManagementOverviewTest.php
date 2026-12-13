@@ -144,7 +144,6 @@ class ManagementOverviewTest extends TestCase
         );
     }
 
-
     /** F-07 Anhänge (M06): einziges administrierbares Größenlimit. */
     public function test_administration_can_update_attachment_size_limit(): void
     {
