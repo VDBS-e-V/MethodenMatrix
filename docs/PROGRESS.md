@@ -256,12 +256,20 @@ Fehlermeldungen, keine Annahmen):
      bewusst dem Fremdentwurf-Nichtoffenbarungsfall vorbehalten. Testerwartung
      entsprechend korrigiert.
 
-**Nächster Schritt:** Diesen Fix per CI bestätigen; danach PR aus
-dem Draft-Status nehmen und um Review bitten. Solange kein vollständig
-grüner CI-Lauf vorliegt, gilt kein Punkt dieses Abschnitts als `getestet`.
-M03 gilt außerdem erst nach persönlicher Freigabe
-des Projektverantwortlichen als `freigegeben`; bis dahin bleibt zusätzlich
-die reguläre M02-Freigabe (realer Anmeldetest) nachzuholen.
+**Vollständig grüner CI-Lauf bestätigt:** Commit `06cbe8a`,
+[49043922039](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49043922039) –
+Code-Style (Pint): 71 Dateien fehlerfrei; Larastan: keine Fehler;
+PHPUnit/Pest: **48 von 48 Tests bestanden** (204 Assertions);
+Abhängigkeits-/Lizenzprüfung (M01-A08): bestanden (inkl. der dokumentierten
+Gate-Ausnahme für GHSA-v3m3-f69x-jf25); JS/React (Lint, Build): bestanden.
+Damit gilt der Stand von M03 als **getestet** (automatisiert, CI) im Sinne
+von AGENTS.md – **nicht** als `freigegeben`.
+
+**Nächster Schritt:** PR #19 aus dem Draft-Status nehmen und um Review
+bitten. Kein Merge ohne erneute ausdrückliche Zustimmung des
+Projektverantwortlichen. M03 gilt außerdem erst nach dessen persönlicher
+Freigabe als `freigegeben`; bis dahin bleibt zusätzlich die reguläre
+M02-Freigabe (realer Anmeldetest) nachzuholen.
 
 ## Freigaben
 
