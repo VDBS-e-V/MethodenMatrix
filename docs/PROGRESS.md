@@ -426,6 +426,20 @@ Unterfeature, nach demselben Muster wie M03.
   Kandidatenliste schließt bereits zugeordnete und reine
   Entwurfsmethoden aus, Qualifikationsmapping inkl. Duplikatsschutz).
 
+**Nachträglich korrigierter Produktivfehler (2026-12-13, siehe
+DECISIONS.md "M04 (Produktivfehler, Migration)"):** die Migration
+`2026_12_13_000007_create_workshop_series_qualifications_table.php`
+erzeugte einen 73 Zeichen langen, automatisch generierten
+Unique-Indexnamen - MySQLs Bezeichnergrenze liegt bei 64 Zeichen
+(Fehler 1059). Von CI nie bemerkt, da die Testsuite gegen SQLite statt
+MySQL läuft. Entdeckt, nachdem die Produktivinstanz `methodenmatrix.de`
+beim `/dashboard`-Aufruf eine fehlende Tabelle meldete und sich dabei
+herausstellte, dass dort mangels Update-Mechanismus (erst ab M08) noch
+keine Migration seit M01 gelaufen war. Behoben durch einen expliziten,
+58 Zeichen langen Indexnamen in der Migration selbst; Regressionstest
+`tests/Feature/ReferenceData/WorkshopSeriesQualificationIndexNameTest.php`
+ergänzt.
+
 PR #24 geöffnet (Basis: PR #23), CI nach einem Fix-Zyklus vollständig
 grün (Pint, Larastan, PHPUnit 79/79 bestanden/479 Assertions,
 Abhängigkeits-/Lizenzprüfung, JS/React), mit CI-Link kommentiert, noch
