@@ -47,17 +47,21 @@ class ManagementOverviewTest extends TestCase
 
     public function test_overview_shows_correct_counts(): void
     {
-        Phase::factory()->count(3)->create();
+        // Phase_id explizit auf dieselbe Phase gesetzt, statt den
+        // MethodVersion-Factory-Default (eine neue Phase je Aufruf) zu
+        // nutzen - sonst waere counts.phases nicht mehr deterministisch.
+        $phase = Phase::factory()->create();
+        Phase::factory()->count(2)->create();
         WorkshopSeries::factory()->count(2)->create();
 
         $publishedMethod = Method::factory()->create();
-        MethodVersion::factory()->published()->for($publishedMethod)->create();
+        MethodVersion::factory()->published()->for($publishedMethod)->create(['phase_id' => $phase->id]);
 
         $draftMethod = Method::factory()->create();
-        MethodVersion::factory()->for($draftMethod)->create(['created_by' => 'sub-coord']);
+        MethodVersion::factory()->for($draftMethod)->create(['created_by' => 'sub-coord', 'phase_id' => $phase->id]);
 
         $archivedMethod = Method::factory()->archived()->create();
-        MethodVersion::factory()->published()->for($archivedMethod)->create();
+        MethodVersion::factory()->published()->for($archivedMethod)->create(['phase_id' => $phase->id]);
 
         $this->loginAsPortalUser('sub-coord', ['coordination']);
 
