@@ -86,7 +86,7 @@ class Method extends Model
      * der expliziten Zuordnung (flache Factory-Namespaces statt
      * gespiegelter Struktur).
      *
-     * @return Factory<static>
+     * @return Factory<Method>
      */
     protected static function newFactory(): Factory
     {

@@ -117,7 +117,7 @@ class MethodVersion extends Model
      * der expliziten Zuordnung (flache Factory-Namespaces statt
      * gespiegelter Struktur).
      *
-     * @return Factory<static>
+     * @return Factory<MethodVersion>
      */
     protected static function newFactory(): Factory
     {

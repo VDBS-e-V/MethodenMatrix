@@ -27,7 +27,7 @@ class Phase extends Model
      * App-Namespace-Struktur ohne "App"); unsere Factories liegen aber
      * flach direkt unter Database\Factories, daher explizite Zuordnung.
      *
-     * @return Factory<static>
+     * @return Factory<Phase>
      */
     protected static function newFactory(): Factory
     {

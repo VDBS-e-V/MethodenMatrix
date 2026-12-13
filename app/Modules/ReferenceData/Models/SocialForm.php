@@ -25,7 +25,7 @@ class SocialForm extends Model
      * Siehe Phase::newFactory() fuer die Begruendung der expliziten
      * Zuordnung (flache Factory-Namespaces statt gespiegelter Struktur).
      *
-     * @return Factory<static>
+     * @return Factory<SocialForm>
      */
     protected static function newFactory(): Factory
     {
