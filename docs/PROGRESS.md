@@ -375,7 +375,7 @@ Unterfeature, nach demselben Muster wie M03.
 | Unterfeature | Status | Datum | Notiz |
 |---|---|---|---|
 | Phasen-/Sozialform-Verwaltung | getestet | 2026-12-13 | PR [#23](https://github.com/VDBS-e-V/MethodenMatrix/pull/23) (Basis: PR #20, siehe DECISIONS.md). **Vollständig grüner CI-Lauf** ([49050261423](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49050261423)): Pint, Larastan, PHPUnit (70/70 Tests, 406 Assertions), Abhängigkeits-/Lizenzprüfung, JS/React (Lint, Build) – alle bestanden. Zwei Nachbesserungsrunden bis grün: (1) Pint (trailing blank line, unused import), (2) Larastan (vollständige HasMany-Generics, `withCount`-Eigenschaft durch expliziten Zähl-Aufruf ersetzt, `casts()`-Methode durch klassische `$casts`-Eigenschaft ersetzt, da Larastan deren Rückgabe für den `array`-Cast falsch typisierte), (3) ein Testdesign-Fehler (zwei echte `loginAsPortalUser()`-Durchläufe im selben Test kollidierten mit der Session-ID-Rotation in `PortalSession::storeTokens()` – behoben durch `changePortalUserRoles()` statt eines zweiten Logins). Noch **nicht** als `freigegeben` (Projektverantwortlicher-Review/Merge steht aus). |
-| Workshop-Reihen | implementiert | 2026-12-13 | PR folgt (Branch `feature/m04-workshop-reihen`, Basis: Branch der Phasen-/Sozialform-Verwaltung). Lokal `php -l`, `npm run lint`/`npm run build` fehlerfrei; Pint/Larastan/PHPUnit über den echten CI-Lauf nach dem Push. |
+| Workshop-Reihen | getestet | 2026-12-13 | PR #24 (Branch `feature/m04-workshop-reihen`, Basis: PR #23). CI grün nach einem Fix-Zyklus (Larastan `nullsafe.neverNull`): https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49051161662 – Pint, Larastan, PHPUnit 79/79 (479 Assertions), Abhängigkeits-/Lizenzprüfung, JS/React alle bestanden. Noch nicht gemerged. |
 | Zentrale Verwaltungsübersicht | offen | | |
 
 ### Phasen-/Sozialform-Verwaltung – Details
@@ -426,9 +426,13 @@ Unterfeature, nach demselben Muster wie M03.
   Kandidatenliste schließt bereits zugeordnete und reine
   Entwurfsmethoden aus, Qualifikationsmapping inkl. Duplikatsschutz).
 
-**Nächster Schritt:** Pull Request für Workshop-Reihen öffnen und CI
-abwarten; danach zentrale Verwaltungsübersicht (drittes M04-Unterfeature)
-sowie die zurückgestellte Methodenseiten-Zuordnung.
+PR #24 geöffnet (Basis: PR #23), CI nach einem Fix-Zyklus vollständig
+grün (Pint, Larastan, PHPUnit 79/79 bestanden/479 Assertions,
+Abhängigkeits-/Lizenzprüfung, JS/React), mit CI-Link kommentiert, noch
+nicht gemerged.
+
+**Nächster Schritt:** zentrale Verwaltungsübersicht (drittes
+M04-Unterfeature) sowie die zurückgestellte Methodenseiten-Zuordnung.
 
 ## Freigaben
 
