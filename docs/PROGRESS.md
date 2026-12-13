@@ -681,12 +681,36 @@ aktualisiert.
 - VDBS-Bildmarke (`vdbs-bildmarke-breit.png`, identisch zur Nutzung im
   Vereinsportal-Header, Höhe 40 px) ersetzt den bisherigen
   Platzhalter (farbiges Quadrat) in `Navigation.jsx` und
-  `InstallerLayout.jsx`, jeweils mit Trennlinie und dem Schriftzug
-  "MethodenMatrix" daneben (PROJECT_SPEC.md Abschnitt 12: "Vereinslogo
+  `InstallerLayout.jsx` (PROJECT_SPEC.md Abschnitt 12: "Vereinslogo
   mit Schriftzug MethodenMatrix"). Zusätzlich Favicon/Touch-Icon aus
   der kompakten Bildmarke zugeschnitten (`public/favicon.ico`,
   `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`), in
   `resources/views/app.blade.php` eingebunden.
+- **Nachträglich (auf Wunsch des Projektverantwortlichen, "Baue den
+  Header noch ein so, wie er im angemeldeten Zustand aussieht"):**
+  `Navigation.jsx` auf den zweizeiligen Aufbau des
+  Vereinsportal-Headers im angemeldeten Zustand umgestellt
+  (`resources/views/components/vdbs/navigation/portal-header.blade.php`
+  im Vereinsportal-Repository als Vorbild). Zeile 1 nur die Bildmarke
+  (ohne Schriftzug daneben); Zeile 2 Eyebrow "VDBS Portal" + fetter
+  Produkttitel "MethodenMatrix" links, Seitenlinks (aktiver Link
+  unterstrichen in Markenfarbe, `aria-current="page"`, identisches
+  Muster wie im Vereinsportal) und ein Nutzermenü rechts (Avatar mit
+  Initialen + Name als Auslöser, Dropdown mit Rollen und
+  Abmelden-Eintrag, Icons im Lucide-Stil als lokales Inline-SVG
+  nachgebildet - keine neue Laufzeitabhängigkeit). Bewusst **nicht**
+  übernommen: die Bereichs-/Systemumschaltung in Zeile 1 und
+  Mehrfachebenen-Untermenüs, da MethodenMatrix (anders als das
+  mehrbereichige Vereinsportal) nur eine flache Liste von Seiten kennt;
+  kein "Mein Konto"-Eintrag im Nutzermenü, da MethodenMatrix laut
+  AGENTS.md bewusst keine eigene Benutzerverwaltung hat. `InstallerLayout.jsx`
+  unverändert einzeilig (eigener, einfacherer Kontext vor
+  Anmeldung/Installation, keine Seitenlinks/kein Nutzermenü nötig).
+  Lokal per Headless-Chrome-Screenshot gegen das echte kompilierte CSS
+  geprüft (angemeldet mit/ohne Verwaltungsrechte, Gast-Zustand, keine
+  automatisierten JS-/DOM-Tests für `Navigation.jsx` vorhanden, die
+  Rückschlüsse auf konkrete Markup-Struktur ziehen - bestehende
+  PHP-Feature-Tests prüfen nur Props/Statuscodes, keine Markup-Details).
 - Schriftdateien (`public/fonts/lato/*.woff2`) und Markenbilder
   (`public/images/brand/*.png`) 1:1 aus dem Vereinsportal-Repository
   übernommen (dieselbe Organisation, eigenes Markenmaterial - kein
