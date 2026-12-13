@@ -559,7 +559,7 @@ kommentiert, noch nicht gemerged.
 Unterfeatures implementiert und getestet: #26, #27); weiter mit M06
 (PDF und Materialien).
 
-## M06 – PDF und Materialien | in Arbeit
+## M06 – PDF und Materialien | getestet
 
 **Umfang** (docs/ROADMAP.md): F-07 Anhänge (optionale Materialien je
 Methodenstand, administrierbares Größenlimit) und F-06 PDF
@@ -606,8 +606,27 @@ Datenmodell auf).
 - Neue Composer-Abhängigkeiten (`dompdf/dompdf`, `setasign/fpdi`,
   `setasign/fpdi-fpdf`, `bacon/bacon-qr-code`) - `composer.lock` konnte
   in der Agent-Sandbox nicht aktualisiert werden (Packagist weiterhin
-  blockiert); Aktualisierung über `.github/workflows/composer-update.yml`
-  vorgesehen, siehe docs/DECISIONS.md.
+  blockiert); über `.github/workflows/composer-update.yml` aktualisiert
+  (siehe docs/DECISIONS.md).
 
-**Nächster Schritt:** `composer.lock` per `composer-update.yml`
-aktualisieren, PR öffnen, CI abwarten und iterieren.
+**PR #28** (`feature/m06-anhaenge-pdf` → `feature/m05-startseite`,
+PR #27s Branch). CI grün nach zwei Nachbesserungen: CI-Lauf
+[49057328291](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49057328291),
+**119/119 PHPUnit-Tests, 899 Assertions**, Pint (123 Dateien) und
+Larastan sauber, JS/React-Build sauber, Abhängigkeits-/Lizenzprüfung
+unauffällig.
+
+Dabei aufgedeckter, in `tests/Concerns/ActsAsPortalUser.php` behobener
+Fehler im gemeinsamen Login-Test-Helfer (nicht M06-spezifisch, aber
+erstmals durch M06s Download-/PDF-Sichtbarkeitstests mit zwei Personen
+im selben Test ausgelöst): ein zweiter `loginAsPortalUser()`-Aufruf
+innerhalb desselben Tests bekam wegen `Http::fake()`s additivem
+Verhalten (erster Stub gewinnt je URL) weiterhin das ID-Token des
+ersten Logins zurück und schlug am `nonce`-Abgleich fehl. Der
+Token-Endpunkt wird jetzt - wie der Userinfo-Endpunkt bereits zuvor -
+nur einmalig gefaked und live aus einer Instanzvariable gelesen. Dieser
+Fund ist fuer jeden kuenftigen Test mit zwei echten Logins in einem
+Testfall relevant, nicht nur fuer M06.
+
+**Nächster Schritt:** Freigabe durch den Projektverantwortlichen
+abwarten (PR #28, noch nicht gemerged, wie #20–#27).
