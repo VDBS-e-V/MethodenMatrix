@@ -163,6 +163,114 @@ Bis dieser Test real und erfolgreich durchlaufen ist, bleibt der Status
 dieses Abschnitts unverändert bei "blockiert zur Zwischen-Abnahme"; M02
 gilt weiterhin nicht als `freigegeben`.
 
+## M03 – Methodenverwaltung | in Arbeit
+
+**Hinweis zur Reihenfolge:** M02 ist weiterhin **nicht** freigegeben (der
+reale Anmeldetest steht noch aus, siehe Abschnitt oben). Die Arbeit an M03
+erfolgt dennoch bereits jetzt auf ausdrückliche Weisung des
+Projektverantwortlichen, siehe DECISIONS.md (2026-12-13, "M02/M03
+(Prozessabweichung)").
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| Datenmodell (`methods`, `method_versions`, Sozialform-Pivot) | implementiert | 2026-12-13 | Branch `feature/m03-methodenverwaltung`. Stabile Methoden-Identität je `Method`, Stand als `draft`/`published`/`historical` je `MethodVersion` (eine Zeile durchläuft ihren gesamten Lebenszyklus, nie kopiert beim Veröffentlichen). Kein DB-seitiger Unique-Index für "höchstens ein Entwurf/eine Veröffentlichung je Methode" (MySQL/MariaDB kennt keine partiellen Unique-Indizes) – stattdessen anwendungsseitig über `lockForUpdate()`-Transaktionen durchgesetzt. |
+| Services (`HtmlSanitizerService`, `MethodLifecycleService`, `MethodLockService`) | implementiert | 2026-12-13 | Serverseitige HTML-Bereinigung per Allowlist (`symfony/html-sanitizer`, siehe DECISIONS.md zur Paketwahl); Lebenszyklus (anlegen/speichern/veröffentlichen/verwerfen/duplizieren/archivieren/endgültig löschen/historischen Stand als neue Veröffentlichung wiederherstellen); Bearbeitungssperre mit 15-Minuten-Timeout und tokenbasierter Konflikterkennung, die auch nach Ablauf des Timeouts noch greift, falls zwischenzeitlich jemand anderes die Sperre übernommen hat. |
+| Controller/Routen (`MethodController`, inkl. Bild-Upload für den Editor) | implementiert | 2026-12-13 | Fremde Entwürfe werden als 404 (nicht 403) ausgeliefert – keine Offenlegung ihrer Existenz (SSO_CONTRACT.md). Editor-Bilder liegen auf dem `protected`-Disk und werden ausschließlich über eine authentifizierte, eigentums-/rollengeprüfte Route ausgeliefert, nie über einen öffentlichen Pfad (Begründung in DECISIONS.md). |
+| Frontend (`Methods/Index`, `Methods/Drafts`, `Methods/Show`, `Methods/Edit`, `RichTextEditor`) | implementiert | 2026-12-13 | Rich-Text-Editor mit Quill (Begründung/Lizenz in DECISIONS.md). `Methods/Edit.jsx`: Pflichtfeld-Eingaben, Sperr-Token wird bei jedem Speichern mitgeschickt, ein Sperrkonflikt wird als Fehlermeldung angezeigt statt die fremde Änderung still zu überschreiben, automatisches Zwischenspeichern alle 20 Sekunden, Historie mit Wiederherstellen-Aktion je zugreifbarem Stand. **Bekannte Einschränkung:** kein eigener Toolbar-Button zum WYSIWYG-Neueinfügen von Tabellen (Quills Tabellenunterstützung ist noch experimentell); vom Sanitizer bereits erlaubte, anderweitig eingefügte Tabellen-HTML wird aber korrekt dargestellt. Ebenfalls noch offen (nicht Teil dieser Teilauslieferung, aus einer früheren M02-Untersuchung bekannt): die `auth_error`-Session-Flash wird im Frontend nirgends angezeigt, und `Navigation.jsx` spiegelt keinen angemeldeten Zustand. |
+| Testpaket (`tests/Feature/Methods/MethodLifecycleAcceptanceTest.php`) | implementiert, **Ausführung ausstehend** | 2026-12-13 | Deckt laut ACCEPTANCE_TESTS.md M03/M04: fremder Entwurf wird als 404 ausgeliefert; Zugriff auf fremden Entwurf endet sofort bei Rollenentzug (kein anfrageübergreifender Cache); mehrfaches Veröffentlichen hält den jeweils vorherigen Stand 60 Tage wiederherstellbar; ein abgelaufener historischer Stand ist weder zugreifbar noch wiederherstellbar; ein unvollständiger Entwurf ist speicherbar, aber nicht veröffentlichbar; ein veraltetes Sperr-Token wird abgelehnt statt eine fremde Änderung still zu überschreiben. Neuer Helfer `tests/Concerns/ActsAsPortalUser.php` (wiederverwendbarer Login-Fluss gegen ein simuliertes Portal, analog zu `LoginTest.php`). **Wichtig (AGENTS.md "keine erfundenen Testergebnisse"):** Die Agent-Sandbox kann `composer install`/`composer update` nicht ausführen (Packagist-403, siehe frühere PROGRESS.md-Einträge) – `vendor/` enthält daher noch nicht `symfony/html-sanitizer` lokal, Pint/Larastan/PHPUnit konnten in dieser Sitzung **nicht lokal ausgeführt werden**. Alle PHP-Dateien wurden mit `php -l` auf Syntaxfehler geprüft; `npm run build` und `npm run lint` liefen lokal erfolgreich durch. Die tatsächliche Testausführung erfolgt im nächsten CI-Lauf (GitHub Actions, voller Internetzugriff) – der reale Status wird nach diesem Lauf hier nachgetragen, nicht vorab behauptet. |
+
+**Erster realer CI-Lauf** ([49041817561](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49041817561)): zwei Gates rot.
+1. Pint (Code-Style): 6 echte Verstöße (`fully_qualified_strict_types`,
+   `new_with_parentheses`, `ordered_traits`) – behoben (Commit `f94e0c6`).
+2. **Abhängigkeits-/Lizenzprüfung (M01-A08):** `quill@2.0.3` ist von
+   CVE-2025-15056/GHSA-v3m3-f69x-jf25 betroffen (XSS über die HTML-Export-
+   Funktion), laut Advisory ohne gepatchte Version. Mitigation im Code
+   umgesetzt (Quill-`formats`-Allowlist ohne `formula`/`video`, die
+   betroffenen Blot-Typen). Projektverantwortlicher hat eine gezielte
+   Gate-Ausnahme nur für diese eine GHSA-ID entschieden (siehe
+   DECISIONS.md) – umgesetzt in `.github/workflows/ci.yml`
+   (`allow-ghsas: GHSA-v3m3-f69x-jf25`), noch nicht erneut per CI bestätigt.
+   Larastan und PHPUnit (das neue M03-Testpaket) sind im ersten Lauf noch
+   nicht gelaufen/bestätigt, da der Pint-Schritt den Job zuerst abbrach.
+
+**Weitere reale CI-Läufe** (iterativ behoben, jeweils mit echten
+Fehlermeldungen, keine Annahmen):
+3. Gate-Ausnahme bestätigt grün ([49042347787](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49042347787) ff.).
+4. Zwei weitere echte Pint-Verstöße (`fully_qualified_strict_types` in
+   `MethodLifecycleService.php`/`MethodLockService.php`: inline `\LogicException`/
+   `\Illuminate\Support\Carbon` statt `use`-Import) – behoben.
+5. **Larastan, 7 echte Typfehler** (Lauf [49042507652](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49042507652)):
+   `Method::historicalVersions()` hatte als einzige `HasMany`-Relation in
+   `Method` keinen generischen Rückgabetyp-Tag (`@return HasMany<MethodVersion, $this>`)
+   – dadurch löste Larastan sämtliche `$method->published`/`->historicalVersions()`-
+   Zugriffe in `MethodController` nur auf den generischen `Model`-Typ statt
+   `MethodVersion` auf (6 Folgefehler). Zusätzlich dokumentierte
+   `MethodLifecycleService::restoreHistorical()` fälschlich
+   `@throws ValidationException` (Copy-Paste-Rest von `publish()`) statt der
+   tatsächlich dort geworfenen `LogicException` – das ließ Larastan den
+   entsprechenden `catch`-Block in `MethodController::restoreHistorical()`
+   als nie erreichbar einstufen ("Dead catch"). Beide behoben.
+6. Ein weiterer, durch die vorherige Korrektur verursachter Pint-Verstoß
+   (`unary_operator_spaces`, ausgelöst durch eine mehrzeilige `@throws`-
+   Docblock-Formulierung) – auf die einzeilige Form wie alle übrigen
+   `@throws`-Tags in der Datei vereinheitlicht, behoben.
+7. **PHPUnit, 5 von 48 Tests fehlgeschlagen** (Lauf [49043174431](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49043174431),
+   alle mit `Class "Database\Factories\Modules\...\...Factory" not found`):
+   Laravels Standard-Namensratelogik für Model-Factories erwartet die
+   Factory-Klasse unter einem Namespace, der die `App`-Struktur spiegelt
+   (`Database\Factories\Modules\Methods\Models\MethodFactory`); unsere
+   Factories liegen aber bewusst flach direkt unter `Database\Factories`
+   (wie im übrigen Projekt bereits für `ReferenceDataSeeder` u. Ä. üblich).
+   Behoben durch explizite `newFactory()`-Overrides in `Method`,
+   `MethodVersion`, `Phase`, `SocialForm` statt Umbenennung/Verschiebung der
+   Factory-Dateien.
+8. **Larastan, Rückfall** (Lauf [49043442614](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49043442614)):
+   der eben beschriebene `newFactory()`-Fix nutzte `@return Factory<static>`;
+   Larastan kann das `static`-Template nicht mit der konkreten
+   `@extends Factory<Method>`-Bindung der jeweiligen Factory-Klasse
+   vereinheitlichen und meldet dann "sollte Factory<static(...)>
+   zurückgeben, gibt aber Database\Factories\...Factory zurück". Behoben
+   durch literale Klassenangabe (`@return Factory<Method>` usw.) statt
+   `static` in allen vier `newFactory()`-Overrides.
+9. **PHPUnit, 2 von 48 Tests fehlgeschlagen** (Lauf [49043599466](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49043599466),
+   Pint und Larastan liefen hier erstmals beide fehlerfrei durch):
+   - Ein echter Testaufbaufehler in `tests/Concerns/ActsAsPortalUser.php`:
+     `changePortalUserRoles()` versuchte, die `/oauth/userinfo`-Fake-Antwort
+     durch einen erneuten `Http::fake([...])`-Aufruf auf dieselbe URL zu
+     ändern. `Http::fake()` ist additiv – bei doppelter Registrierung
+     derselben URL gewinnt immer der zuerst registrierte Stub (siehe bereits
+     vorhandener Hinweis in `LoginTest.php`), die Rollenänderung blieb also
+     wirkungslos. Behoben durch Umbau auf eine einmalig in `fakePortal()`
+     registrierte Closure, die bei jedem Aufruf live aus einer
+     Instanzvariable (`$this->currentPortalUserinfo`) liest;
+     `loginAsPortalUser()`/`changePortalUserRoles()` aktualisieren nur noch
+     diesen Zustand, ohne die URL erneut zu faken.
+   - Ein echter Testfehler (nicht im Anwendungscode) in
+     `MethodLifecycleAcceptanceTest::test_expired_historical_version_is_not_accessible_or_restorable()`:
+     erwartete fälschlich `404` für eine abgelaufene, nicht mehr
+     wiederherstellbare historische Fassung. Tatsächliches (korrektes)
+     Verhalten: `MethodController::restoreHistorical()` fängt die
+     `LogicException` ab und liefert – konsistent mit `destroy()` und dem
+     Sperrkonflikt in `update()` – einen Redirect mit Flash-Fehler
+     (`back()->withErrors(['version' => ...])`), kein 404. Der 404-Pfad ist
+     bewusst dem Fremdentwurf-Nichtoffenbarungsfall vorbehalten. Testerwartung
+     entsprechend korrigiert.
+
+**Vollständig grüner CI-Lauf bestätigt:** Commit `06cbe8a`,
+[49043922039](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49043922039) –
+Code-Style (Pint): 71 Dateien fehlerfrei; Larastan: keine Fehler;
+PHPUnit/Pest: **48 von 48 Tests bestanden** (204 Assertions);
+Abhängigkeits-/Lizenzprüfung (M01-A08): bestanden (inkl. der dokumentierten
+Gate-Ausnahme für GHSA-v3m3-f69x-jf25); JS/React (Lint, Build): bestanden.
+Damit gilt der Stand von M03 als **getestet** (automatisiert, CI) im Sinne
+von AGENTS.md – **nicht** als `freigegeben`.
+
+**Nächster Schritt:** PR #19 aus dem Draft-Status nehmen und um Review
+bitten. Kein Merge ohne erneute ausdrückliche Zustimmung des
+Projektverantwortlichen. M03 gilt außerdem erst nach dessen persönlicher
+Freigabe als `freigegeben`; bis dahin bleibt zusätzlich die reguläre
+M02-Freigabe (realer Anmeldetest) nachzuholen.
+
 ## Freigaben
 
 | Meilenstein | Freigegeben am | Von |
