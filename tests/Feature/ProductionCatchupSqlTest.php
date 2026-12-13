@@ -89,6 +89,8 @@ class ProductionCatchupSqlTest extends TestCase
         }
         $connection->statement('DROP TABLE IF EXISTS `phases`');
         $connection->statement('DROP TABLE IF EXISTS `social_forms`');
+        $connection->statement('DROP TABLE IF EXISTS `sessions`');
+        $connection->statement('DROP TABLE IF EXISTS `migrations`');
         $connection->statement('SET FOREIGN_KEY_CHECKS=1');
 
         DB::purge(self::CONNECTION);
@@ -244,30 +246,52 @@ class ProductionCatchupSqlTest extends TestCase
         ));
     }
 
+    /**
+     * Baut die Ausgangslage nach, wie sie auf der Produktivinstanz
+     * vorgefunden wurde: NUR die drei Basismigrationen (sessions, phases,
+     * social_forms, siehe database/migrations/0001_01_01_* und
+     * 2026_12_08_*) als bereits via `php artisan migrate` angewendet
+     * - keine der zwoelf M03-M06-Zieltabellen. Diese dedizierte
+     * MySQL-Datenbank (methodenmatrix_test) wird auch von
+     * tests/Feature/InstallerTest.php genutzt, dort aber ausschliesslich
+     * fuer einen reinen PDO-Verbindungstest ohne jede Schemaaenderung
+     * (siehe dessen Klassendoc) - daher ist ein vollstaendiges
+     * Drop-and-recreate hier pro Testlauf unproblematisch.
+     */
     private function resetMysqlSchema(): void
     {
         $connection = DB::connection(self::CONNECTION);
 
         $connection->statement('SET FOREIGN_KEY_CHECKS=0');
-        foreach (self::TARGET_TABLES as $table) {
+        foreach ([...self::TARGET_TABLES, 'migrations', 'sessions', 'phases', 'social_forms'] as $table) {
             $connection->statement("DROP TABLE IF EXISTS `{$table}`");
         }
         $connection->statement('SET FOREIGN_KEY_CHECKS=1');
 
-        if (Schema::connection(self::CONNECTION)->hasTable('migrations')) {
-            $connection->table('migrations')->where('migration', 'like', '2026_12_13_0000%')->delete();
-        } else {
-            $connection->statement(
-                'CREATE TABLE `migrations` ('.
-                '`id` INT UNSIGNED NOT NULL AUTO_INCREMENT, '.
-                '`migration` VARCHAR(255) NOT NULL, '.
-                '`batch` INT NOT NULL, '.
-                'PRIMARY KEY (`id`)'.
-                ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
-            );
-        }
+        $connection->statement(
+            'CREATE TABLE `migrations` ('.
+            '`id` INT UNSIGNED NOT NULL AUTO_INCREMENT, '.
+            '`migration` VARCHAR(255) NOT NULL, '.
+            '`batch` INT NOT NULL, '.
+            'PRIMARY KEY (`id`)'.
+            ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+        );
 
-        $connection->statement('DROP TABLE IF EXISTS `phases`');
+        // 0001_01_01_000000_create_sessions_table.php
+        $connection->statement(
+            'CREATE TABLE `sessions` ('.
+            '`id` VARCHAR(255) NOT NULL, '.
+            '`user_id` BIGINT UNSIGNED NULL DEFAULT NULL, '.
+            '`ip_address` VARCHAR(45) NULL DEFAULT NULL, '.
+            '`user_agent` TEXT NULL, '.
+            '`payload` LONGTEXT NOT NULL, '.
+            '`last_activity` INT NOT NULL, '.
+            'PRIMARY KEY (`id`), '.
+            'KEY `sessions_user_id_index` (`user_id`), '.
+            'KEY `sessions_last_activity_index` (`last_activity`)'.
+            ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+        );
+
         $connection->statement(
             'CREATE TABLE `phases` ('.
             '`id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, '.
@@ -279,7 +303,6 @@ class ProductionCatchupSqlTest extends TestCase
             ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
         );
 
-        $connection->statement('DROP TABLE IF EXISTS `social_forms`');
         $connection->statement(
             'CREATE TABLE `social_forms` ('.
             '`id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, '.
@@ -292,5 +315,14 @@ class ProductionCatchupSqlTest extends TestCase
 
         $connection->table('phases')->insert(['name' => 'Testphase', 'sort_order' => 0, 'created_at' => now(), 'updated_at' => now()]);
         $connection->table('social_forms')->insert(['name' => 'Testform', 'created_at' => now(), 'updated_at' => now()]);
+
+        // Diese drei Basismigrationen gelten als bereits angewendet
+        // (Batch 1) - genau der Zustand, den die Produktivinstanz laut
+        // Fehlerbericht vor dem Nachtrag hatte.
+        $connection->table('migrations')->insert([
+            ['migration' => '0001_01_01_000000_create_sessions_table', 'batch' => 1],
+            ['migration' => '2026_12_08_120001_create_phases_table', 'batch' => 1],
+            ['migration' => '2026_12_08_120002_create_social_forms_table', 'batch' => 1],
+        ]);
     }
 }
