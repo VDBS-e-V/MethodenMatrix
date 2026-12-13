@@ -123,4 +123,36 @@ class MethodVersion extends Model
     {
         return MethodVersionFactory::new();
     }
+
+    /**
+     * F-02 Volltextsuche (M05): `search_text` wird bei jedem Speichern
+     * aus Titel/Material/Durchfuehrung neu berechnet, unabhaengig davon,
+     * welche Service-Methode den Stand speichert (saveDraft, Kopieren
+     * beim Oeffnen eines neuen Entwurfs, Duplizieren,
+     * Historien-Wiederherstellung) - ein einziger, immer aktueller
+     * Ableitungsort statt mehrerer potenziell auseinanderlaufender
+     * Call-Sites in MethodLifecycleService (siehe Migration
+     * 2026_12_13_000008).
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (self $version) {
+            $version->search_text = trim(implode(' ', array_filter([
+                (string) $version->title,
+                self::plainText($version->material_html),
+                self::plainText($version->durchfuehrung_html),
+            ], fn (string $part) => $part !== '')));
+        });
+    }
+
+    private static function plainText(?string $html): string
+    {
+        if ($html === null || $html === '') {
+            return '';
+        }
+
+        $decoded = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5);
+
+        return trim(preg_replace('/\s+/', ' ', $decoded));
+    }
 }

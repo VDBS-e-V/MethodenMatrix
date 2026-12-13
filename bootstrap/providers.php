@@ -4,6 +4,7 @@ use App\Modules\Auth\AuthServiceProvider;
 use App\Modules\Management\ManagementServiceProvider;
 use App\Modules\Methods\MethodsServiceProvider;
 use App\Modules\ReferenceData\ReferenceDataServiceProvider;
+use App\Modules\Search\SearchServiceProvider;
 use App\Providers\AppServiceProvider;
 
 return [
@@ -12,4 +13,5 @@ return [
     ManagementServiceProvider::class,
     MethodsServiceProvider::class,
     ReferenceDataServiceProvider::class,
+    SearchServiceProvider::class,
 ];

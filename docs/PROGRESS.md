@@ -475,3 +475,48 @@ autonom weiterzuarbeiten).
 |---|---|---|
 | M01 – Technisches Grundgerüst (0.1.0) | 2026-12-08 | Projektverantwortlicher, per Freigabe im Chat (Merge von PR #4 bestätigt) |
 | M02 – SSO und Berechtigungen (0.2.0) | 2026-12-13 | Projektverantwortlicher, per Freigabe im Chat ("M02 gebe ich dir frei"); realer End-to-End-Anmeldetest zu diesem Zeitpunkt noch nicht abgeschlossen, siehe DECISIONS.md |
+
+## M05 – Startseite und Suche | in Arbeit
+
+**Umfang** (docs/ROADMAP.md): qualifikationsbasierte, regelbasierte
+Startseite mit personalisierbarer Reihen-/Phasenauswahl (F-01); eigene
+Suchseite mit Volltextsuche, Filtern, verbindlichem Zeitbudgetfilter,
+Tabellen-/Kartenansicht (F-02). In zwei Unterfeatures aufgeteilt (siehe
+docs/DECISIONS.md M04/M05/M06-Planung).
+
+| Unterfeature | Status | Datum | Notiz |
+|---|---|---|---|
+| Suche | implementiert | 2026-12-13 | PR folgt (Branch `feature/m05-suche`, Basis: Branch der Verwaltungsübersicht). Lokal `php -l`, `npm run lint`/`npm run build` fehlerfrei; Pint/Larastan/PHPUnit über den echten CI-Lauf nach dem Push. |
+| Startseite | offen | | |
+
+### Suche – Details
+
+- Neues Modul-Innenleben für `App\Modules\Search` (bisher nur
+  Platzhalter): `/suche` (Volltextsuche + Filter), `/suche/ansicht`
+  (bevorzugte Tabellen-/Kartenansicht speichern).
+- `MethodVersion` erhält eine neue Spalte `search_text`
+  (Migration 2026_12_13_000008), bei jedem Speichern aus
+  Titel/Material/Durchführung als bereinigter Klartext neu berechnet
+  (`MethodVersion::booted()`), durchsucht per `LIKE` statt
+  MySQL-FULLTEXT (Begründung in DECISIONS.md und
+  app/Modules/Search/README.md).
+- Filter: Phase, Sozialform, Workshop-Reihe (je Filter ODER, zwischen
+  Filtern UND), Gruppengröße (muss im hinterlegten Bereich liegen),
+  Zeitbudget (**verbindlich**, exakt nach Testfall M05-A03 getestet).
+- Neue Tabelle `search_preferences` (Migration 2026_12_13_000009,
+  dasselbe `portal_sub`-Muster wie `phase_preferences`) für die
+  bevorzugte Ansicht je Portal-Konto.
+- Offene O12-Detailfragen (Filterkombination, Materialfilter,
+  Relevanzgewichtung, sofortige Aktualisierung vs. Anwenden-Button,
+  Präferenzdetails) als kleine Entscheidungen umgesetzt und in
+  DECISIONS.md einzeln begründet.
+- Tests: `tests/Feature/Search/SearchTest.php` (Rollenschranke ohne
+  Inhaltsrecht, nur veröffentlichte/nicht-archivierte Treffer,
+  Textsuche über Titel und bereinigten Material-/Durchführungstext,
+  Zeitbudget-Matrix exakt nach M05-A03, Gruppengrößenfilter inkl.
+  "keine Obergrenze", Phasen-/Sozialform-Filterkombination ODER/UND,
+  Workshop-Reihen-Filter, bevorzugte Ansicht lesen/speichern/
+  validieren).
+
+**Nächster Schritt:** CI abwarten und bei Bedarf nachbessern, danach
+Startseite (zweites M05-Unterfeature).
