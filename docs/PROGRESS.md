@@ -235,8 +235,8 @@ Wartungsmodus – bisher noch nicht erfolgreich abgeschlossen, da er durch
 die sieben oben genannten Probleme nacheinander unterbrochen wurde. Der
 Projektverantwortliche führt diesen Test direkt auf STRATO durch (eigene
 Angabe, 2026-12-13); hierfür bereitgestellt: eine Testfall-Checkliste nach
-dem Testdokumentationsformat aus AGENTS.md
-(`docs/TESTPROTOKOLL_M02_LOGIN.md`, PR #21).
+dem Testdokumentationsformat aus AGENTS.md (`docs/TESTPROTOKOLL_M02_LOGIN.md`,
+PR #21), siehe unten.
 
 **Freigabe:** M02 wurde am 2026-12-13 vom Projektverantwortlichen direkt
 im Chat freigegeben ("M02 gebe ich dir frei"), **bevor** der reale
