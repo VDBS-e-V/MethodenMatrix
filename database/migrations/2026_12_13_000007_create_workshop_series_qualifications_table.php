@@ -29,7 +29,17 @@ return new class extends Migration
             $table->string('qualification_label')->nullable();
             $table->timestamps();
 
-            $table->unique(['workshop_series_id', 'qualification_id']);
+            // Expliziter, verkürzter Indexname: Laravels automatisch aus
+            // Tabellen- und Spaltennamen generierter Name
+            // ("workshop_series_qualifications_workshop_series_id_
+            // qualification_id_unique", 73 Zeichen) überschreitet MySQLs
+            // Bezeichnergrenze von 64 Zeichen (Fehler 1059) - von der
+            // Testsuite nie bemerkt, da phpunit.xml gegen SQLite statt
+            // MySQL testet (siehe docs/DECISIONS.md).
+            $table->unique(
+                ['workshop_series_id', 'qualification_id'],
+                'workshop_series_qualifications_series_qualification_unique'
+            );
         });
     }
 
