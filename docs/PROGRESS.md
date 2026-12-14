@@ -976,6 +976,55 @@ ROADMAP.md endet bei M08).
 | Unterfeature | Status | Datum | Hinweise |
 |---|---|---|---|
 | Update-Assistent Grundgerüst (Geheimnis, ausstehende Migrationen, Wartungsmodus, Systemprotokoll) | implementiert | 2026-12-13 | Siehe Details unten. |
+| Signierte Release-Pakete einspielen | implementiert | 2026-12-14 | Branch `feature/m08-backup-restore-signatur`. Siehe Details unten. Keine neue Composer-/npm-Abhängigkeit (libsodium ist seit PHP 7.2 Kernbestandteil). Lokale Verifikation: `php -l` fehlerfrei; Packagist weiterhin blockiert, PHPUnit/Larastan/Pint nicht lokal ausführbar, Verifikation über echten CI-Lauf. |
+
+### Signierte Release-Pakete einspielen – Details
+
+- Setzt die am 2026-12-13 freigegebene Architektur um (Ed25519/libsodium,
+  öffentlicher Schlüssel in `config/update.php`, privater Schlüssel als
+  GitHub-Actions-Secret `UPDATE_SIGNING_PRIVATE_KEY`, laut
+  Projektverantwortlichem bereits hinterlegt).
+- Release-Workflow (`.github/workflows/release.yml`): neuer Schritt
+  "Release-Paket signieren" ruft `scripts/release/sign-package.php` auf,
+  erzeugt `dist/methodenmatrix-<Version>.zip.sig` (Base64-Signatur) und
+  veröffentlicht sie zusammen mit ZIP und Prüfsumme im GitHub-Release.
+  `sodium`-PHP-Erweiterung in `release.yml` und `ci.yml` ergänzt.
+- `App\Support\Update\PackageVerifier`: prüft eine hochgeladene Signatur
+  gegen `config('update.signing_public_key')`
+  (`sodium_crypto_sign_verify_detached`).
+- `App\Support\Update\PackageInstaller`: entpackt ein bereits
+  signaturgeprüftes Paket in ein Staging-Verzeichnis (mit
+  Zip-Slip-Schutz), übernimmt die in `build-release.sh` enthaltenen
+  Verzeichnisse/Dateien per Kopie (lässt `storage/`/`.env` unberührt),
+  führt `migrate --force` aus. `App\Support\Update\MaintenanceMode`
+  (Refactoring aus dem bisherigen Controller-Code) aktiviert den
+  Wartungsmodus vor jedem Schritt und deaktiviert ihn nur nach
+  vollständigem Erfolg.
+- `UpdateController::uploadPackage()` (`POST /update/paket`): Upload von
+  ZIP + separater `.sig`-Datei; bei ungültiger Signatur wird nichts
+  entpackt/verändert; Fehlermeldungen und Erfolg werden über die
+  Dashboard-Flash-Nachrichten `update.package_error`/
+  `update.package_success` angezeigt.
+- Wiederanlauf-Entscheidung (O15, siehe DECISIONS.md): kein
+  automatischer Rollback bereits kopierter Dateien; bei jedem Fehler
+  bleibt der Wartungsmodus aktiv, das Staging-Verzeichnis bleibt zur
+  manuellen Prüfung erhalten, der Administrator wird auf die letzte
+  Datensicherung verwiesen.
+- Tests: `tests/Feature/Update/PackageVerifierTest.php` (gültige/
+  manipulierte/fremde/formal ungültige Signatur), `tests/Feature/Update/
+  PackageInstallerTest.php` (erfolgreicher Austausch gegen ein
+  temporäres Zielverzeichnis inkl. "vorhandene fremde Dateien bleiben
+  erhalten", fehlendes eindeutiges Wurzelverzeichnis, Zip-Slip-Ablehnung
+  - jeweils mit Prüfung, dass der Wartungsmodus bei Fehlschlag aktiv
+  bleibt), `tests/Feature/Update/PackageUploadTest.php`
+  (Sitzungserfordernis, ungültige Signatur installiert nichts, gültige
+  Signatur installiert erfolgreich - Zielverzeichnis über
+  `config('update.install_target_path')` auf ein temporäres Verzeichnis
+  umgelenkt, niemals auf den echten Checkout).
+
+**Nächster Schritt:** Manuelle Datensicherung (Backup, eine ZIP-Datei
+aus DB-Dump + Anhängen) und Wiederherstellung über den Assistenten
+(O15, bereits mit dem Projektverantwortlichen abgestimmt).
 
 ### Update-Assistent Grundgerüst – Details
 
