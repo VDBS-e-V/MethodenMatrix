@@ -4,12 +4,18 @@ namespace App\Http\Controllers\Update;
 
 use App\Http\Controllers\Controller;
 use App\Support\SystemLog\SystemLogger;
+use App\Support\Update\MaintenanceMode;
+use App\Support\Update\PackageInstallationFailed;
+use App\Support\Update\PackageInstaller;
+use App\Support\Update\PackageVerifier;
 use App\Support\Update\PendingMigrationsInspector;
 use App\Support\Update\UpdateSecret;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 use Throwable;
@@ -17,14 +23,10 @@ use Throwable;
 /**
  * Browser-Update-Assistent (M08, ROADMAP.md): ausstehende Migrationen
  * ohne Konsolenzugriff nachziehen, Wartungsmodus, technische
- * Kurzübersicht. Zugangsgeheimnis analog zum Installer (App\Http\
- * Controllers\Installer\InstallerController), aber wiederverwendbar
- * statt nach einmaliger Nutzung gesperrt (siehe App\Support\Update\
- * UpdateSecret).
- *
- * Das Einspielen signierter Release-Pakete (ZIP-Upload, Ed25519-
- * Signaturprüfung, Dateiaustausch) folgt als eigener, in sich
- * abgeschlossener Unterschritt (siehe docs/PROGRESS.md M08).
+ * Kurzübersicht, signierte Release-Pakete einspielen. Zugangsgeheimnis
+ * analog zum Installer (App\Http\Controllers\Installer\
+ * InstallerController), aber wiederverwendbar statt nach einmaliger
+ * Nutzung gesperrt (siehe App\Support\Update\UpdateSecret).
  */
 class UpdateController extends Controller
 {
@@ -63,6 +65,8 @@ class UpdateController extends Controller
             'migrateError' => $request->session()->get('update.migrate_error'),
             'pendingMigrations' => PendingMigrationsInspector::pending(),
             'diskFreeBytes' => @disk_free_space(base_path()) ?: null,
+            'packageError' => $request->session()->get('update.package_error'),
+            'packageSuccess' => $request->session()->get('update.package_success'),
             'recentLog' => DB::table('system_log_entries')
                 ->orderByDesc('created_at')
                 ->limit(20)
@@ -129,8 +133,8 @@ class UpdateController extends Controller
             return redirect()->route('update.start');
         }
 
-        if (! app()->isDownForMaintenance()) {
-            Artisan::call('down', ['--secret' => UpdateSecret::ensure(), '--retry' => 60]);
+        if (! MaintenanceMode::isActive()) {
+            MaintenanceMode::enable();
             SystemLogger::info('maintenance.enabled', 'Wartungsmodus über den Update-Assistenten aktiviert.');
         }
 
@@ -143,12 +147,70 @@ class UpdateController extends Controller
             return redirect()->route('update.start');
         }
 
-        if (app()->isDownForMaintenance()) {
-            Artisan::call('up');
+        if (MaintenanceMode::isActive()) {
+            MaintenanceMode::disable();
             SystemLogger::info('maintenance.disabled', 'Wartungsmodus über den Update-Assistenten deaktiviert.');
         }
 
         return redirect()->route('update.dashboard');
+    }
+
+    /**
+     * Nimmt ein signiertes Release-Paket entgegen (ZIP + separate,
+     * Base64-kodierte Ed25519-Signaturdatei), prüft die Signatur gegen
+     * config('update.signing_public_key') und spielt das Paket bei
+     * gültiger Signatur sofort ein (App\Support\Update\PackageInstaller).
+     * Bei ungültiger Signatur wird NICHTS entpackt oder verändert.
+     */
+    public function uploadPackage(Request $request): RedirectResponse
+    {
+        if (! $this->verified($request)) {
+            return redirect()->route('update.start');
+        }
+
+        $request->validate([
+            'package' => ['required', 'file', 'mimes:zip', 'max:'.(int) (config('update.max_package_size_bytes') / 1024)],
+            'signature' => ['required', 'file', 'max:10'],
+        ]);
+
+        $packageFile = $request->file('package');
+        $signatureFile = $request->file('signature');
+
+        $packageContents = file_get_contents($packageFile->getRealPath());
+        $signature = file_get_contents($signatureFile->getRealPath());
+
+        if (! PackageVerifier::verify($packageContents, $signature)) {
+            SystemLogger::error('update.package_upload.invalid_signature', 'Hochgeladenes Release-Paket hat eine ungültige oder fehlende Signatur - NICHT eingespielt.');
+
+            return redirect()->route('update.dashboard')
+                ->with('update.package_error', 'Die Signatur des Pakets ist ungültig. Das Paket wurde NICHT eingespielt.');
+        }
+
+        $stagingDirectory = storage_path('app/update-staging/'.Str::random(16));
+        $packagePath = $stagingDirectory.'.zip';
+        File::ensureDirectoryExists(dirname($packagePath));
+        file_put_contents($packagePath, $packageContents);
+
+        try {
+            (new PackageInstaller((string) config('update.install_target_path')))->install($packagePath, $stagingDirectory);
+        } catch (PackageInstallationFailed $exception) {
+            return redirect()->route('update.dashboard')->with(
+                'update.package_error',
+                sprintf(
+                    'Einspielen in Phase "%s" fehlgeschlagen: %s Die Anwendung bleibt im Wartungsmodus. '
+                    .'Bitte die zuletzt erstellte Datensicherung bereithalten und den Vorgang manuell prüfen.',
+                    $exception->stage,
+                    $exception->getMessage()
+                )
+            );
+        } finally {
+            @unlink($packagePath);
+        }
+
+        SystemLogger::info('update.package_install.succeeded', 'Release-Paket erfolgreich eingespielt und Migrationen ausgeführt.');
+
+        return redirect()->route('update.dashboard')
+            ->with('update.package_success', 'Release-Paket wurde erfolgreich eingespielt.');
     }
 
     private function verified(Request $request): bool

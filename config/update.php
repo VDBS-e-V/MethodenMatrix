@@ -31,4 +31,15 @@ return [
     */
     'max_package_size_bytes' => 200 * 1024 * 1024,
 
+    /*
+    |--------------------------------------------------------------------------
+    | Zielverzeichnis für eingespielte Release-Pakete
+    |--------------------------------------------------------------------------
+    |
+    | Nur zu Testzwecken überschreibbar (App\Support\Update\PackageInstaller
+    | in echtem Betrieb immer base_path()); NICHT per .env setzen.
+    |
+    */
+    'install_target_path' => null,
+
 ];
