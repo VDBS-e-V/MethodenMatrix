@@ -1022,7 +1022,7 @@ ROADMAP.md endet bei M08).
   `config('update.install_target_path')` auf ein temporäres Verzeichnis
   umgelenkt, niemals auf den echten Checkout).
 
-| Manuelle Datensicherung und Wiederherstellung | implementiert | 2026-12-14 | Branch `feature/m08-backup-restore`. Siehe Details unten. Keine neue Composer-/npm-Abhängigkeit. Lokale Verifikation: `php -l` fehlerfrei; Packagist weiterhin blockiert, PHPUnit/Larastan/Pint nicht lokal ausführbar, Verifikation über echten CI-Lauf. |
+| Manuelle Datensicherung und Wiederherstellung | getestet | 2026-12-14 | Branch `feature/m08-backup-restore`, PR [#40](https://github.com/VDBS-e-V/MethodenMatrix/pull/40). Siehe Details unten. Keine neue Composer-/npm-Abhängigkeit. Lokale Verifikation: `php -l` fehlerfrei; Packagist weiterhin blockiert, PHPUnit/Larastan/Pint nicht lokal ausführbar. **Vollständig grüner CI-Lauf im ersten Anlauf** (Commit `88a2297`, alle drei Jobs bestanden, inkl. neuer Tests für Sicherung/Wiederherstellung). Noch **nicht** als `freigegeben` (Review/Merge durch den Projektverantwortlichen steht aus). |
 
 ### Manuelle Datensicherung und Wiederherstellung – Details
 
