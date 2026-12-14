@@ -70,7 +70,7 @@ function AttachmentsPanel({ methodId, attachments, errors }) {
                     {attachments.map((attachment) => (
                         <li key={attachment.id} className="rounded border border-gray-200 p-2">
                             <div className="flex items-center justify-between gap-2">
-                                <a href={attachment.downloadUrl} className="truncate text-blue-700 hover:underline">
+                                <a href={attachment.downloadUrl} className="truncate text-brand-dark hover:underline">
                                     {attachment.displayName}
                                 </a>
                                 <button type="button" onClick={() => remove(attachment.id)} className="text-xs text-red-700 hover:underline">
@@ -370,7 +370,7 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
                                         <button
                                             type="button"
                                             onClick={() => restoreHistorical(version.id)}
-                                            className="text-xs text-blue-700 hover:underline"
+                                            className="text-xs text-brand-dark hover:underline"
                                         >
                                             Wiederherstellen
                                         </button>

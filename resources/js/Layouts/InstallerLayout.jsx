@@ -19,9 +19,12 @@ export default function InstallerLayout({ step, children }) {
     return (
         <div className="flex min-h-screen flex-col items-center bg-gray-50 px-4 py-10">
             <div className="w-full max-w-xl">
-                <h1 className="text-center text-2xl font-semibold text-gray-900">
-                    MethodenMatrix – Installation
-                </h1>
+                <div className="flex items-center justify-center gap-3">
+                    <img src="/images/brand/vdbs-bildmarke-breit.png" alt="VDBS e. V." className="h-8 w-auto" />
+                    <h1 className="border-l border-gray-300 pl-3 text-2xl font-semibold text-gray-900">
+                        MethodenMatrix – Installation
+                    </h1>
+                </div>
 
                 <ol className="mt-6 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-gray-500">
                     {STEPS.map((s, index) => (
