@@ -287,7 +287,7 @@ final class ImportBatchService
         Cache::put($this->cacheKey($batchId), [
             'owner' => $ownerSub,
             'createdAt' => now()->toIso8601String(),
-            'rows' => array_values($rows),
+            'rows' => $rows,
         ], now()->addMinutes(self::TTL_MINUTES));
     }
 

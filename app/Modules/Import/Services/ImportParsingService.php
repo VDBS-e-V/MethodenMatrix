@@ -60,7 +60,7 @@ final class ImportParsingService
             while (($fields = fgetcsv($stream, 0, ',', '"', '\\')) !== false) {
                 $rowNumber++;
 
-                if ($fields === [null] || $fields === false) {
+                if ($fields === [null]) {
                     continue;
                 }
 
