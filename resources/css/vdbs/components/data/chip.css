@@ -25,17 +25,18 @@
     background: var(--bg-page);
     color: color-mix(in srgb, var(--chip-group) 55%, var(--text-default));
 }
-/* Hover: Hintergrund färbt sich leicht in der Gruppenfarbe, die Schrift wird Ink (im Darkmode hell, da der Hintergrund dunkel bleibt) */
+/* Hover: Hintergrund färbt sich leicht in der Gruppenfarbe, die Schrift wird Ink */
 .vdbs-chip[class*="vdbs-chip--group-"] { --chip-hover-text: var(--text-on-group-light); }
 .vdbs-chip[class*="vdbs-chip--group-"] .vdbs-chip__link:hover {
     background: color-mix(in srgb, var(--chip-group) 15%, var(--bg-page));
     color: var(--chip-hover-text);
     text-decoration: underline;
 }
-@media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .vdbs-chip[class*="vdbs-chip--group-"] { --chip-hover-text: var(--text-default); }
-}
-:root[data-theme="dark"] .vdbs-chip[class*="vdbs-chip--group-"] { --chip-hover-text: var(--text-default); }
+/*
+ * Dark-Mode-Anpassung (prefers-color-scheme/data-theme="dark") hier
+ * bewusst nicht übernommen - AGENTS.md "kein Dark Mode" im MVP
+ * (docs/DECISIONS.md, 2026-12-14).
+ */
 .vdbs-chip--group-1 { --chip-group: var(--group-1); }
 .vdbs-chip--group-2 { --chip-group: var(--group-2); }
 .vdbs-chip--group-3 { --chip-group: var(--group-3); }

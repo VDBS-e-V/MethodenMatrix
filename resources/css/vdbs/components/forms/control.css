@@ -54,14 +54,18 @@
 .vdbs-control--resize-none { resize: none; }
 .vdbs-control--resize-both { resize: both; }
 
-/* Datum und Zeit: Kalender-Icon folgt der Textfarbe im Dark Mode */
+/* Datum und Zeit */
 .vdbs-control[type="date"],
 .vdbs-control[type="time"],
 .vdbs-control[type="datetime-local"],
 .vdbs-control[type="month"],
 .vdbs-control[type="week"] { min-width: 0; }
 
-:root[data-theme="dark"] .vdbs-control::-webkit-calendar-picker-indicator { filter: invert(1); }
+/*
+ * Dark-Mode-Anpassung des Kalender-Icons (data-theme="dark") hier
+ * bewusst nicht übernommen - AGENTS.md "kein Dark Mode" im MVP
+ * (docs/DECISIONS.md, 2026-12-14).
+ */
 
 /* Select: eigener Pfeil über appearance: none */
 .vdbs-select { position: relative; }
