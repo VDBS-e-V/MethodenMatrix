@@ -27,7 +27,7 @@ export default function ReferenceDataIndex({ phases, socialForms }) {
             </p>
 
             {status && (
-                <div className="mt-4 rounded border border-green-300 bg-green-50 px-4 py-3 text-sm text-green-800">
+                <div className="mt-4 rounded border border-success bg-success-soft px-4 py-3 text-sm text-success">
                     {status}
                 </div>
             )}
@@ -105,7 +105,7 @@ function PhasesSection({ phases, errors }) {
             </p>
 
             {(errors?.orderedIds || errors?.phase) && (
-                <p className="mt-2 text-sm text-red-600">{errors.orderedIds || errors.phase}</p>
+                <p className="mt-2 text-sm text-error">{errors.orderedIds || errors.phase}</p>
             )}
 
             <ul className="mt-4 divide-y divide-gray-200 rounded border border-gray-200 bg-white">
@@ -150,7 +150,7 @@ function PhasesSection({ phases, errors }) {
                     Hinzufügen
                 </button>
             </form>
-            {errors?.name && <p className="mt-1 text-sm text-red-600">{errors.name}</p>}
+            {errors?.name && <p className="mt-1 text-sm text-error">{errors.name}</p>}
         </section>
     );
 }
@@ -194,7 +194,7 @@ function SocialFormsSection({ socialForms, errors }) {
             <h2 className="text-lg font-semibold text-gray-900">Sozialformen</h2>
             <p className="mt-1 text-sm text-gray-500">Verwaltbare Liste, keine persönliche Reihenfolge.</p>
 
-            {errors?.socialForm && <p className="mt-2 text-sm text-red-600">{errors.socialForm}</p>}
+            {errors?.socialForm && <p className="mt-2 text-sm text-error">{errors.socialForm}</p>}
 
             <ul className="mt-4 divide-y divide-gray-200 rounded border border-gray-200 bg-white">
                 {socialForms.map((socialForm) => (
@@ -232,7 +232,7 @@ function SocialFormsSection({ socialForms, errors }) {
                     Hinzufügen
                 </button>
             </form>
-            {errors?.name && <p className="mt-1 text-sm text-red-600">{errors.name}</p>}
+            {errors?.name && <p className="mt-1 text-sm text-error">{errors.name}</p>}
         </section>
     );
 }

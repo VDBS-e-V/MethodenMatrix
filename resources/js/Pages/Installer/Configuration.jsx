@@ -28,7 +28,7 @@ export default function Configuration({ defaults, error }) {
             <Head title="Installation – Konfiguration" />
 
             {error && (
-                <p className="mb-4 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                <p className="mb-4 rounded border border-error bg-error-soft px-3 py-2 text-sm text-error">
                     {error}
                 </p>
             )}
@@ -128,7 +128,7 @@ function Field({ label, error, children }) {
         <div>
             <label className="block text-sm font-medium text-gray-700">{label}</label>
             {children}
-            {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+            {error && <p className="mt-1 text-sm text-error">{error}</p>}
         </div>
     );
 }

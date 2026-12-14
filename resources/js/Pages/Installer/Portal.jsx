@@ -87,7 +87,7 @@ function Field({ label, error, children }) {
         <div>
             <label className="block text-sm font-medium text-gray-700">{label}</label>
             {children}
-            {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+            {error && <p className="mt-1 text-sm text-error">{error}</p>}
         </div>
     );
 }

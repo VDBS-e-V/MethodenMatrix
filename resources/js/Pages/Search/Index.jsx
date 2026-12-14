@@ -224,7 +224,7 @@ export default function SearchIndex({ filters, results, total, durationBudgets, 
                                 <div>{groupSizeLabel(result)}</div>
                             </dl>
                             {result.timeWarning && (
-                                <p className="mt-2 text-xs font-medium text-amber-700">
+                                <p className="mt-2 text-xs font-medium text-warning-text">
                                     Höchstdauer liegt über dem gewählten Zeitbudget.
                                 </p>
                             )}
@@ -253,7 +253,7 @@ export default function SearchIndex({ filters, results, total, durationBudgets, 
                                 <td className="px-4 py-3 text-gray-700">
                                     {durationLabel(result)}
                                     {result.timeWarning && (
-                                        <span className="ml-2 text-xs font-medium text-amber-700">über Zeitbudget</span>
+                                        <span className="ml-2 text-xs font-medium text-warning-text">über Zeitbudget</span>
                                     )}
                                 </td>
                                 <td className="px-4 py-3 text-gray-700">{groupSizeLabel(result)}</td>

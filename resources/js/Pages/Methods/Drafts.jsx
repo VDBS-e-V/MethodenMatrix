@@ -36,7 +36,7 @@ export default function MethodsDrafts({ drafts }) {
                                 </Link>
                                 {!draft.ownDraft && <span className="ml-3 text-xs text-gray-500">fremder Entwurf</span>}
                             </div>
-                            <button type="button" onClick={() => discard(draft)} className="shrink-0 text-sm text-gray-500 hover:text-red-600">
+                            <button type="button" onClick={() => discard(draft)} className="shrink-0 text-sm text-gray-500 hover:text-error">
                                 Verwerfen
                             </button>
                         </li>

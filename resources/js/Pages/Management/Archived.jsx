@@ -40,7 +40,7 @@ export default function ManagementArchived({ methods }) {
                                 <button
                                     type="button"
                                     onClick={() => destroy(method)}
-                                    className="text-sm text-gray-500 hover:text-red-600"
+                                    className="text-sm text-gray-500 hover:text-error"
                                 >
                                     Endgültig löschen
                                 </button>

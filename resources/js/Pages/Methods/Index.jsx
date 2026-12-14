@@ -67,7 +67,7 @@ export default function MethodsIndex({ methods, canManage }) {
                                     >
                                         Duplizieren
                                     </button>
-                                    <button type="button" onClick={() => archive(method)} className="text-gray-500 hover:text-red-600">
+                                    <button type="button" onClick={() => archive(method)} className="text-gray-500 hover:text-error">
                                         Archivieren
                                     </button>
                                 </div>

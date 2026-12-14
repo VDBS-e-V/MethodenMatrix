@@ -24,7 +24,7 @@ export default function WorkshopSeriesShow({ series, methodsByPhase, candidateMe
             </div>
 
             {status && (
-                <div className="mt-4 rounded border border-green-300 bg-green-50 px-4 py-3 text-sm text-green-800">
+                <div className="mt-4 rounded border border-success bg-success-soft px-4 py-3 text-sm text-success">
                     {status}
                 </div>
             )}
@@ -54,7 +54,7 @@ export default function WorkshopSeriesShow({ series, methodsByPhase, candidateMe
                                                 <button
                                                     type="button"
                                                     onClick={() => router.delete(`/workshop-reihen/${series.id}/methoden/${method.id}`, { preserveScroll: true })}
-                                                    className="text-sm text-gray-500 hover:text-red-600"
+                                                    className="text-sm text-gray-500 hover:text-error"
                                                 >
                                                     Entfernen
                                                 </button>
@@ -162,7 +162,7 @@ function AddMethodForm({ seriesId, candidateMethods, errors }) {
                     </button>
                 </form>
             )}
-            {errors?.method_id && <p className="mt-1 text-sm text-red-600">{errors.method_id}</p>}
+            {errors?.method_id && <p className="mt-1 text-sm text-error">{errors.method_id}</p>}
         </div>
     );
 }
@@ -212,7 +212,7 @@ function QualificationsSection({ series, errors }) {
                                     <span className="ml-2 text-xs text-gray-500">{qualification.qualificationId}</span>
                                 )}
                             </span>
-                            <button type="button" onClick={() => remove(qualification)} className="text-gray-500 hover:text-red-600">
+                            <button type="button" onClick={() => remove(qualification)} className="text-gray-500 hover:text-error">
                                 Entfernen
                             </button>
                         </li>
@@ -242,7 +242,7 @@ function QualificationsSection({ series, errors }) {
                     Zuordnen
                 </button>
             </form>
-            {errors?.qualification_id && <p className="mt-1 text-sm text-red-600">{errors.qualification_id}</p>}
+            {errors?.qualification_id && <p className="mt-1 text-sm text-error">{errors.qualification_id}</p>}
         </div>
     );
 }

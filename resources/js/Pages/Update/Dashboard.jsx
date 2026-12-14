@@ -66,7 +66,7 @@ export default function Dashboard({
             <div className="mt-6 border-t border-gray-200 pt-6">
                 <h2 className="text-sm font-semibold text-gray-900">Ausstehende Migrationen</h2>
                 {migrateError && (
-                    <p className="mt-2 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                    <p className="mt-2 rounded border border-error bg-error-soft px-3 py-2 text-sm text-error">
                         {migrateError}
                     </p>
                 )}
@@ -126,9 +126,9 @@ export default function Dashboard({
                                 <span
                                     className={
                                         entry.level === 'error'
-                                            ? 'font-semibold text-red-700'
+                                            ? 'font-semibold text-error'
                                             : entry.level === 'warning'
-                                              ? 'font-semibold text-amber-700'
+                                              ? 'font-semibold text-warning-text'
                                               : 'text-gray-700'
                                     }
                                 >
