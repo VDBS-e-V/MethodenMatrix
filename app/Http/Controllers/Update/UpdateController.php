@@ -71,7 +71,7 @@ class UpdateController extends Controller
             'pendingMigrations' => PendingMigrationsInspector::pending(),
             'diskFreeBytes' => @disk_free_space(base_path()) ?: null,
             'databaseOk' => $this->databaseReachable(),
-            'environmentChecks' => (new EnvironmentChecker())->run(),
+            'environmentChecks' => (new EnvironmentChecker)->run(),
             'lastBackupAt' => $this->lastBackupAt(),
             'packageError' => $request->session()->get('update.package_error'),
             'packageSuccess' => $request->session()->get('update.package_success'),
