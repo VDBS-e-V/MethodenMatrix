@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Update;
 
 use App\Http\Controllers\Controller;
+use App\Support\Backup\BackupService;
+use App\Support\Backup\RestoreFailed;
 use App\Support\SystemLog\SystemLogger;
 use App\Support\Update\MaintenanceMode;
 use App\Support\Update\PackageInstallationFailed;
@@ -18,15 +20,17 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Throwable;
 
 /**
  * Browser-Update-Assistent (M08, ROADMAP.md): ausstehende Migrationen
  * ohne Konsolenzugriff nachziehen, Wartungsmodus, technische
- * Kurzübersicht, signierte Release-Pakete einspielen. Zugangsgeheimnis
- * analog zum Installer (App\Http\Controllers\Installer\
- * InstallerController), aber wiederverwendbar statt nach einmaliger
- * Nutzung gesperrt (siehe App\Support\Update\UpdateSecret).
+ * Kurzübersicht, signierte Release-Pakete einspielen, manuelle
+ * Datensicherung und Wiederherstellung. Zugangsgeheimnis analog zum
+ * Installer (App\Http\Controllers\Installer\InstallerController), aber
+ * wiederverwendbar statt nach einmaliger Nutzung gesperrt (siehe
+ * App\Support\Update\UpdateSecret).
  */
 class UpdateController extends Controller
 {
@@ -67,6 +71,8 @@ class UpdateController extends Controller
             'diskFreeBytes' => @disk_free_space(base_path()) ?: null,
             'packageError' => $request->session()->get('update.package_error'),
             'packageSuccess' => $request->session()->get('update.package_success'),
+            'restoreError' => $request->session()->get('update.restore_error'),
+            'restoreSuccess' => $request->session()->get('update.restore_success'),
             'recentLog' => DB::table('system_log_entries')
                 ->orderByDesc('created_at')
                 ->limit(20)
@@ -211,6 +217,63 @@ class UpdateController extends Controller
 
         return redirect()->route('update.dashboard')
             ->with('update.package_success', 'Release-Paket wurde erfolgreich eingespielt.');
+    }
+
+    /**
+     * Erzeugt eine neue Datensicherung (DB-Zeilen aller fachlichen
+     * Tabellen + Anhänge, siehe App\Support\Backup\BackupService) und
+     * liefert sie direkt als Download aus.
+     */
+    public function downloadBackup(Request $request): BinaryFileResponse|RedirectResponse
+    {
+        if (! $this->verified($request)) {
+            return redirect()->route('update.start');
+        }
+
+        $zipPath = (new BackupService((string) config('backup.protected_disk_root')))->create();
+
+        return response()->download($zipPath)->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Spielt eine hochgeladene Datensicherung ein: ersetzt sämtliche
+     * fachlichen Tabellen und alle Anhänge durch den Stand der
+     * Sicherung. Destruktiv und bewusst nicht rückgängig zu machen -
+     * der Assistent weist im Formular darauf hin, vor dem Hochladen
+     * selbst eine aktuelle Sicherung zu ziehen.
+     */
+    public function restoreBackup(Request $request): RedirectResponse
+    {
+        if (! $this->verified($request)) {
+            return redirect()->route('update.start');
+        }
+
+        $request->validate([
+            'backup' => ['required', 'file', 'mimes:zip', 'max:'.(int) (config('backup.max_restore_size_bytes') / 1024)],
+        ]);
+
+        $backupFile = $request->file('backup');
+        $backupPath = storage_path('app/backup-uploads/'.Str::random(16).'.zip');
+        File::ensureDirectoryExists(dirname($backupPath));
+        File::copy($backupFile->getRealPath(), $backupPath);
+
+        try {
+            (new BackupService((string) config('backup.protected_disk_root')))->restore($backupPath);
+        } catch (RestoreFailed $exception) {
+            return redirect()->route('update.dashboard')->with(
+                'update.restore_error',
+                sprintf(
+                    'Wiederherstellung in Phase "%s" fehlgeschlagen: %s Die Anwendung bleibt im Wartungsmodus.',
+                    $exception->stage,
+                    $exception->getMessage()
+                )
+            );
+        } finally {
+            @unlink($backupPath);
+        }
+
+        return redirect()->route('update.dashboard')
+            ->with('update.restore_success', 'Wiederherstellung abgeschlossen.');
     }
 
     private function verified(Request $request): bool

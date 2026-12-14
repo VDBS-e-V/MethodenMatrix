@@ -1022,9 +1022,54 @@ ROADMAP.md endet bei M08).
   `config('update.install_target_path')` auf ein temporäres Verzeichnis
   umgelenkt, niemals auf den echten Checkout).
 
-**Nächster Schritt:** Manuelle Datensicherung (Backup, eine ZIP-Datei
-aus DB-Dump + Anhängen) und Wiederherstellung über den Assistenten
-(O15, bereits mit dem Projektverantwortlichen abgestimmt).
+| Manuelle Datensicherung und Wiederherstellung | implementiert | 2026-12-14 | Branch `feature/m08-backup-restore`. Siehe Details unten. Keine neue Composer-/npm-Abhängigkeit. Lokale Verifikation: `php -l` fehlerfrei; Packagist weiterhin blockiert, PHPUnit/Larastan/Pint nicht lokal ausführbar, Verifikation über echten CI-Lauf. |
+
+### Manuelle Datensicherung und Wiederherstellung – Details
+
+- Setzt die am 2026-12-14 freigegebene Architektur um (eine ZIP-Datei
+  aus DB-Dump + Anhängen, Restore über den Assistenten).
+- `App\Support\Backup\BackupTables::ORDERED`: feste, nach
+  Fremdschlüssel-Abhängigkeiten geordnete Liste aller fachlichen
+  Tabellen (schließt `migrations`/`sessions` bewusst aus).
+- `App\Support\Backup\BackupService::create()`: exportiert alle Zeilen
+  dieser Tabellen als `database.json` (kein SQL-Dump, kein
+  `mysqldump` - funktioniert identisch gegen MySQL und SQLite) plus
+  `manifest.json` (Version, Zeitstempel) plus `attachments/` (1:1-Kopie
+  von `storage/app/protected`) in einer einzigen ZIP-Datei.
+- `BackupService::restore()`: leert die Zieltabellen (`TRUNCATE` mit
+  vorübergehend deaktivierten Fremdschlüsselprüfungen) und fügt die
+  gesicherten Zeilen wieder ein - führt dabei kein SQL aus der
+  Sicherungsdatei selbst aus. Ersetzt `storage/app/protected`
+  vollständig durch den Inhalt von `attachments/`. Versionsunterschied
+  zwischen Sicherung und laufender Installation ist nur eine
+  protokollierte Warnung, kein Abbruch.
+- Wiederanlauf-Verhalten identisch zu den signierten Release-Paketen:
+  Wartungsmodus (`App\Support\Update\MaintenanceMode`) aktiv vor jedem
+  Schritt, bleibt bei jedem Fehler bestehen, kein automatischer
+  Rollback (siehe DECISIONS.md).
+- `UpdateController::downloadBackup()` (`GET /update/sicherung`):
+  erzeugt bei jedem Aufruf eine frische Sicherung und liefert sie
+  direkt aus (Datei wird nach dem Senden gelöscht).
+  `UpdateController::restoreBackup()` (`POST /update/wiederherstellung`):
+  Upload einer Sicherungsdatei, Browser-Bestätigung
+  (`window.confirm`) vor dem Absenden, da destruktiv und nicht
+  rückgängig zu machen.
+- Tests: `tests/Feature/Update/BackupServiceTest.php` (Sicherung
+  enthält alle Tabellenzeilen inkl. historischer MethodVersion-Stände
+  und Anhänge, Wiederherstellung reproduziert exakt den gesicherten
+  Stand, `sessions`/`migrations` nie Teil der Sicherung, ungültige/
+  unvollständige Sicherungsdatei schlägt kontrolliert fehl und lässt
+  den Wartungsmodus aktiv, keine Zeilenduplikate nach Wiederherstellung),
+  `tests/Feature/Update/BackupRestoreUploadTest.php` (Sitzungserfordernis
+  für beide Routen, Download liefert eine ZIP-Datei, Wiederherstellung
+  ersetzt vorhandene Daten vollständig und protokolliert den Erfolg).
+
+**Nächster Schritt:** M08 ist mit den beiden Unterfeatures (signierte
+Release-Pakete, Datensicherung/Wiederherstellung) inhaltlich
+vollständig für den technisch umsetzbaren Teil. Verbleibend:
+technische Systemübersicht (erweitert), Kurzhilfe/Installations-/
+Betriebs-/Entwicklerdoku, Datenschutzverweise - danach reale STRATO-/
+SSO-Praxistests und 1.0.0-Freigabe durch den Projektverantwortlichen.
 
 ### Update-Assistent Grundgerüst – Details
 
