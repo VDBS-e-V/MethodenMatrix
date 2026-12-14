@@ -59,6 +59,13 @@ class HandleInertiaRequests extends Middleware
      * abgelaufen", "Anmeldung abgebrochen") – ohne diesen Share blieben
      * diese Meldungen unsichtbar, da nur `errors` automatisch geteilt wird.
      *
+     * `import_result` (M07): strukturiertes Ergebnis einer Importbestätigung
+     * (`ImportController::confirm()`, Anzahl angelegter Entwürfe,
+     * übersprungene Zeilen mit Fehlergrund, neu angelegte Workshop-Reihen)
+     * - analog zu `status`/`auth_error` als Flash geteilt, aber bewusst ein
+     * eigener, strukturierter Schlüssel statt der einzeiligen `status`-
+     * Meldung, da ImportIndex die übersprungenen Zeilen einzeln auflistet.
+     *
      * @return array<string, mixed>
      */
     public function share(Request $request): array
@@ -89,6 +96,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'status' => fn () => $request->session()->get('status'),
             'auth_error' => fn () => $request->session()->get('auth_error'),
+            'import_result' => fn () => $request->session()->get('import_result'),
         ];
     }
 }

@@ -868,6 +868,7 @@ vor Umsetzungsbeginn final entschieden (siehe docs/DECISIONS.md,
 | Unterfeature | Status | Datum | Notiz |
 |---|---|---|---|
 | Grundgerüst/Vorlage/Dokumentation | implementiert | 2026-12-13 | Branch `feature/m07-import-vorlagen`. Neues Modul `App\Modules\Import`: `/import` (Übersicht, Verwaltungsrollen), Vorlage-Download (.xlsx über `phpoffice/phpspreadsheet`, .csv über `fputcsv`), Dokumentations-Download (Markdown, PDF über Dompdf). Vorlage und Dokumentation lesen Phasen/Sozialformen/Workshop-Reihen zur Laufzeit aus dem System, damit beide nicht veralten. Noch kein Datei-Upload/keine Vorschau/Validierung/Duplikaterkennung (folgt als eigene, kleinere Ergänzung). Lokale Verifikation: `php -l` fehlerfrei; `composer.lock`-Aktualisierung für `phpoffice/phpspreadsheet` steht noch aus (Packagist in der Agent-Sandbox blockiert, über `.github/workflows/composer-update.yml` nachzuziehen), daher lokal keine PHPUnit-/Larastan-Ausführung möglich - Verifikation über den echten CI-Lauf. |
+| Datei-Upload, Vorschau, Korrektur, Duplikaterkennung, Bestätigung | implementiert | 2026-12-14 | Branch `feature/m07-import-ausfuehrung` (Basis: `main`, nach Merge von M01–M06). Siehe Details unten. Keine neue Composer-/npm-Abhängigkeit. Lokale Verifikation: `php -l` fehlerfrei für alle neuen/geänderten PHP-Dateien; `npm run lint`/`npm run build` fehlerfrei. **Packagist in dieser Sitzung weiterhin blockiert** (`composer install` bricht mit "Could not authenticate against github.com" beim Dist-Fallback ab, `vendor/` daher unvollständig/nicht funktionsfähig) - PHPUnit/Larastan/Pint konnten **nicht lokal ausgeführt werden**, Verifikation ausschließlich über den echten CI-Lauf (GitHub Actions, voller Internetzugriff), analog zum bereits mehrfach dokumentierten Vorgehen bei M03/M06/M07-Grundgerüst. |
 
 ### Grundgerüst/Vorlage/Dokumentation – Details
 
@@ -897,6 +898,66 @@ vor Umsetzungsbeginn final entschieden (siehe docs/DECISIONS.md,
 **Nächster Schritt:** Datei-Upload, Vorschau/Validierung/Korrektur und
 Duplikaterkennung (Titelvergleich nach O14-Beschluss) als nächste
 M07-Unterfeature-PR.
+
+### Datei-Upload, Vorschau, Korrektur, Duplikaterkennung, Bestätigung – Details
+
+- Neue Services in `App\Modules\Import\Services`:
+  - `ImportParsingService`: liest CSV (BOM, Formatversionszeile
+    überspringen, Komma-Trennzeichen) und XLSX (Tabellenblatt "Import")
+    in rohe, pro Zeile indizierte Werte ein.
+  - `ImportRowValidator`: normalisiert/validiert eine Rohzeile
+    (Pflichttypen, Phase/Sozialform gegen aktuelle Referenzdaten per
+    `LIKE`-Vergleich, HTML-Bereinigung über die bestehende
+    `HtmlSanitizerService`-Konfiguration aus M03). Unbekannte
+    Workshop-Reihen sind bewusst **kein** Fehler.
+  - `TitleSimilarityService`: Normalisierung + Levenshtein-Schwellenwert
+    0,85 (O14/M07-A05), dokumentiert in
+    `tests/Feature/Import/TitleSimilarityTest.php`.
+  - `DuplicateDetectionService`: vergleicht gegen `draft`-/
+    `published`-Methodenstände (nicht `historical`, siehe
+    DECISIONS.md) und innerhalb derselben Importdatei, ohne
+    Offenlegung von Eigentümer/Status.
+  - `ImportBatchService`: Orchestrierung. Ein hochgeladener Batch lebt
+    ausschließlich als zeitlich begrenzter Cache-Eintrag (2 Stunden,
+    Laravels `file`-Cache-Treiber) zwischen Hochladen und Bestätigen/
+    Verwerfen, gebunden an die hochladende Person. Zeilenkorrektur
+    validiert neu und setzt eine zuvor getroffene Duplikat-Entscheidung
+    zurück; Bestätigung führt zeilenweisen Teilimport aus (jede Zeile
+    eigene Transaktion), legt unbekannte Workshop-Reihen einmalig je
+    Name an und verwirft den Batch anschließend.
+- `ImportController`: neue Aktionen `upload`/`preview`/`updateRow`/
+  `decideRow`/`confirm`/`cancel`; neue Routen unter `/import/hochladen`,
+  `/import/vorschau/{batch}` (+ Unterrouten), alle nur Verwaltungsrollen.
+- `HandleInertiaRequests`: neuer geteilter Flash `import_result`
+  (Ergebnis der letzten Bestätigung: Anzahl angelegter Entwürfe,
+  übersprungene Zeilen mit Grund, neu angelegte Workshop-Reihen).
+- Frontend: `Import/Index.jsx` um Upload-Formular und Ergebnisanzeige
+  ergänzt; neue `Import/Preview.jsx` (Zeilenliste mit Korrekturfeldern,
+  Duplikatentscheidung, Bestätigen/Abbrechen). Korrekturfelder bewusst
+  einfache Text-/Textarea-Felder statt des vollen Rich-Text-Editors
+  (Begründung in DECISIONS.md).
+- Tests: `tests/Feature/Import/TitleSimilarityTest.php`,
+  `ImportUploadTest.php` (Rollenschranke, abgelehntes Dateiformat,
+  erfolgreicher Upload mit korrekt aufgelösten Feldern, unbekannte
+  Phase/Sozialform als Fehler, unbekannte Workshop-Reihe explizit kein
+  Fehler, ungültige Zahlen-/Reihenfolgefehler, "unbegrenzte
+  Gruppengröße" ignoriert den Maximalwert, Duplikaterkennung gegen
+  Bestand und Importdatei), `ImportPreviewTest.php` (Korrektur löscht
+  Fehler, Korrektur setzt Duplikat-Entscheidung zurück, Batch ist für
+  eine andere Portal-Person unsichtbar, Abbruch verwirft den Batch,
+  unbekannter Zeilenindex liefert 404), `ImportConfirmTest.php`
+  (Rollenschranke, nur fehlerfreie/entschiedene Zeilen werden
+  importiert, unbekannte Workshop-Reihen werden einmalig je Name
+  angelegt und Methoden zugeordnet, Duplikatzeile ohne Entscheidung
+  wird übersprungen, explizit übersprungene Zeile wird nicht
+  importiert, bestehende Methoden bleiben unverändert, Abbruch legt
+  nichts an).
+
+**Nächster Schritt:** M07 ist damit inhaltlich vollständig. Weiter mit
+M08-Restumfang (signierte Paket-Einspielung, manuelle Backups/
+Wiederherstellung, erweiterte Systemübersicht, Kurzhilfe/Dokumentation,
+Abschlusstests) gemäß dem mit dem Projektverantwortlichen abgestimmten
+Entwicklungsplan.
 
 ## M08 – Betriebsbereitschaft | in Arbeit
 
