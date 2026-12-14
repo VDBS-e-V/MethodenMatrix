@@ -1111,7 +1111,15 @@ ROADMAP.md endet bei M08).
   sodium-Eintrag, Zeitpunkt der letzten Datensicherung anhand simulierter
   Dateien). Lokale Verifikation: `php -l` fehlerfrei, `npm run lint`/
   `npm run build` erfolgreich; Packagist weiterhin blockiert, PHPUnit/
-  Larastan/Pint nicht lokal ausführbar (reale CI steht noch aus).
+  Larastan/Pint nicht lokal ausführbar. **Vollständig grüner CI-Lauf**
+  (Commit `9327ced`) nach einer Korrekturrunde: Pint erwartet bei
+  parameterlosen Konstruktoren `new Klasse` ohne Klammern (nicht `new
+  Klasse()`), wie im übrigen Projekt bereits konsistent gehandhabt
+  (`new EnvironmentChecker()` → `new EnvironmentChecker`); per
+  temporärem `-v`-Diagnoseflag im CI-Log identifiziert (derselbe sichere
+  Weg wie bei den Pint-Befunden der vorherigen beiden Unterfeatures),
+  Flag danach wieder zurückgenommen. Noch **nicht** als `freigegeben`
+  (Review/Merge durch den Projektverantwortlichen steht aus).
 
 **Nächster Schritt:** Damit ist M08 inhaltlich vollständig für den
 technisch umsetzbaren Teil. Verbleibend: reale STRATO-/SSO-Praxistests,
