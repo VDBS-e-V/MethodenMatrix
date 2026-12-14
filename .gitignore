@@ -43,3 +43,6 @@ Thumbs.db
 backups/
 *.pem
 *.key
+
+# Versehentlich committetes Release-Build-Verzeichnis (siehe docs/DECISIONS.md, 2026-12-14)
+/dist/
