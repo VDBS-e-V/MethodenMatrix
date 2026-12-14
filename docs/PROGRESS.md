@@ -832,6 +832,26 @@ Begründung.
   mit den erwarteten Eigenschaften (u. a. `border-radius: var(--radius-full)`
   für das Avatar) bestätigt.
 
+### Erweiterung: Seitenabstand Header/Inhalt angeglichen | implementiert
+
+**Anlass:** Hinweis des Projektverantwortlichen, dass der Seitenabstand
+eingehalten werden muss, sowie die Aufforderung, Designdateien eher
+vollständig statt selektiv zu übernehmen. Siehe docs/DECISIONS.md,
+2026-12-14 ("Erweiterung 3").
+
+- `PublicLayout.jsx` nutzt für Hauptinhalt und `auth_error`-Hinweis jetzt
+  `.vdbs-container` statt eines eigenen `mx-auto max-w-6xl px-4` - zuvor
+  identische maximale Breite, aber ein fester statt des echten,
+  responsiven VDBS-Gutters, wodurch Kopf- und Seiteninhalt nicht auf
+  derselben Randlinie standen.
+- Icon-Abgleich: Die fünf in `Navigation.jsx` verwendeten Icon-Pfade
+  gegen die echten Lucide-SVG-Quelldateien des Vereinsportals geprüft -
+  bereits byte-identisch.
+- Vier zusätzliche, aktuell ungenutzte Markenbild-Varianten des
+  Vereinsportals bewusst nicht übernommen (kein Verwendungszweck in
+  MethodenMatrix, siehe docs/DECISIONS.md).
+- Lokale Verifikation: `npm run lint` sauber, `npm run build` erfolgreich.
+
 ## M07 – Methodenimport | in Arbeit
 
 **Umfang** (docs/ROADMAP.md): CSV/XLSX-Importvertrag, Importvorschau mit
