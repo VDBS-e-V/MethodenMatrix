@@ -139,7 +139,7 @@ class ImportUploadTest extends TestCase
             ->component('Import/Preview')
             ->where('rows.0.errors.phase', 'Unbekannte Phase "Nicht existierende Phase".')
             ->where('rows.0.errors.sozialformen', 'Unbekannte Sozialform(en): Nicht existierende Sozialform.')
-            ->where('rows.0.errors.workshop_reihen', null)
+            ->missing('rows.0.errors.workshop_reihen')
             ->where('rows.0.fields.workshop_series_names', ['Brandneue Reihe'])
         );
     }
