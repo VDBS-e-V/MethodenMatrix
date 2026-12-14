@@ -19,9 +19,14 @@ import Navigation from '@/Components/Navigation';
  * mit der Fensterbreite wachsenden VDBS-Gutters (`--gutter`: 16px,
  * ab 768px 24px) - Kopf- und Seiteninhalt standen dadurch nicht auf
  * derselben Randlinie. Siehe docs/DECISIONS.md, 2026-12-14.
+ *
+ * Footer mit Datenschutzlink (M08): `privacyPolicyUrl` wird zentral in
+ * HandleInertiaRequests aus config/legal.php geteilt. Der Link erscheint
+ * nur, wenn dort eine echte URL hinterlegt ist - ohne Konfiguration lieber
+ * gar kein Link als einer ins Leere (siehe config/legal.php).
  */
 export default function PublicLayout({ children }) {
-    const { auth_error: authError } = usePage().props;
+    const { auth_error: authError, privacyPolicyUrl } = usePage().props;
 
     return (
         <div className="flex min-h-screen flex-col bg-gray-50">
@@ -34,6 +39,20 @@ export default function PublicLayout({ children }) {
                 </div>
             )}
             <main className="vdbs-container flex-1 py-8">{children}</main>
+            {privacyPolicyUrl && (
+                <footer className="border-t border-gray-200 py-4">
+                    <div className="vdbs-container">
+                        <a
+                            href={privacyPolicyUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-gray-500 hover:text-gray-700 hover:underline"
+                        >
+                            Datenschutzerklärung
+                        </a>
+                    </div>
+                </footer>
+            )}
         </div>
     );
 }

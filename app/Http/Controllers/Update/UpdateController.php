@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Update;
 use App\Http\Controllers\Controller;
 use App\Support\Backup\BackupService;
 use App\Support\Backup\RestoreFailed;
+use App\Support\Installer\EnvironmentChecker;
 use App\Support\SystemLog\SystemLogger;
 use App\Support\Update\MaintenanceMode;
 use App\Support\Update\PackageInstallationFailed;
@@ -69,6 +70,9 @@ class UpdateController extends Controller
             'migrateError' => $request->session()->get('update.migrate_error'),
             'pendingMigrations' => PendingMigrationsInspector::pending(),
             'diskFreeBytes' => @disk_free_space(base_path()) ?: null,
+            'databaseOk' => $this->databaseReachable(),
+            'environmentChecks' => (new EnvironmentChecker())->run(),
+            'lastBackupAt' => $this->lastBackupAt(),
             'packageError' => $request->session()->get('update.package_error'),
             'packageSuccess' => $request->session()->get('update.package_success'),
             'restoreError' => $request->session()->get('update.restore_error'),
@@ -286,5 +290,43 @@ class UpdateController extends Controller
         $path = base_path('VERSION');
 
         return is_file($path) ? trim((string) file_get_contents($path)) : 'unbekannt';
+    }
+
+    /**
+     * Erweiterte technische Systemübersicht (M08, ROADMAP.md): prüft die
+     * konfigurierte Datenbankverbindung mit einer echten Anfrage statt nur
+     * die Konfiguration zu lesen - ein falsches Passwort oder ein
+     * unerreichbarer DB-Host fallen so direkt im Dashboard auf, nicht erst
+     * beim nächsten Seitenaufruf der Anwendung.
+     */
+    private function databaseReachable(): bool
+    {
+        try {
+            DB::connection()->getPdo();
+
+            return true;
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
+    /**
+     * Zeitpunkt der letzten Datensicherung (M08): liest nur das
+     * Dateisystem (keine eigene Historie/Tabelle nötig), damit sich
+     * Administration und Projektverantwortlicher auf einen Blick
+     * vergewissern können, dass regelmäßig gesichert wird - ohne dafür ins
+     * Systemprotokoll wechseln zu müssen.
+     */
+    private function lastBackupAt(): ?string
+    {
+        $files = glob(storage_path('app/backups/*.zip')) ?: [];
+
+        if ($files === []) {
+            return null;
+        }
+
+        $latest = max(array_map('filemtime', $files));
+
+        return $latest === false ? null : date(DATE_ATOM, $latest);
     }
 }

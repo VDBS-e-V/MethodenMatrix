@@ -1023,6 +1023,7 @@ ROADMAP.md endet bei M08).
   umgelenkt, niemals auf den echten Checkout).
 
 | Manuelle Datensicherung und Wiederherstellung | getestet | 2026-12-14 | Branch `feature/m08-backup-restore`, PR [#40](https://github.com/VDBS-e-V/MethodenMatrix/pull/40). Siehe Details unten. Keine neue Composer-/npm-Abhängigkeit. Lokale Verifikation: `php -l` fehlerfrei; Packagist weiterhin blockiert, PHPUnit/Larastan/Pint nicht lokal ausführbar. **Vollständig grüner CI-Lauf im ersten Anlauf** (Commit `88a2297`, alle drei Jobs bestanden, inkl. neuer Tests für Sicherung/Wiederherstellung). Noch **nicht** als `freigegeben` (Review/Merge durch den Projektverantwortlichen steht aus). |
+| Technische Systemübersicht (erweitert), Kurzhilfe, Installations-/Betriebs-/Entwicklerdoku, Datenschutzverweise | implementiert | 2026-12-14 | Branch `feature/m08-dokumentation`. Siehe Details unten. |
 
 ### Manuelle Datensicherung und Wiederherstellung – Details
 
@@ -1064,12 +1065,61 @@ ROADMAP.md endet bei M08).
   für beide Routen, Download liefert eine ZIP-Datei, Wiederherstellung
   ersetzt vorhandene Daten vollständig und protokolliert den Erfolg).
 
-**Nächster Schritt:** M08 ist mit den beiden Unterfeatures (signierte
-Release-Pakete, Datensicherung/Wiederherstellung) inhaltlich
-vollständig für den technisch umsetzbaren Teil. Verbleibend:
-technische Systemübersicht (erweitert), Kurzhilfe/Installations-/
-Betriebs-/Entwicklerdoku, Datenschutzverweise - danach reale STRATO-/
-SSO-Praxistests und 1.0.0-Freigabe durch den Projektverantwortlichen.
+### Technische Systemübersicht (erweitert), Kurzhilfe, Doku, Datenschutzverweise – Details
+
+- Update-Dashboard um drei zusätzliche technische Felder erweitert:
+  **Datenbankverbindung** (echte Prüfung über
+  `DB::connection()->getPdo()`, nicht nur gelesene Konfiguration),
+  **letzte Datensicherung** (Zeitpunkt der zuletzt im Dateisystem
+  gefundenen Sicherungs-ZIP) sowie eine neue Sektion **Technische
+  Systemprüfung**, die dieselbe Prüfung wie der ursprüngliche Installer
+  anzeigt (`App\Support\Installer\EnvironmentChecker`, wiederverwendet
+  statt dupliziert).
+- Dabei aufgefallen: `sodium` (seit M08 für Paketsignaturen zwingend
+  nötig) fehlte bislang in `EnvironmentChecker::REQUIRED_EXTENSIONS`.
+  Ergänzt, damit eine fehlende Erweiterung schon bei der Erstinstallation
+  auffällt statt erst beim ersten Update-Versuch.
+- **Kurzhilfe**: aufklappbares `<details>`-Panel direkt im
+  Update-Dashboard (keine separate Hilfeseite nötig, da alle Aktionen
+  auf derselben Seite liegen) mit Kurzerklärungen zu Migrationen,
+  Paket-Einspielung, Datensicherung, Wiederherstellung und dem
+  Fehlerverhalten (Wartungsmodus bleibt aktiv, kein Rollback).
+- **Neue Dokumente**: `docs/BETRIEB.md` (Zugang, Systemübersicht lesen,
+  Migrationen, Datensicherung, Paket einspielen, Wiederherstellung,
+  Wartungsmodus-Fehlerverhalten, Fehlerbehebungstabelle) und
+  `docs/ENTWICKLUNG.md` (lokales Setup, `composer quality`, CI,
+  Projektstruktur, Release-Pakete, Konventionen) - ergänzen das
+  bestehende `docs/INSTALLATION.md`. Neues Composer-Skript `composer
+  quality` (Pint → Larastan → Tests) ergänzt, da CLAUDE.md dessen
+  Verwendung bereits voraussetzt, es bislang aber nicht existierte.
+  README.md-Dokutabelle entsprechend erweitert.
+- **Datenschutzverweise**: rein technischer, konfigurierbarer Link
+  (`config/legal.php`, Umgebungsvariable `PRIVACY_POLICY_URL`), geteilt
+  über `HandleInertiaRequests` und angezeigt im Footer von
+  `PublicLayout.jsx` - nur sichtbar, wenn eine echte URL hinterlegt ist.
+  Die Anwendung verfasst selbst keinen Datenschutztext (siehe
+  DECISIONS.md); der Projektverantwortliche hat auf Rückfrage bestätigt,
+  dass eine echte Datenschutzerklärung existiert und die URL
+  nachliefert.
+- O15 (docs/OPEN_QUESTIONS.md) als vollständig entschieden markiert: das
+  zuvor noch als offen geführte Recovery-Verhalten war technisch bereits
+  in den vorherigen beiden Unterfeatures umgesetzt, nur die Formulierung
+  in OPEN_QUESTIONS.md war nicht nachgezogen worden.
+- Tests: `tests/Feature/PublicPageTest.php` (Datenschutzlink je nach
+  Konfiguration sichtbar/unsichtbar), `tests/Feature/Update/
+  UpdateAssistantTest.php` (Datenbankstatus, Systemprüfung inkl.
+  sodium-Eintrag, Zeitpunkt der letzten Datensicherung anhand simulierter
+  Dateien). Lokale Verifikation: `php -l` fehlerfrei, `npm run lint`/
+  `npm run build` erfolgreich; Packagist weiterhin blockiert, PHPUnit/
+  Larastan/Pint nicht lokal ausführbar (reale CI steht noch aus).
+
+**Nächster Schritt:** Damit ist M08 inhaltlich vollständig für den
+technisch umsetzbaren Teil. Verbleibend: reale STRATO-/SSO-Praxistests,
+kleine Praxistestgruppe, abschließende Freigabe und 1.0.0-Release durch
+den Projektverantwortlichen (erfordert dessen Infrastruktur/Beteiligung,
+nicht autonom durch den Agenten durchführbar). Die echte
+`PRIVACY_POLICY_URL` muss vor dieser Freigabe noch in der
+Produktivkonfiguration gesetzt werden.
 
 ### Update-Assistent Grundgerüst – Details
 
