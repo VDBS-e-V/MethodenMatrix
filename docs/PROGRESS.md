@@ -976,7 +976,7 @@ ROADMAP.md endet bei M08).
 | Unterfeature | Status | Datum | Hinweise |
 |---|---|---|---|
 | Update-Assistent Grundgerüst (Geheimnis, ausstehende Migrationen, Wartungsmodus, Systemprotokoll) | implementiert | 2026-12-13 | Siehe Details unten. |
-| Signierte Release-Pakete einspielen | implementiert | 2026-12-14 | Branch `feature/m08-backup-restore-signatur`. Siehe Details unten. Keine neue Composer-/npm-Abhängigkeit (libsodium ist seit PHP 7.2 Kernbestandteil). Lokale Verifikation: `php -l` fehlerfrei; Packagist weiterhin blockiert, PHPUnit/Larastan/Pint nicht lokal ausführbar, Verifikation über echten CI-Lauf. |
+| Signierte Release-Pakete einspielen | getestet | 2026-12-14 | Branch `feature/m08-backup-restore-signatur`, PR [#39](https://github.com/VDBS-e-V/MethodenMatrix/pull/39). Siehe Details unten. Keine neue Composer-/npm-Abhängigkeit (libsodium ist seit PHP 7.2 Kernbestandteil). Lokale Verifikation: `php -l` fehlerfrei; Packagist weiterhin blockiert, PHPUnit/Larastan/Pint nicht lokal ausführbar. **Vollständig grüner CI-Lauf bestätigt** (Commit `4c199b2`, [49255038589](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49255038589)) nach einer Korrekturrunde (zwei Pint-Befunde: leerer Konstruktor-Body nicht auf eine Zeile kollabiert, überflüssige Leerzeile vor Codeanfang - keine der echten Vermutungen zu `!`-Operator-Spacing, die sich in der Diagnose als falsche Fährte erwiesen). Noch **nicht** als `freigegeben` (Review/Merge durch den Projektverantwortlichen steht aus). |
 
 ### Signierte Release-Pakete einspielen – Details
 
