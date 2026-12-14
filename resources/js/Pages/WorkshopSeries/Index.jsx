@@ -38,7 +38,7 @@ export default function WorkshopSeriesIndex({ series }) {
             <h1 className="text-2xl font-semibold text-gray-900">Workshop-Reihen</h1>
 
             {status && (
-                <div className="mt-4 rounded border border-green-300 bg-green-50 px-4 py-3 text-sm text-green-800">
+                <div className="mt-4 rounded border border-success bg-success-soft px-4 py-3 text-sm text-success">
                     {status}
                 </div>
             )}

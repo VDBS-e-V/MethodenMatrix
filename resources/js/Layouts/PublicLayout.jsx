@@ -18,7 +18,7 @@ export default function PublicLayout({ children }) {
             <Navigation />
             {authError && (
                 <div className="mx-auto mt-4 w-full max-w-6xl px-4">
-                    <div className="rounded border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
+                    <div className="rounded border border-error bg-error-soft px-4 py-3 text-sm text-error">
                         {authError}
                     </div>
                 </div>

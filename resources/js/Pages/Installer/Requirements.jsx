@@ -35,10 +35,10 @@ export default function Requirements({ checks, allCriticalPassed }) {
                         <span
                             className={
                                 check.passed
-                                    ? 'shrink-0 font-semibold text-green-600'
+                                    ? 'shrink-0 font-semibold text-success'
                                     : check.critical
-                                      ? 'shrink-0 font-semibold text-red-600'
-                                      : 'shrink-0 font-semibold text-amber-600'
+                                      ? 'shrink-0 font-semibold text-error'
+                                      : 'shrink-0 font-semibold text-warning-text'
                             }
                         >
                             {check.passed ? 'OK' : check.critical ? 'Fehlt' : 'Fehlt (optional)'}

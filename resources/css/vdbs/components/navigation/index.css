@@ -1,0 +1,15 @@
+@import './header.css';
+@import './nav-main.css';
+@import './breadcrumb.css';
+@import './sidebar.css';
+@import './footer.css';
+/*
+ * theme-toggle.css (Hell-/Dunkel-Umschalter) bewusst nicht übernommen -
+ * AGENTS.md "kein Dark Mode" im MVP (docs/DECISIONS.md, 2026-12-14).
+ */
+@import './tab-nav.css';
+@import './tabs.css';
+@import './pagination.css';
+@import './stepper.css';
+@import './dropdown.css';
+@import './side-nav.css';

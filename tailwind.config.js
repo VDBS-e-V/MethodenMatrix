@@ -29,11 +29,14 @@ export default {
         extend: {
             // Markendesign des Vereinsportals übernommen (O13/
             // PROJECT_SPEC.md Abschnitt 12: "endgültiges Corporate Design
-            // später" - jetzt per Nutzerentscheidung umgesetzt). Werte aus
-            // VDBS-Vereinsportal, resources/css/vdbs/tokens.css
-            // (Markenpaket v7.2 / Farbsystem v6.0), nur die für ein
-            // Produkt ohne Dark Mode benötigten Hell-Modus-Werte - siehe
-            // docs/DECISIONS.md.
+            // später" - jetzt per Nutzerentscheidung umgesetzt, seit
+            // "Design exakt übernehmen" per `var(...)` direkt an die
+            // VDBS-Primitive aus resources/css/vdbs/tokens.css gebunden
+            // (Markenpaket v7.2 / Farbsystem v6.0), statt Hex-Werte
+            // getrennt zu pflegen - einzige Quelle der Wahrheit ist
+            // tokens.css, hier nur noch Namensalias für Tailwind. Nur die
+            // für ein Produkt ohne Dark Mode benötigten Hell-Modus-Werte -
+            // siehe docs/DECISIONS.md.
             colors: {
                 // Primäre Aktion (Buttons, Links, Fokus-Akzente) - im
                 // Vereinsportal "--bg-action"/"--color-gruen-dunkel*".
@@ -41,33 +44,58 @@ export default {
                 // (bg-brand, text-brand, ...), damit bestehende
                 // Komponenten ohne Änderung die neue Farbe erhalten.
                 brand: {
-                    DEFAULT: '#057f5b',
-                    light: '#2dc08e',
-                    dark: '#046a4d',
-                    soft: '#dcf8ea',
-                    'soft-dark': '#c3ecd6',
+                    DEFAULT: 'var(--color-gruen-dunkel)',
+                    light: 'var(--color-gruen)',
+                    dark: 'var(--color-gruen-dunkler)',
+                    soft: 'var(--color-gruen-hell)',
+                    'soft-dark': 'var(--color-gruen-hell-hover)',
                 },
                 // Marken-Lila (sekundärer Akzent, VDBS "--color-lila*").
                 marke: {
-                    DEFAULT: '#58275a',
-                    dark: '#301531',
-                    soft: '#efe6f0',
+                    DEFAULT: 'var(--color-lila)',
+                    dark: 'var(--color-lila-hover)',
+                    soft: 'var(--color-lila-hell)',
                 },
-                ink: '#0f172a',
+                ink: 'var(--color-ink)',
                 // Status: VDBS-Töne statt generischer Tailwind-Defaults.
                 error: {
-                    DEFAULT: '#b42318',
-                    dark: '#8f1a10',
-                    soft: '#fde8e6',
+                    DEFAULT: 'var(--color-fehler)',
+                    dark: 'var(--color-fehler-dunkel)',
+                    soft: 'var(--color-fehler-hell)',
                 },
                 warning: {
-                    DEFAULT: '#8a5a00',
-                    text: '#6b4500',
-                    soft: '#fff4d6',
+                    DEFAULT: 'var(--color-warnung-rand)',
+                    text: 'var(--color-warnung-text)',
+                    soft: 'var(--color-warnung-hell)',
                 },
                 success: {
-                    DEFAULT: '#057f5b',
-                    soft: '#dcf8ea',
+                    DEFAULT: 'var(--color-gruen-dunkel)',
+                    soft: 'var(--color-gruen-hell)',
+                },
+                // Gruppenfarben (VDBS "--color-group-1..6", Styleguide 9.2
+                // "Gruppen-Marken"): im Vereinsportal für Kategorie-/
+                // Diagramm-/Gruppen-Kennzeichnung gedacht. In
+                // MethodenMatrix bislang die einzige Verwendungsstelle:
+                // die rotierende Kachelfarbe auf dem Dashboard
+                // (Dashboard.jsx, `CARD_COLORS`) - vorher ein frei
+                // gewählter Tailwind-Regenbogen (indigo/emerald/rose/sky/
+                // violet/amber), jetzt die sechs VDBS-Gruppenfarben in
+                // ihrer festen Reihenfolge, siehe docs/DECISIONS.md.
+                group: {
+                    1: 'var(--color-group-1)',
+                    2: 'var(--color-group-2)',
+                    3: 'var(--color-group-3)',
+                    4: 'var(--color-group-4)',
+                    5: 'var(--color-group-5)',
+                    6: 'var(--color-group-6)',
+                },
+                // Lesbare Schriftfarbe auf einer Gruppenfarbe (VDBS
+                // "--text-on-group-light/-dark", component/data/
+                // group-mark.css): Gruppe 3 (Petrol) und 5 (Rot) brauchen
+                // wegen der Kontrastwerte weiße statt dunkler Schrift.
+                'on-group': {
+                    light: 'var(--color-ink)',
+                    dark: 'var(--color-weiss)',
                 },
             },
             fontFamily: {

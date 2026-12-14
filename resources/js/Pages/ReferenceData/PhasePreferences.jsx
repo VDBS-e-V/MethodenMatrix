@@ -62,11 +62,11 @@ export default function PhasePreferences({ phases: initialPhases }) {
             </p>
 
             {status && (
-                <div className="mt-4 rounded border border-green-300 bg-green-50 px-4 py-3 text-sm text-green-800">
+                <div className="mt-4 rounded border border-success bg-success-soft px-4 py-3 text-sm text-success">
                     {status}
                 </div>
             )}
-            {errors?.orderedIds && <p className="mt-2 text-sm text-red-600">{errors.orderedIds}</p>}
+            {errors?.orderedIds && <p className="mt-2 text-sm text-error">{errors.orderedIds}</p>}
 
             <ul className="mt-6 max-w-md divide-y divide-gray-200 rounded border border-gray-200 bg-white">
                 {phases.map((phase, index) => (

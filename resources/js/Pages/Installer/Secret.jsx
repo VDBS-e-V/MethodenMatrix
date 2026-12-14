@@ -28,7 +28,7 @@ export default function Secret({ error }) {
             </p>
 
             {error && (
-                <p className="mt-4 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                <p className="mt-4 rounded border border-error bg-error-soft px-3 py-2 text-sm text-error">
                     {error}
                 </p>
             )}
@@ -47,7 +47,7 @@ export default function Secret({ error }) {
                         className="mt-1 block w-full rounded-md border-gray-300 font-mono shadow-sm focus:border-brand focus:ring-brand"
                     />
                     {errors.secret && (
-                        <p className="mt-1 text-sm text-red-600">{errors.secret}</p>
+                        <p className="mt-1 text-sm text-error">{errors.secret}</p>
                     )}
                 </div>
 

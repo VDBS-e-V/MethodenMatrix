@@ -1,0 +1,153 @@
+/*
+ * MethodenMatrix — Schrift & Dokument-Defaults, übernommen aus dem
+ * VDBS-Vereinsportal (resources/css/vdbs/base.css, dort Styleguide
+ * Kap. 3/4), siehe docs/DECISIONS.md.
+ *
+ * Der `@layer base { ... }`-Wrapper bleibt erhalten: Tailwind v3 (hier
+ * im Einsatz) löst `@layer base/components/utilities` beim Build
+ * unabhängig von der Position in der Datei auf und fügt den Inhalt an
+ * der Stelle von `@tailwind base` ein - echte CSS-Kaskadenschichten
+ * (wie im Tailwind-v4-Vereinsportal) sind das nicht, nur Tailwinds
+ * eigener, gleichnamiger Build-Mechanismus. Dadurch gewinnen diese
+ * Regeln zuverlässig gegen Tailwinds Preflight-Reset (z. B. die
+ * Schriftgrößen von h1-h4), unabhängig davon, dass `@import` aus
+ * CSS-/Vite-technischen Gründen vor den `@tailwind`-Direktiven in
+ * resources/css/app.css stehen muss (siehe dort).
+ *
+ * Einzige inhaltliche Abweichung von der Quelle: kein Dark-Mode-Bezug
+ * (`html[data-theme="dark"]`, `@media (prefers-color-scheme: dark)`) -
+ * AGENTS.md "kein Dark Mode" im MVP.
+ */
+
+@font-face {
+    font-family: "Lato";
+    src: url("/fonts/lato/lato-latin-400-normal.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Lato";
+    src: url("/fonts/lato/lato-latin-700-normal.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Lato";
+    src: url("/fonts/lato/lato-latin-900-normal.woff2") format("woff2");
+    font-weight: 900;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Lato";
+    src: url("/fonts/lato/lato-latin-ext-400-normal.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Lato";
+    src: url("/fonts/lato/lato-latin-ext-700-normal.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Lato";
+    src: url("/fonts/lato/lato-latin-ext-900-normal.woff2") format("woff2");
+    font-weight: 900;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@layer base {
+    html {
+        min-width: 20rem;
+        color-scheme: light;
+        background: var(--bg-page);
+        color: var(--text-default);
+        font-family: var(--font-family-base);
+        font-size: 16px;
+        text-rendering: optimizeLegibility;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        margin: 0;
+        background: var(--bg-page);
+        color: var(--text-default);
+        font-size: var(--font-size-body);
+        line-height: var(--line-height-body);
+    }
+
+    h1, h2, h3, h4 {
+        margin: 0 0 var(--space-3);
+        line-height: var(--line-height-heading);
+        font-weight: var(--font-weight-black);
+    }
+
+    h1 { font-size: var(--font-size-h1); }
+    h2 { font-size: var(--font-size-h2); }
+    h3 { font-size: var(--font-size-h3); }
+    h4 { font-size: var(--font-size-h4); font-weight: var(--font-weight-bold); }
+
+    p { margin: 0 0 var(--space-4); max-width: var(--max-line-length); }
+
+    a {
+        color: var(--text-link);
+        text-underline-offset: 0.15em;
+    }
+
+    a:hover { color: var(--text-link-hover); }
+
+    :focus-visible {
+        outline: 3px solid var(--focus-ring);
+        outline-offset: var(--focus-ring-offset);
+    }
+
+    img, svg { max-width: 100%; }
+
+    .vdbs-skip-link {
+        position: absolute;
+        left: var(--space-2);
+        top: -4rem;
+        z-index: var(--z-sticky);
+        padding: var(--space-2) var(--space-4);
+        background: var(--bg-header-footer);
+        color: var(--text-on-dark);
+    }
+
+    .vdbs-skip-link:focus { top: var(--space-2); }
+
+    .vdbs-sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+}

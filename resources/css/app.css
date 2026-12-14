@@ -1,54 +1,59 @@
+/*
+ * VDBS-Design-Tokens und -Grunddarstellung, 1:1 aus dem Vereinsportal
+ * übernommen (resources/css/vdbs/, siehe docs/DECISIONS.md). tokens.css
+ * definiert die Farb-/Abstands-/Typografie-Variablen (Primitiv → Semantik
+ * → Komponente, Dark Mode bewusst entfernt, AGENTS.md "kein Dark Mode"),
+ * base.css die Schriftdateien (Lato, selbst gehostet, kein
+ * Google-Fonts-CDN) und die Dokument-Grundwerte (html/body/Überschriften/
+ * Links/Fokus-Ring/Reduced-Motion).
+ *
+ * Diese `@import`-Zeilen müssen als Erstes in der Datei stehen (CSS- und
+ * Vite-Vorgabe: ein `@import` nach anderen Regeln wird von Vites
+ * CSS-Resolver sonst stillschweigend verworfen statt eingefügt -
+ * beobachtet beim Portieren). Dass Tailwinds Preflight (`@tailwind base`,
+ * s. u.) dadurch im Quelltext NACH diesen Zeilen steht, ist unschädlich:
+ * base.css verpackt html/body/Überschriften/Links/Fokus-Ring in
+ * `@layer base { ... }`, Tailwinds eigenen Build-Mechanismus, der den
+ * Inhalt unabhängig von der Position in der Datei an der Stelle von
+ * `@tailwind base` einfügt - die Regeln landen damit zuverlässig NACH
+ * Preflight und gewinnen bei gleicher Spezifität (siehe base.css).
+ *
+ * Die VDBS-Komponenten-Bibliothek (Buttons, Karten, Formulare, Hinweise,
+ * Navigation, ...) ist ebenfalls vollständig übernommen (components/*,
+ * ohne _legacy/ - siehe Vereinsportal resources/css/vdbs/components/,
+ * dort bewusst nicht eingebundene Altbestände). Sie steht als exakte
+ * VDBS-Grundlage zur Verfügung; die bestehenden MethodenMatrix-Seiten
+ * (Tailwind-Utility-first, React/Inertia) wurden in diesem Schritt nicht
+ * auf die BEM-Klassen (.vdbs-btn, .vdbs-alert, ...) umgestellt - das wäre
+ * ein eigener, risikoreicherer Umbau jeder einzelnen Seite. Siehe
+ * docs/DECISIONS.md für die Abgrenzung.
+ */
+@import './vdbs/tokens.css';
+@import './vdbs/base.css';
+@import './vdbs/components/foundation/index.css';
+@import './vdbs/components/actions/index.css';
+@import './vdbs/components/forms/index.css';
+@import './vdbs/components/navigation/index.css';
+@import './vdbs/components/layout/index.css';
+@import './vdbs/components/cards/index.css';
+@import './vdbs/components/data/index.css';
+@import './vdbs/components/feedback/index.css';
+@import './vdbs/components/overlays/index.css';
+@import './vdbs/components/media/index.css';
+@import './vdbs/components/disclosure/index.css';
+@import './vdbs/components/content/index.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /*
- * Hausschrift Lato, selbst gehostet wie im Vereinsportal (kein
- * Google-Fonts-CDN, siehe VDBS-Vereinsportal resources/css/vdbs/base.css)
- * - Markendesign übernommen, siehe docs/DECISIONS.md und
- * tailwind.config.js. Nur die lateinischen Schriftschnitte (keine
- * -ext-Variante): MethodenMatrix ist ausschließlich deutschsprachig
- * (AGENTS.md "Sprache"), die -ext-Dateien decken zusätzliche
- * Schriftzeichen (u. a. kyrillisch/vietnamesisch) ab, die hier nicht
- * vorkommen.
- */
-@font-face {
-    font-family: 'Lato';
-    src: url('/fonts/lato/lato-latin-400-normal.woff2') format('woff2');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-    font-family: 'Lato';
-    src: url('/fonts/lato/lato-latin-700-normal.woff2') format('woff2');
-    font-weight: 700;
-    font-style: normal;
-    font-display: swap;
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-    font-family: 'Lato';
-    src: url('/fonts/lato/lato-latin-900-normal.woff2') format('woff2');
-    font-weight: 900;
-    font-style: normal;
-    font-display: swap;
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-html {
-    -webkit-text-size-adjust: 100%;
-}
-
-/*
  * Minimale Grunddarstellung fuer vom Rich-Text-Editor erzeugtes,
  * serverseitig bereinigtes HTML (F-04, M03). Kein eigenes Typografie-
- * Plugin, da das endgueltige Corporate Design erst spaeter folgt
- * (O13/PROJECT_SPEC.md Abschnitt 12) - nur so viel wie fuer Lesbarkeit
- * der erlaubten Elemente (Listen, Tabellen, Ueberschriften) noetig.
+ * Plugin - nur so viel wie fuer Lesbarkeit der erlaubten Elemente
+ * (Listen, Tabellen, Ueberschriften) noetig. Rahmenfarbe jetzt der
+ * VDBS-Token --border-default statt eines frei gewaehlten Grautons
+ * (O13-Abschluss, docs/DECISIONS.md).
  */
 .richtext :is(h2, h3, h4, h5, h6) {
     font-weight: 600;
@@ -75,7 +80,7 @@ html {
 }
 .richtext th,
 .richtext td {
-    border: 1px solid #d1d5db;
+    border: 1px solid var(--border-default);
     padding: 0.25rem 0.5rem;
 }
 .richtext img {

@@ -1,0 +1,399 @@
+/*
+ * MethodenMatrix — Design Tokens, übernommen aus dem VDBS-Vereinsportal
+ * (resources/css/vdbs/tokens.css, dort Quelle: VDBS-Web-Styleguide.md,
+ * Stand 2026-10-26, VDBS-Markenpaket v7.2 / Farbsystem v6.0) auf
+ * ausdrücklichen Wunsch des Projektverantwortlichen ("Bitte übernimm das
+ * Design vom Vereinsportal exakt in die MethodenMatrix"). Primitive und
+ * Semantik sind byte-identisch zur Quelle übernommen, bis auf den weiter
+ * unten erläuterten, bewusst entfallenden Dark-Mode-Block (AGENTS.md:
+ * "kein Dark Mode" im MVP). Siehe docs/DECISIONS.md für die vollständige
+ * Entscheidung.
+ *
+ * Drei Ebenen — jede verweist nur auf die darunterliegende:
+ *
+ *   1. PRIMITIVE   --color-*, --alpha-*       die festen Werte. NUR hier stehen Farbcodes (#…, rgb(…)).
+ *   2. SEMANTIK    --bg-*, --text-*, --border-*, --accent-*, --on-dark-*, --on-brand-* …
+ *                  Rollen im Code. Verweisen ausschließlich auf Primitive.
+ *   3. KOMPONENTE  lokale Variablen (z. B. --btn-bg) in den Komponenten-CSS. Verweisen auf Semantik.
+ *
+ * Regeln für Komponenten-Code:
+ *   - keine Farbcodes, keine Primitive (--color-…, --alpha-…) direkt; immer die semantischen Tokens
+ *   - neue Farbe nötig? Erst als Primitive hier anlegen, dann eine Rolle (Semantik) darauf zeigen lassen
+ *   - Schrift auf --bg-brand (hellem Markengrün) ist immer Ink; Schrift auf --bg-action (dunklem Grün) ist Weiß
+ *
+ * Einzige bewusste Abweichung vom Styleguide (bereits im Vereinsportal so
+ * getroffen): --radius-sm/md/lg sind auf 0 gesetzt (eckige Formensprache
+ * für das Portal/Produkt), --radius-full bleibt unverändert für Avatare,
+ * Pills und runde Marken-Bausteine.
+ */
+
+/* ============================================================
+ * 1. PRIMITIVE — die festen Werte
+ * ============================================================ */
+:root {
+    /* Marken-Grundfarben (Markenpaket v7.2) */
+    --color-gruen: #2dc08e;
+    --color-ink: #0f172a;
+    --color-weiss: #ffffff;
+    --color-lila: #58275a;
+    --color-schwarz: #000000; /* nur für Schatten im Dark Mode */
+
+    /* Gruppenfarben — nur für Kategorien/Diagramme/Gruppen-Marken, in dieser Reihenfolge */
+    --color-group-1: #52bdf2; /* Hellblau – Kreis */
+    --color-group-2: #ffcb1f; /* Gelb – Raute */
+    --color-group-3: #0a7fa0; /* Petrol – Quadrat */
+    --color-group-4: #f76ca3; /* Rosa – Stern */
+    --color-group-5: #d93425; /* Rot – Dreieck, ab 5 Gruppen */
+    --color-group-6: #f5912b; /* Orange – Sechseck, ab 6 Gruppen */
+
+    /* Grüntöne */
+    --color-gruen-dunkel: #057f5b; /* Aktion (mit Weiß 5,0:1), Links */
+    --color-gruen-dunkler: #046a4d; /* Hover der Aktion und der Links */
+    --color-gruen-hell: #dcf8ea; /* ruhige Hinweisflächen */
+    --color-gruen-leuchtend: #40cd9a; /* Grün auf dunklen Flächen (Dark Mode) */
+    --color-gruen-pastell: #a8e6cf; /* Vereinsname auf dunklen Flächen */
+    --color-gruen-aktion-hover: #046045; /* Button primär Hover (deutlich dunkler als die Fläche) */
+    --color-gruen-gedrueckt: #034532; /* Button primär gedrückt */
+    --color-gruen-hell-hover: #c3ecd6; /* Button sekundär Hover */
+    --color-lila-hover: #301531; /* Button primär Hover */
+    --color-lila-gedrueckt: #1e0e1f;
+    --color-lila-hell: #efe6f0; /* Button sekundär */
+    --color-lila-hell-hover: #e0cfe2;
+    --color-lila-hell-gedrueckt: #d0b6d3;
+    --color-gruen-nacht: #1f8362; /* Dark Mode: Button grün */
+    --color-gruen-nacht-hover: #18644b;
+    --color-gruen-nacht-gedrueckt: #114937;
+    --color-gruen-nacht-tint: #173329;
+    --color-gruen-nacht-tint-hover: #1d4536;
+    --color-gruen-nacht-tint-gedrueckt: #245a47;
+    --color-gruen-nacht-text: #2aa87e;
+    --color-gruen-nacht-text-hover: #30bf90;
+    --color-lila-nacht: #a355b2; /* Dark Mode: Button lila */
+    --color-lila-nacht-hover: #7f3f8c;
+    --color-lila-nacht-gedrueckt: #5c2e65;
+    --color-lila-nacht-tint: #2d2336;
+    --color-lila-nacht-tint-hover: #3b2f47;
+    --color-lila-nacht-tint-gedrueckt: #4a3b58;
+    --color-lila-nacht-text: #c379d2;
+    --color-lila-nacht-text-hover: #d095dc;
+    --color-grau-deaktiviert: #e8ecea; /* deaktivierte Buttons */
+    --color-grau-deaktiviert-text: #5b6863;
+
+    /* Graustufen (hell) */
+    --color-grau-hell: #f5f7f6;
+    --color-grau-band: #ebefed; /* graue Streifen über die volle Breite (Abschnitt „band“) */
+    --color-grau-linie: #d4dbd8;
+    --color-grau-rahmen: #7f8d88;
+    --color-grau-text: #52605b;
+
+    /* Marineblau: Vereinsname im Footer */
+    --color-marine: #0b3a5a;
+
+    /* Status */
+    --color-fehler: #b42318;
+    --color-fehler-dunkel: #8f1a10; /* Hover der Gefahr-Aktion */
+    --color-fehler-hell: #fde8e6;
+    --color-fehler-leuchtend: #ff8a80; /* Fehler auf dunklen Flächen */
+    --color-fehler-pastell: #ffb3ad; /* Hover darauf */
+    --color-fehler-flaeche-dunkel: #3a1210;
+    --color-warnung-hell: #fff4d6;
+    --color-warnung-rand: #8a5a00;
+    --color-warnung-text: #6b4500;
+    --color-warnung-leuchtend: #ffd36b;
+    --color-warnung-flaeche-dunkel: #3a2c05;
+
+    /* Dark-Mode-Palette (Aubergine statt Schwarz, passend zum Lila) */
+    --color-graphit-950: #121416; /* Dark Mode: Seite */
+    --color-graphit-900: #1b1e21; /* Dark Mode: Karte, Kopf- und Fußbereich */
+    --color-graphit-800: #25292d; /* Dark Mode: erhöhte Fläche */
+    --color-graphit-750: #2d3135; /* Dark Mode: deaktivierte Buttons */
+    --color-graphit-700: #343a40; /* Dark Mode: Trennlinien (dekorativ) */
+    --color-graphit-500: #80888e; /* Dark Mode: Rahmen, mind. 3:1 gegen alle dunklen Flächen */
+    --color-graphit-400: #9aa1a6; /* Dark Mode: gedämpfte Schrift */
+    --color-nebel: #f1f4f2; /* Text im Dark Mode */
+
+    /* Transparenzstufen (für Schleier, Hover-Flächen, Bildquellen) */
+    --alpha-weiss-12: color-mix(in srgb, var(--color-weiss) 12%, transparent);
+    --alpha-weiss-15: color-mix(in srgb, var(--color-weiss) 15%, transparent);
+    --alpha-weiss-25: color-mix(in srgb, var(--color-weiss) 25%, transparent);
+    --alpha-weiss-40: color-mix(in srgb, var(--color-weiss) 40%, transparent);
+    --alpha-weiss-60: color-mix(in srgb, var(--color-weiss) 60%, transparent);
+    --alpha-weiss-88: color-mix(in srgb, var(--color-weiss) 88%, transparent);
+    --alpha-ink-6: color-mix(in srgb, var(--color-ink) 6%, transparent);
+    --alpha-ink-10: color-mix(in srgb, var(--color-ink) 10%, transparent);
+    --alpha-ink-12: color-mix(in srgb, var(--color-ink) 12%, transparent);
+    --alpha-ink-15: color-mix(in srgb, var(--color-ink) 15%, transparent);
+    --alpha-ink-16: color-mix(in srgb, var(--color-ink) 16%, transparent);
+    --alpha-ink-25: color-mix(in srgb, var(--color-ink) 25%, transparent);
+    --alpha-ink-35: color-mix(in srgb, var(--color-ink) 35%, transparent);
+    --alpha-ink-45: color-mix(in srgb, var(--color-ink) 45%, transparent);
+    --alpha-ink-60: color-mix(in srgb, var(--color-ink) 60%, transparent);
+    --alpha-ink-70: color-mix(in srgb, var(--color-ink) 70%, transparent);
+    --alpha-ink-85: color-mix(in srgb, var(--color-ink) 85%, transparent);
+    --alpha-schwarz-30: color-mix(in srgb, var(--color-schwarz) 30%, transparent);
+    --alpha-schwarz-40: color-mix(in srgb, var(--color-schwarz) 40%, transparent);
+    --alpha-schwarz-50: color-mix(in srgb, var(--color-schwarz) 50%, transparent);
+}
+
+/* ============================================================
+ * 2. SEMANTIK — Rollen im Code
+ * ============================================================ */
+:root {
+    /* Flächen */
+    --bg-page: var(--color-weiss);
+    --bg-surface: var(--color-grau-hell); /* Karten, Infoboxen, Tabellenzeilen */
+    --bg-band: var(--color-grau-band); /* Abschnitte mit grauem Hintergrund (etwas grauer als Karten, damit weiße Karten darauf stehen) */
+    --bg-accent-soft: var(--color-gruen-hell); /* ruhige Hinweisflächen */
+    --bg-header-footer: var(--color-lila); /* Kopf-/Fußbereich, Statement-Flächen */
+    --bg-brand: var(--color-gruen); /* helles Markengrün: Akzente, Hover-Flächen; Schrift darauf: Ink */
+    --bg-action: var(--color-gruen-dunkel); /* Primäre Aktion: Buttons, Login, Pfeilflächen; Schrift darauf: Weiß */
+    --bg-action-hover: var(--color-gruen-dunkler);
+
+    /* Schrift */
+    --text-default: var(--color-ink);
+    --text-muted: var(--color-grau-text); /* Quellen, Captions, Meta */
+    --text-on-dark: var(--color-weiss); /* Schrift auf Lila/Ink */
+    --text-on-brand: var(--color-ink); /* Schrift auf hellem Grün — NIE Weiß */
+    --text-on-action: var(--color-weiss); /* Schrift auf dunklem Aktionsgrün */
+    --text-link: var(--color-gruen-dunkel);
+    --text-link-hover: var(--color-gruen-dunkler);
+    --text-org: var(--color-marine);
+
+    /* Rahmen und Fokus */
+    --border-default: var(--color-grau-linie); /* rein dekorativ */
+    --border-input: var(--color-grau-rahmen); /* Formularfelder, Diagrammachsen */
+    --focus-ring: var(--color-ink);
+    --focus-ring-offset: 2px;
+
+    /* Eingabefelder: Fläche, deaktiviert; Rand und Fokus siehe --border-input und --focus-ring */
+    --field-bg: var(--color-weiss);
+    --field-disabled-bg: var(--color-grau-deaktiviert);
+    --field-disabled-fg: var(--color-grau-deaktiviert-text);
+
+    /* Buttons: Tonfarben Grün (Aktion) und Lila (Marke); Rollen siehe components/actions/button-variants.css */
+    --btn-green-solid: var(--color-gruen-dunkel);
+    --btn-green-solid-hover: var(--color-gruen-aktion-hover);
+    --btn-green-solid-press: var(--color-gruen-gedrueckt);
+    --btn-green-soft: var(--color-gruen-hell);
+    --btn-green-soft-hover: var(--color-gruen-hell-hover);
+    --btn-green-soft-press: var(--color-gruen-pastell);
+    --btn-green-text: var(--color-gruen-dunkel);
+    --btn-green-text-hover: var(--color-gruen-dunkler);
+    --btn-lila-solid: var(--color-lila);
+    --btn-lila-solid-hover: var(--color-lila-hover);
+    --btn-lila-solid-press: var(--color-lila-gedrueckt);
+    --btn-lila-soft: var(--color-lila-hell);
+    --btn-lila-soft-hover: var(--color-lila-hell-hover);
+    --btn-lila-soft-press: var(--color-lila-hell-gedrueckt);
+    --btn-lila-text: var(--color-lila);
+    --btn-lila-text-hover: var(--color-lila-hover);
+    --btn-on-solid: var(--color-weiss);
+    --btn-on-soft: var(--color-ink);
+    --btn-disabled-bg: var(--color-grau-deaktiviert);
+    --btn-disabled-fg: var(--color-grau-deaktiviert-text);
+
+    /* Status: Schrift, Fläche und Rand; Hinweise und Badges bauen darauf auf */
+    --text-error: var(--color-fehler);
+    --text-success: var(--color-gruen-dunkel);
+    --text-warning: var(--color-warnung-text);
+    --text-on-success-soft: var(--color-gruen-dunkler); /* Schrift auf --bg-accent-soft (Badge, Hinweis) */
+    --bg-error-soft: var(--color-fehler-hell);
+    --bg-warning-soft: var(--color-warnung-hell);
+    --border-error: var(--color-fehler);
+    --border-success: var(--color-gruen-dunkel);
+    --border-warning: var(--color-warnung-rand);
+
+    /* Akzentfarben für Hinweise (linker Balken) */
+    --accent-info: var(--color-group-3);
+    --accent-success: var(--color-gruen-dunkel);
+    --accent-warning: var(--color-group-6);
+
+    /* Gefahr-Aktion */
+    --bg-danger: var(--color-fehler);
+    --bg-danger-hover: var(--color-fehler-dunkel);
+    --text-on-danger: var(--color-weiss);
+
+    /* Gruppenfarben und die Schrift darauf (themenunabhängig) */
+    --group-1: var(--color-group-1);
+    --group-2: var(--color-group-2);
+    --group-3: var(--color-group-3);
+    --group-4: var(--color-group-4);
+    --group-5: var(--color-group-5);
+    --group-6: var(--color-group-6);
+    --text-on-group-light: var(--color-ink);
+    --text-on-group-dark: var(--color-weiss);
+
+    /* Flächen mit eigener Farbe — gelten in beiden Themes unverändert:
+       dunkle Flächen (Lila, Ink, Bild), Markenflächen (Grün), Bilder */
+    --on-dark-fg: var(--color-weiss);
+    --on-dark-line: var(--alpha-weiss-60);
+    --on-dark-hover: var(--alpha-weiss-15);
+    --on-dark-fill-soft: var(--alpha-weiss-25);
+    --on-dark-solid: var(--color-weiss);
+    --on-dark-solid-fg: var(--color-ink);
+    --on-dark-danger: var(--color-fehler-leuchtend);
+    --on-dark-danger-hover: var(--color-fehler-pastell);
+    /* Primär auf dunklen Flächen (Lila, Ink, Bild): Grün in mittlerer Helligkeit mit weißer Schrift (gleiche Logik wie die helle Seite) */
+    --on-dark-primary: var(--color-gruen-nacht);
+    --on-dark-primary-hover: var(--color-gruen-nacht-hover);
+    --on-dark-primary-press: var(--color-gruen-nacht-gedrueckt);
+    --on-dark-primary-fg: var(--color-weiss);
+    /* Nachtfläche: die Fläche des Dunkelmodus (Graphit) als Beispiel- und Einbettungsfläche auch im hellen Theme; Buttons darauf nutzen die Töne des Dunkelmodus */
+    --night-bg: var(--color-graphit-950);
+    --night-fg: var(--color-nebel);
+    --night-green-solid: var(--color-gruen-nacht);
+    --night-green-solid-hover: var(--color-gruen-nacht-hover);
+    --night-green-solid-press: var(--color-gruen-nacht-gedrueckt);
+    --night-green-soft: var(--color-gruen-nacht-tint);
+    --night-green-soft-hover: var(--color-gruen-nacht-tint-hover);
+    --night-green-soft-press: var(--color-gruen-nacht-tint-gedrueckt);
+    --night-green-text: var(--color-gruen-nacht-text);
+    --night-green-text-hover: var(--color-gruen-nacht-text-hover);
+    --night-lila-solid: var(--color-lila-nacht);
+    --night-lila-solid-hover: var(--color-lila-nacht-hover);
+    --night-lila-solid-press: var(--color-lila-nacht-gedrueckt);
+    --night-lila-soft: var(--color-lila-nacht-tint);
+    --night-lila-soft-hover: var(--color-lila-nacht-tint-hover);
+    --night-lila-soft-press: var(--color-lila-nacht-tint-gedrueckt);
+    --night-lila-text: var(--color-lila-nacht-text);
+    --night-lila-text-hover: var(--color-lila-nacht-text-hover);
+    --night-danger-text: var(--color-fehler-leuchtend);
+    --night-danger-soft: var(--color-fehler-flaeche-dunkel);
+    --night-on-solid: var(--color-weiss);
+    --night-on-soft: var(--color-nebel);
+    --night-disabled-bg: var(--color-graphit-750);
+    --night-disabled-fg: var(--color-graphit-400);
+    --on-dark-disabled-bg: var(--alpha-weiss-12);
+    --on-dark-disabled-line: var(--alpha-weiss-25);
+    --on-dark-disabled-fg: var(--alpha-weiss-60);
+
+    --on-brand-fg: var(--color-ink);
+    --on-brand-line: var(--alpha-ink-60);
+    --on-brand-solid: var(--color-ink);
+    --on-brand-solid-fg: var(--color-weiss);
+    --on-brand-hover: var(--alpha-ink-12);
+    --on-brand-fill-soft: var(--alpha-ink-15);
+    --on-brand-secondary-hover: var(--alpha-weiss-40);
+    --on-brand-disabled-bg: var(--alpha-ink-12);
+    --on-brand-disabled-line: var(--alpha-ink-25);
+    --on-brand-disabled-fg: var(--alpha-ink-60);
+
+    /* Schleier über Bildern und hinter Dialogen */
+    --scrim-modal: var(--alpha-ink-60);
+    --scrim-image-soft: var(--alpha-ink-45);
+    --scrim-image-strong: var(--alpha-ink-85);
+    --scrim-image-mid: var(--alpha-ink-35);
+    --bg-credit: var(--alpha-ink-70);
+    --text-credit: var(--color-weiss);
+    --bg-credit-light: var(--alpha-weiss-88);
+    --text-credit-light: var(--color-ink);
+    --bg-credit-brand: var(--color-gruen);
+    --text-credit-brand: var(--color-ink);
+
+    /* Bildflächen und Logo-Hintergrund (Hero, Kacheln) */
+    --bg-media: var(--color-ink);
+    --text-on-media: var(--color-weiss);
+    --bg-logo: var(--color-weiss);
+
+    /* Radius — Portal-Abweichung: eckig statt der Styleguide-Werte 4/8/16px */
+    --radius-sm: 0;
+    --radius-md: 0;
+    --radius-lg: 0;
+    --radius-full: 9999px; /* Badges, Pills, Avatare, runde Marken-Bausteine */
+
+    /* Elevation (Ink-basierte Schatten statt generischem Schwarz) */
+    --shadow-sm: 0 1px 2px var(--alpha-ink-6);
+    --shadow-md: 0 4px 12px var(--alpha-ink-10);
+    --shadow-lg: 0 12px 32px var(--alpha-ink-16);
+
+    /* Motion */
+    --transition-fast: 150ms ease-out;
+    --transition-base: 200ms ease-out;
+
+    /* Typografie — Hausschrift Lato, selbst gehostet (kein Google-Fonts-CDN) */
+    --font-family-base: "Lato", "Segoe UI", system-ui, -apple-system, sans-serif;
+
+    --font-size-display: 2.5rem; /* 40px – Hero/Kampagnentitel */
+    --font-size-h1: 2rem; /* 32px */
+    --font-size-h2: 1.5rem; /* 24px */
+    --font-size-h3: 1.25rem; /* 20px */
+    --font-size-h4: 1.125rem; /* 18px */
+    --font-size-body-lg: 1.125rem; /* 18px – lange Lesetexte */
+    --font-size-body: 1rem; /* 16px – Standard, Minimum für Kerninhalte */
+    --font-size-small: 0.875rem; /* 14px – Meta, Captions, Labels */
+    --font-size-caption: 0.75rem; /* 12px – sparsam, Mindestkontrast bleibt Pflicht */
+
+    --line-height-heading: 1.2;
+    --line-height-body: 1.6; /* WCAG 1.4.8: min. 1.5 */
+    --line-height-tight: 1.3;
+
+    --font-weight-regular: 400;
+    --font-weight-medium: 500; /* Navigationslinks */
+    --font-weight-bold: 700;
+    --font-weight-black: 900; /* nur Überschriften, dosiert einsetzen */
+
+    --max-line-length: 75ch; /* WCAG 1.4.8 */
+
+    /* Spacing (4px-Basisraster) */
+    --space-1: 0.25rem; /* 4px */
+    --space-2: 0.5rem; /* 8px */
+    --space-3: 0.75rem; /* 12px */
+    --space-4: 1rem; /* 16px */
+    --space-5: 1.5rem; /* 24px */
+    --space-6: 2rem; /* 32px */
+    --space-8: 3rem; /* 48px */
+    --space-10: 4rem; /* 64px */
+    --space-12: 6rem; /* 96px */
+
+    /* Größen und Linien */
+    --size-touch: 2.75rem; /* 44px – Mindestgröße für Bedienelemente (WCAG 2.5.5) */
+    --border-width: 1px;
+    --border-width-strong: 2px;
+    --focus-width: 3px;
+
+    /* Ebenen (z-index) */
+    --z-raised: 1;
+    --z-overlay: 2;
+    --z-link: 3;
+    --z-dropdown: 20;
+    --z-sticky: 100;
+    --z-toast: 300;
+    --z-tooltip: 400;
+
+    /* Seitenbreiten (Container) und Seitenrand */
+    --container-narrow: 40rem; /* 640px  – Login, Formulare, Lesetext */
+    --container-medium: 56rem; /* 896px  – Artikel, Konto */
+    --container-default: 72rem; /* 1152px – Standardseiten */
+    --container-wide: 90rem; /* 1440px – Tabellen, Verwaltung */
+    --gutter: var(--space-4);
+
+    /* Breakpoints (Mobile-First, min-width) */
+    --bp-sm: 480px; /* große Mobilgeräte */
+    --bp-md: 768px; /* Tablet */
+    --bp-menu: 1100px; /* ab hier steht die volle Navigation im Kopfbereich */
+    --bp-lg: 1024px; /* kleiner Desktop */
+    --bp-xl: 1280px; /* Desktop */
+    --bp-2xl: 1536px; /* großer Desktop */
+}
+
+@media (min-width: 768px) {
+    :root { --gutter: var(--space-6); }
+}
+
+/*
+ * DARK MODE: bewusst nicht uebernommen (AGENTS.md, "Technische
+ * Leitplanken (MVP)": "kein Dark Mode" - verbindliche Leitplanke,
+ * siehe docs/DECISIONS.md). Im Original-Vereinsportal-Tokensystem
+ * folgt hier der Dark-Mode-Block (:root[data-theme="dark"] und
+ * @media (prefers-color-scheme: dark)), der ausschliesslich
+ * Semantik-Tokens ueberschreibt, nie Primitive - fuer MethodenMatrix
+ * entfallen, da nur der Hell-Modus benoetigt wird.
+ */
+
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --transition-fast: 0ms;
+        --transition-base: 0ms;
+    }
+}

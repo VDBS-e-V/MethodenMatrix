@@ -2,13 +2,18 @@ import { useEffect, useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
 
+// VDBS-Gruppenfarben (Styleguide 9.2, resources/css/vdbs/tokens.css
+// "--color-group-1..6") statt eines frei gewählten Tailwind-Regenbogens
+// (O13-Abschluss, docs/DECISIONS.md). Text-on-group-dark für Gruppe 3
+// (Petrol) und 5 (Rot), sonst text-on-group-light - wie in der
+// VDBS-Komponente .vdbs-group-mark.
 const CARD_COLORS = [
-    'bg-indigo-100 text-indigo-900',
-    'bg-amber-100 text-amber-900',
-    'bg-emerald-100 text-emerald-900',
-    'bg-rose-100 text-rose-900',
-    'bg-sky-100 text-sky-900',
-    'bg-violet-100 text-violet-900',
+    'bg-group-1 text-on-group-light',
+    'bg-group-2 text-on-group-light',
+    'bg-group-3 text-on-group-dark',
+    'bg-group-4 text-on-group-light',
+    'bg-group-5 text-on-group-dark',
+    'bg-group-6 text-on-group-light',
 ];
 
 function colorFor(index) {
@@ -200,7 +205,7 @@ function CustomizeList({ allItems, visibleItems, saveUrl, resetUrl }) {
     return (
         <div className="mt-3 max-w-md">
             {(errors?.phases || errors?.workshopSeries) && (
-                <p className="mb-2 text-sm text-red-600">{errors.phases || errors.workshopSeries}</p>
+                <p className="mb-2 text-sm text-error">{errors.phases || errors.workshopSeries}</p>
             )}
             <ul className="divide-y divide-gray-200 rounded border border-gray-200 bg-white">
                 {order.map((item, index) => (

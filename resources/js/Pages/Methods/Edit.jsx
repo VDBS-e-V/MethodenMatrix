@@ -73,7 +73,7 @@ function AttachmentsPanel({ methodId, attachments, errors }) {
                                 <a href={attachment.downloadUrl} className="truncate text-brand-dark hover:underline">
                                     {attachment.displayName}
                                 </a>
-                                <button type="button" onClick={() => remove(attachment.id)} className="text-xs text-red-700 hover:underline">
+                                <button type="button" onClick={() => remove(attachment.id)} className="text-xs text-error hover:underline">
                                     Entfernen
                                 </button>
                             </div>
@@ -116,7 +116,7 @@ function AttachmentsPanel({ methodId, attachments, errors }) {
                     Hochladen
                 </button>
             </form>
-            {errors?.file && <p className="mt-1 text-sm text-red-600">{errors.file}</p>}
+            {errors?.file && <p className="mt-1 text-sm text-error">{errors.file}</p>}
         </div>
     );
 }
@@ -206,7 +206,7 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
             </div>
 
             {status === 'conflict' && errors?.lock && (
-                <div className="mt-4 rounded border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
+                <div className="mt-4 rounded border border-error bg-error-soft px-4 py-3 text-sm text-error">
                     {errors.lock} Bitte Seite neu laden und Aenderungen erneut vornehmen.
                 </div>
             )}
@@ -224,7 +224,7 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
                             onChange={(e) => setData('title', e.target.value)}
                             className="mt-1 w-full rounded border-gray-300"
                         />
-                        {errors?.title && <p className="mt-1 text-sm text-red-600">{errors.title}</p>}
+                        {errors?.title && <p className="mt-1 text-sm text-error">{errors.title}</p>}
                     </div>
 
                     <div>
@@ -246,7 +246,7 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
                                 uploadUrl={uploadUrl}
                             />
                         )}
-                        {errors?.material_html && <p className="mt-1 text-sm text-red-600">{errors.material_html}</p>}
+                        {errors?.material_html && <p className="mt-1 text-sm text-error">{errors.material_html}</p>}
                     </div>
 
                     <div>
@@ -257,7 +257,7 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
                             uploadUrl={uploadUrl}
                         />
                         {errors?.durchfuehrung_html && (
-                            <p className="mt-1 text-sm text-red-600">{errors.durchfuehrung_html}</p>
+                            <p className="mt-1 text-sm text-error">{errors.durchfuehrung_html}</p>
                         )}
                     </div>
                 </div>
@@ -284,7 +284,7 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
                             />
                         </div>
                         {(errors?.duration_min_minutes || errors?.duration_max_minutes) && (
-                            <p className="mt-1 text-sm text-red-600">
+                            <p className="mt-1 text-sm text-error">
                                 {errors.duration_min_minutes || errors.duration_max_minutes}
                             </p>
                         )}
@@ -320,7 +320,7 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
                             keine Obergrenze
                         </label>
                         {(errors?.group_size_min || errors?.group_size_max) && (
-                            <p className="mt-1 text-sm text-red-600">{errors.group_size_min || errors.group_size_max}</p>
+                            <p className="mt-1 text-sm text-error">{errors.group_size_min || errors.group_size_max}</p>
                         )}
                     </div>
 
@@ -338,7 +338,7 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
                                 </option>
                             ))}
                         </select>
-                        {errors?.phase_id && <p className="mt-1 text-sm text-red-600">{errors.phase_id}</p>}
+                        {errors?.phase_id && <p className="mt-1 text-sm text-error">{errors.phase_id}</p>}
                     </div>
 
                     <div>
@@ -355,7 +355,7 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
                                 </label>
                             ))}
                         </div>
-                        {errors?.social_form_ids && <p className="mt-1 text-sm text-red-600">{errors.social_form_ids}</p>}
+                        {errors?.social_form_ids && <p className="mt-1 text-sm text-error">{errors.social_form_ids}</p>}
                     </div>
 
                     <AttachmentsPanel methodId={method.methodId} attachments={method.attachments ?? []} errors={errors} />
@@ -402,7 +402,7 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
                 <button
                     type="button"
                     onClick={discard}
-                    className="rounded border border-red-300 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50"
+                    className="rounded border border-error px-4 py-2 text-sm font-medium text-error hover:bg-error-soft"
                 >
                     Entwurf verwerfen
                 </button>

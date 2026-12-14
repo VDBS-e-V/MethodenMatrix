@@ -752,19 +752,58 @@ aktualisiert.
   geänderten PHP-/Blade-Dateien fehlerfrei. CI-Lauf: siehe PR-Verweis
   unten.
 
-**Noch nicht angepasst (bewusst, Umfang dieser Ergänzung):**
-Status-/Hinweisfarben (Fehler/Warnung/Erfolg) nutzen weiterhin
-generische Tailwind-Töne statt der im Vereinsportal definierten
-VDBS-spezifischen Status-Abstufungen (siehe `error`/`warning`/
-`success` bereits in `tailwind.config.js` vorbereitet, aber noch nicht
-flächendeckend in den ca. 15 betroffenen Seiten eingesetzt) sowie eine
-1:1-Übernahme der Vereinsportal-eigenen Komponenten-CSS (Buttons,
-Karten usw. bleiben Tailwind-Utility-basiert statt des dortigen
-CSS-Custom-Property-Systems). Beides kann bei Bedarf als eigene,
-kleinere Ergänzung nachgezogen werden.
-
 **Nächster Schritt:** Freigabe durch den Projektverantwortlichen
 abwarten (kein Merge ohne ausdrückliche Bestätigung).
+
+### Erweiterung: Exaktes Tokensystem + Status-/Gruppenfarben | implementiert
+
+**Anlass:** Direkte Anweisung des Projektverantwortlichen ("Bitte
+übernimm das Design vom Vereinsportal exakt in die MethodenMatrix"),
+ausdrücklich bestätigter Umfang "Beides" (volles Tokensystem UND
+Status-/Gruppenfarben) bei weiterhin ausgeschlossenem Dark Mode. Löst
+die beiden oben offen gelassenen Punkte vollständig ein. Siehe
+docs/DECISIONS.md, 2026-12-14, für die vollständige Begründung.
+
+- `resources/css/vdbs/tokens.css` und `vdbs/base.css` 1:1 aus dem
+  Vereinsportal übernommen (statt nur gespiegelter Hex-Werte in
+  `tailwind.config.js`); Dark-Mode-Block in `tokens.css` entfernt
+  (AGENTS.md). `tailwind.config.js` referenziert die Farben jetzt per
+  `var(--color-...)` - einzige Quelle der Wahrheit ist `tokens.css`.
+- Vollständige VDBS-Komponenten-Bibliothek (`vdbs/components/*`, ohne
+  `_legacy/`, ~100 Dateien: Buttons, Karten, Formulare, Hinweise,
+  Navigation, Daten-Darstellung, Disclosure, Inhalte, Layout, Medien,
+  Overlays) als CSS übernommen - additiv, keine bestehende Seite
+  wurde auf die dortigen BEM-Klassen (`.vdbs-btn` usw.) umgestellt
+  (bewusste Abgrenzung, siehe docs/DECISIONS.md).
+- Fehlende `-ext`-Schriftschnitte (Lato, kyrillisch/vietnamesisch
+  u. a.) ergänzt, da in `base.css` byte-identisch referenziert - zuvor
+  bewusst ausgelassen, jetzt Teil der "exakten" Übernahme.
+- `resources/css/app.css` neu strukturiert: alle `@import`-Zeilen
+  jetzt als Erstes in der Datei (CSS-/Vite-Vorgabe, sonst stille
+  Verwerfung beim Build - während der Umsetzung beobachtet).
+  `vdbs/base.css` nutzt weiterhin `@layer base { ... }` (Tailwind-v3-
+  eigener Build-Mechanismus, kein Bezug zu echten CSS-Kaskadenschichten
+  wie im Tailwind-v4-Vereinsportal), damit die VDBS-Grundwerte
+  Tailwinds Preflight-Reset zuverlässig überschreiben.
+  `postcss-import` als neue Dev-Abhängigkeit ergänzt.
+- Generische Tailwind-Statusfarben (`red-`/`green-`/`amber-`/
+  `yellow-`) auf allen ca. 15 betroffenen Seiten durch die
+  VDBS-basierten `error-`/`success-`/`warning-`-Klassen ersetzt.
+- `Dashboard.jsx`s rotierende Kachelfarbe (`CARD_COLORS`) von einem
+  frei gewählten Tailwind-Regenbogen auf die sechs echten
+  VDBS-Gruppenfarben (`--color-group-1..6`) umgestellt, inkl. der
+  component-eigenen Kontrastregel für Gruppe 3/5 (`text-on-group-dark`
+  statt `-light`).
+- Lokale Verifikation: `npm run lint` (ESLint) sauber, `npm run build`
+  (Vite) erfolgreich und mit korrekter Kaskadenreihenfolge geprüft
+  (`h1{font-size:var(--font-size-h1)}` steht im gebauten CSS nach
+  Tailwinds Preflight-Reset, überschreibt ihn also wie beabsichtigt;
+  alle ~290 `.vdbs-*`-Klassen sind im gebauten CSS vorhanden - zuvor,
+  vor der `@import`-Umstellung, fehlten sie dort stillschweigend).
+  Keine PHP-Dateien geändert, daher kein `php -l`/Pint/Larastan-Lauf
+  nötig. Keine Browser-Sichtprüfung in dieser Sandbox möglich (kein
+  Browser-Werkzeug verfügbar) - Empfehlung an den Projektverantwortlichen:
+  nach Freigabe/Merge einmal visuell gegenprüfen.
 
 ## M07 – Methodenimport | in Arbeit
 

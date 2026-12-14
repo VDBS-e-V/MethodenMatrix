@@ -26,13 +26,13 @@ export default function Migrate({ done, error }) {
             </p>
 
             {error && (
-                <p className="mt-4 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                <p className="mt-4 rounded border border-error bg-error-soft px-3 py-2 text-sm text-error">
                     {error}
                 </p>
             )}
 
             {done ? (
-                <p className="mt-4 rounded border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">
+                <p className="mt-4 rounded border border-success bg-success-soft px-3 py-2 text-sm text-success">
                     Migration bereits erfolgreich durchgeführt.
                 </p>
             ) : null}
