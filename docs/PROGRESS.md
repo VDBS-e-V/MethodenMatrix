@@ -805,6 +805,33 @@ docs/DECISIONS.md, 2026-12-14, für die vollständige Begründung.
   Browser-Werkzeug verfügbar) - Empfehlung an den Projektverantwortlichen:
   nach Freigabe/Merge einmal visuell gegenprüfen.
 
+### Erweiterung: Header auf echte VDBS-Klassen umgestellt | implementiert
+
+**Anlass:** Vom Projektverantwortlichen übermittelter Vergleich zweier
+Screenshots (MethodenMatrix-Dashboard vs. Vereinsportal-Nutzerverwaltung)
+mit der Anweisung, das Design wirklich anzugleichen - deckte auf, dass
+`Navigation.jsx` trotz des bereits übernommenen Tokensystems noch
+hand-nachgebaute Tailwind-Klassen statt der echten VDBS-Klassen nutzte
+(am auffälligsten: eckiges statt rundes Nutzermenü-Avatar). Siehe
+docs/DECISIONS.md, 2026-12-14 ("Erweiterung 2"), für die vollständige
+Begründung.
+
+- `Navigation.jsx` nutzt jetzt `.vdbs-header`/`__top`/`__main`/`__brand`/
+  `__eyebrow`/`__title`/`__links`/`__logo`/`__menu-toggle`/`__user-name`,
+  `.vdbs-main-nav`, `.vdbs-avatar`, `.vdbs-dropdown`/`__trigger`/`__menu`/
+  `__item` und `.vdbs-btn--primary` - keine parallelen
+  Tailwind-Handarbeit mehr für Dinge, die die echte Komponenten-CSS
+  bereits bereitstellt.
+- Header spannt jetzt wie im Vereinsportal über die volle Breite statt
+  in einer `max-w-6xl`-Box.
+- React-typische Abweichungen bewusst beibehalten (mobiles Menü per
+  State statt Vanilla-JS, Nutzermenü als Button+Panel statt natives
+  `<details>`) - ohne Einfluss auf das sichtbare Ergebnis.
+- Lokale Verifikation: `npm run lint` sauber, `npm run build` erfolgreich,
+  `.vdbs-avatar`/`.vdbs-header`/`.vdbs-dropdown__trigger` im gebauten CSS
+  mit den erwarteten Eigenschaften (u. a. `border-radius: var(--radius-full)`
+  für das Avatar) bestätigt.
+
 ## M07 – Methodenimport | in Arbeit
 
 **Umfang** (docs/ROADMAP.md): CSV/XLSX-Importvertrag, Importvorschau mit

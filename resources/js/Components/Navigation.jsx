@@ -4,13 +4,27 @@ import { Link, router, usePage } from '@inertiajs/react';
 /**
  * Hauptnavigation (M01.3, F-01, M02). Seit der Übernahme des
  * Vereinsportal-Markendesigns (siehe docs/DECISIONS.md, "Corporate
- * Design (O13-Abschluss)") zweizeilig aufgebaut wie der dortige
- * Kopfbereich im angemeldeten Zustand (`resources/views/components/vdbs/
- * navigation/portal-header.blade.php` im Vereinsportal-Repository):
- * Zeile 1 nur die VDBS-Bildmarke; Zeile 2 Eyebrow „VDBS Portal" +
- * fetter Produkttitel links, Seitenlinks und Nutzermenü (Avatar mit
- * Initialen, Name, Abmelden-Eintrag in einem Dropdown) rechts - bewusst
- * ohne die dortige Bereichs-/Systemumschaltung in Zeile 1 und ohne
+ * Design (O13-Abschluss)" und die Erweiterung vom 2026-12-14, "Design
+ * exakt übernehmen") baut dieser Header auf den echten VDBS-Klassen auf
+ * (`resources/css/vdbs/components/navigation/header.css`,
+ * `.../data/avatar.css`, `.../navigation/dropdown.css`) statt auf
+ * hand-nachgebauten Tailwind-Äquivalenten - Vorbild bleibt
+ * `resources/views/components/vdbs/navigation/portal-header.blade.php`
+ * im Vereinsportal-Repository.
+ *
+ * Bewusst abweichend von der Vorlage, da MethodenMatrix eine
+ * React/Inertia-Anwendung ist (kein serverseitiges Blade +
+ * progressive-enhancement-JavaScript wie im Vereinsportal):
+ *   - Das Ein-/Ausklappen des mobilen Menüs läuft über React-State
+ *     (`mobileOpen`) und Tailwinds responsive Sichtbarkeitsklassen,
+ *     nicht über die dortige `.vdbs-js`/`data-vdbs-menu-toggle`-Logik
+ *     (eigenes, dort mitgeliefertes Vanilla-JS, das hier nicht existiert
+ *     und für denselben Effekt nicht nachgebaut werden muss).
+ *   - Das Nutzermenü ist ein Button+Panel mit React-State statt eines
+ *     nativen `<details>`-Elements; die echten `.vdbs-dropdown*`-Klassen
+ *     greifen unabhängig vom zugrundeliegenden Element.
+ *
+ * Weiterhin ohne die Bereichs-/Systemumschaltung in Zeile 1 und ohne
  * Mehrfachebenen-Untermenüs, da MethodenMatrix (anders als das
  * mehrbereichige Vereinsportal) nur eine flache Liste von Seiten kennt.
  *
@@ -35,19 +49,20 @@ export default function Navigation() {
     const user = auth?.user ?? null;
 
     return (
-        <header className="bg-white shadow-sm">
+        <header className="vdbs-header">
             {/* Zeile 1: nur die Bildmarke (wie im Vereinsportal - dort zusätzlich
                 die Bereichs-/Systemumschaltung, die MethodenMatrix nicht kennt). */}
-            <div className="border-b border-gray-200">
-                <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2">
-                    <Link href="/" aria-label="MethodenMatrix – Startseite">
-                        <img src="/images/brand/vdbs-bildmarke-breit.png" alt="VDBS e. V." className="h-8 w-auto" />
+            <div className="vdbs-header__top">
+                <div className="vdbs-container vdbs-header__top-inner">
+                    <Link className="vdbs-header__logo" href="/" aria-label="MethodenMatrix – Startseite">
+                        <img src="/images/brand/vdbs-bildmarke-breit.png" alt="VDBS e. V." />
                     </Link>
 
-                    {/* Mobil: Menü-Button statt horizontaler Leiste */}
+                    {/* Mobil: Menü-Button statt horizontaler Leiste (React-State statt
+                        der Vereinsportal-eigenen `.vdbs-js`-Vanilla-JS-Logik, siehe oben). */}
                     <button
                         type="button"
-                        className="inline-flex h-10 w-10 items-center justify-center text-gray-700 md:hidden"
+                        className="vdbs-header__menu-toggle md:hidden"
                         aria-expanded={mobileOpen}
                         aria-controls="mobile-menu"
                         aria-label={mobileOpen ? 'Menü schließen' : 'Menü öffnen'}
@@ -59,17 +74,15 @@ export default function Navigation() {
             </div>
 
             {/* Zeile 2: Produkttitel links, Seitenlinks + Nutzermenü rechts. */}
-            <div className="mx-auto max-w-6xl px-4 py-4">
-                <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-                    <Link href="/" className="block">
-                        <p className="m-0 text-sm font-medium text-gray-500">VDBS Portal</p>
-                        <p className="m-0 text-xl font-black leading-tight text-gray-900">MethodenMatrix</p>
-                    </Link>
+            <div className="vdbs-container vdbs-header__main">
+                <Link href="/" className="vdbs-header__brand">
+                    <span className="vdbs-header__eyebrow">VDBS Portal</span>
+                    <span className="vdbs-header__title">MethodenMatrix</span>
+                </Link>
 
-                    <div className={`${mobileOpen ? 'flex' : 'hidden'} w-full flex-col gap-4 md:flex md:w-auto md:flex-row md:items-center md:gap-6`} id="mobile-menu">
-                        {user ? <PageLinks user={user} currentUrl={currentUrl} /> : null}
-                        {user ? <AccountMenu user={user} /> : <LoginButton />}
-                    </div>
+                <div className={`${mobileOpen ? 'flex' : 'hidden'} vdbs-header__actions w-full flex-col md:flex md:w-auto md:flex-row`} id="mobile-menu">
+                    {user ? <PageLinks user={user} currentUrl={currentUrl} /> : null}
+                    {user ? <AccountMenu user={user} /> : <LoginButton />}
                 </div>
             </div>
         </header>
@@ -78,8 +91,9 @@ export default function Navigation() {
 
 /**
  * Seitenlinks (entspricht Zeile 2, `vdbs-main-nav` im Vereinsportal):
- * aktiver Link unterstrichen in Markenfarbe (`aria-current="page"`,
- * identisches Muster wie dort über `text-decoration-color`).
+ * aktiver Link unterstrichen in Markenfarbe über `aria-current="page"`,
+ * ausschließlich per CSS (`.vdbs-header__links a[aria-current="page"]`),
+ * kein eigenes Tailwind-Äquivalent mehr.
  */
 function PageLinks({ user, currentUrl }) {
     const links = [
@@ -96,24 +110,19 @@ function PageLinks({ user, currentUrl }) {
     ];
 
     return (
-        <nav className="flex flex-col gap-3 text-base font-medium md:flex-row md:items-center md:gap-6" aria-label="Hauptnavigation">
-            {links.map((link) => {
-                const active = currentUrl === link.href || currentUrl.startsWith(`${link.href}/`);
-                return (
-                    <Link
-                        key={link.href}
-                        href={link.href}
-                        aria-current={active ? 'page' : undefined}
-                        className={
-                            active
-                                ? 'text-gray-900 underline decoration-brand decoration-[3px] underline-offset-4'
-                                : 'text-gray-900 hover:underline'
-                        }
-                    >
-                        {link.label}
-                    </Link>
-                );
-            })}
+        <nav className="vdbs-main-nav" aria-label="Hauptnavigation">
+            <ul className="vdbs-header__links vdbs-header__links--large">
+                {links.map((link) => {
+                    const active = currentUrl === link.href || currentUrl.startsWith(`${link.href}/`);
+                    return (
+                        <li key={link.href}>
+                            <Link href={link.href} aria-current={active ? 'page' : undefined}>
+                                {link.label}
+                            </Link>
+                        </li>
+                    );
+                })}
+            </ul>
         </nav>
     );
 }
@@ -125,10 +134,7 @@ function PageLinks({ user, currentUrl }) {
  */
 function LoginButton() {
     return (
-        <a
-            href="/login"
-            className="inline-flex items-center gap-2 bg-brand px-4 py-2 text-sm font-medium text-white hover:brightness-95"
-        >
+        <a href="/login" className="vdbs-btn vdbs-btn--primary">
             <IconLogIn />
             Anmelden über das Vereinsportal
         </a>
@@ -136,14 +142,16 @@ function LoginButton() {
 }
 
 /**
- * Nutzermenü (entspricht dem Avatar-Dropdown im Vereinsportal-Header):
- * Avatar mit Initialen + Name als Auslöser, Dropdown mit Rollen und dem
+ * Nutzermenü (entspricht dem Avatar-Dropdown im Vereinsportal-Header,
+ * `x-vdbs.navigation.dropdown` + `x-vdbs.data.avatar`): Avatar mit
+ * Initialen + Name als Auslöser, Panel mit Rollen und dem
  * Abmelden-Eintrag. Der Abmelden-Eintrag ruft denselben `/logout`-Fluss
  * wie bisher auf (selektive Vereinsportal-Abmeldung über
  * `Inertia::location()`, siehe LogoutTest.php). Keine weiteren Einträge
  * (z. B. „Mein Konto") - MethodenMatrix hat laut AGENTS.md bewusst keine
  * eigene Benutzerverwaltung, Konto/Profil werden ausschließlich im
- * Vereinsportal gepflegt.
+ * Vereinsportal gepflegt. Die Rollenzeile ist eine MethodenMatrix-eigene
+ * Ergänzung ohne Entsprechung im Vereinsportal-Dropdown.
  */
 function AccountMenu({ user }) {
     const [open, setOpen] = useState(false);
@@ -151,33 +159,29 @@ function AccountMenu({ user }) {
     const initials = initialsFor(name);
 
     return (
-        <div className="relative">
+        <div className="vdbs-dropdown vdbs-dropdown--plain vdbs-dropdown--end" {...(open ? { open: true } : {})}>
             <button
                 type="button"
-                className="flex items-center gap-2"
+                className="vdbs-dropdown__trigger"
                 aria-haspopup="true"
                 aria-expanded={open}
                 onClick={() => setOpen((isOpen) => !isOpen)}
             >
-                <span className="flex h-8 w-8 items-center justify-center bg-brand-soft text-sm font-bold text-brand-dark" aria-hidden="true">
-                    {initials}
+                <span className="vdbs-avatar vdbs-avatar--s" aria-hidden="true">
+                    <span className="vdbs-avatar__initials">{initials}</span>
                 </span>
-                <span className="max-w-[16rem] truncate text-sm font-medium text-gray-900">{name}</span>
-                <IconChevronDown className={open ? 'rotate-180' : ''} />
+                <span className="vdbs-header__user-name">{name}</span>
+                <IconChevronDown className="vdbs-dropdown__chevron" />
             </button>
 
             {open && (
-                <div className="absolute right-0 top-full z-10 mt-2 min-w-[14rem] border border-gray-200 bg-white shadow-md">
+                <div className="vdbs-dropdown__menu">
                     {user.roles?.length > 0 && (
-                        <p className="m-0 border-b border-gray-200 px-4 py-3 text-xs text-gray-500">
+                        <p className="m-0 border-b border-gray-200 px-3 py-2 text-xs text-gray-500">
                             {user.roles.join(', ')}
                         </p>
                     )}
-                    <button
-                        type="button"
-                        onClick={() => router.post('/logout')}
-                        className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm text-gray-700 hover:bg-gray-50"
-                    >
+                    <button type="button" onClick={() => router.post('/logout')} className="vdbs-dropdown__item">
                         <IconLogOut />
                         Abmelden
                     </button>
@@ -257,7 +261,7 @@ function IconLogOut() {
 
 function IconChevronDown({ className = '' }) {
     return (
-        <svg {...iconProps({ width: 16, height: 16, className: `transition-transform ${className}` })}>
+        <svg {...iconProps({ width: 16, height: 16, className })}>
             <path d="m6 9 6 6 6-6" />
         </svg>
     );
