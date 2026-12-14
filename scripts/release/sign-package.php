@@ -14,7 +14,6 @@
  * Verwendung: php sign-package.php <paket.zip> <privater-schluessel-base64>
  * Schreibt die Signatur Base64-kodiert nach <paket.zip>.sig.
  */
-
 if ($argc !== 3) {
     fwrite(STDERR, "Verwendung: php sign-package.php <paket.zip> <privater-schluessel-base64>\n");
     exit(1);

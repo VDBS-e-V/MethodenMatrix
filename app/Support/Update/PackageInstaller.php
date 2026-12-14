@@ -55,9 +55,7 @@ final class PackageInstaller
         'VERSION',
     ];
 
-    public function __construct(private readonly string $targetBasePath = '')
-    {
-    }
+    public function __construct(private readonly string $targetBasePath = '') {}
 
     /**
      * @throws PackageInstallationFailed
