@@ -19,10 +19,21 @@ function formatBytes(bytes) {
     return `${value.toFixed(1)} ${units[unitIndex]}`;
 }
 
+function formatDateTime(isoString) {
+    if (!isoString) {
+        return 'noch keine Sicherung vorhanden';
+    }
+
+    return new Date(isoString).toLocaleString('de-DE');
+}
+
 /**
  * Technische Kurzübersicht und Aktionen des Browser-Update-Assistenten
- * (M08): Version, PHP-Version, freier Speicherplatz, Wartungsmodus,
- * ausstehende Migrationen, letzte Systemprotokoll-Einträge.
+ * (M08): Version, PHP-Version, freier Speicherplatz, Datenbankstatus,
+ * letzte Datensicherung, Wartungsmodus, ausstehende Migrationen,
+ * technische Systemprüfung (PHP-Erweiterungen/Schreibrechte, dieselbe
+ * Prüfung wie der Installer - app/Support/Installer/EnvironmentChecker),
+ * letzte Systemprotokoll-Einträge.
  */
 export default function Dashboard({
     version,
@@ -31,6 +42,9 @@ export default function Dashboard({
     migrateError,
     pendingMigrations,
     diskFreeBytes,
+    databaseOk,
+    environmentChecks,
+    lastBackupAt,
     recentLog,
     packageError,
     packageSuccess,
@@ -98,7 +112,39 @@ export default function Dashboard({
         <UpdateLayout>
             <Head title="Update-Assistent – Übersicht" />
 
-            <dl className="grid grid-cols-2 gap-4 text-sm">
+            <details className="rounded-md border border-gray-200 bg-gray-50 p-3 text-sm">
+                <summary className="cursor-pointer font-semibold text-gray-900">
+                    Kurzhilfe: Wie funktioniert dieser Assistent?
+                </summary>
+                <ul className="mt-3 list-disc space-y-2 pl-5 text-gray-700">
+                    <li>
+                        <strong>Ausstehende Migrationen</strong> gleichen die Datenbankstruktur mit der
+                        installierten Version ab - nach dem Einspielen eines neuen Pakets meist nötig.
+                    </li>
+                    <li>
+                        <strong>Signiertes Release-Paket einspielen</strong> ersetzt Programmdateien durch
+                        eine neue Version. Nur offiziell signierte Pakete (ZIP + <code className="rounded bg-gray-100 px-1">.sig</code>)
+                        werden akzeptiert; bei ungültiger Signatur passiert nichts.
+                    </li>
+                    <li>
+                        <strong>Datensicherung</strong> lädt eine ZIP-Datei mit allen Daten herunter -
+                        sollte regelmäßig gemacht werden, insbesondere vor jedem Update.
+                    </li>
+                    <li>
+                        <strong>Wiederherstellung</strong> ersetzt alle aktuellen Daten durch eine zuvor
+                        heruntergeladene Sicherung. Nicht rückgängig zu machen - im Zweifel vorher eine
+                        aktuelle Sicherung herunterladen.
+                    </li>
+                    <li>
+                        Schlägt ein Update oder eine Wiederherstellung fehl, bleibt der Wartungsmodus aus
+                        Sicherheitsgründen aktiv (kein automatisches Zurückrollen). In diesem Fall den
+                        Projektverantwortlichen informieren, bevor etwas anderes versucht wird - siehe
+                        docs/BETRIEB.md.
+                    </li>
+                </ul>
+            </details>
+
+            <dl className="mt-6 grid grid-cols-2 gap-4 text-sm">
                 <div>
                     <dt className="font-medium text-gray-500">Version</dt>
                     <dd className="mt-1 text-gray-900">{version}</dd>
@@ -115,7 +161,49 @@ export default function Dashboard({
                     <dt className="font-medium text-gray-500">Wartungsmodus</dt>
                     <dd className="mt-1 text-gray-900">{maintenanceMode ? 'aktiv' : 'inaktiv'}</dd>
                 </div>
+                <div>
+                    <dt className="font-medium text-gray-500">Datenbankverbindung</dt>
+                    <dd className={`mt-1 font-semibold ${databaseOk ? 'text-success' : 'text-error'}`}>
+                        {databaseOk ? 'erreichbar' : 'nicht erreichbar'}
+                    </dd>
+                </div>
+                <div>
+                    <dt className="font-medium text-gray-500">Letzte Datensicherung</dt>
+                    <dd className="mt-1 text-gray-900">{formatDateTime(lastBackupAt)}</dd>
+                </div>
             </dl>
+
+            <div className="mt-6 border-t border-gray-200 pt-6">
+                <h2 className="text-sm font-semibold text-gray-900">Technische Systemprüfung</h2>
+                <p className="mt-2 text-sm text-gray-600">
+                    Dieselbe Prüfung wie beim ursprünglichen Installer (PHP-Version, benötigte
+                    Erweiterungen, Schreibrechte) - hilfreich z. B. nach einem Hosting-Wechsel oder wenn
+                    ein Update unerwartet fehlschlägt.
+                </p>
+                <ul className="mt-3 divide-y divide-gray-100 rounded-md border border-gray-200">
+                    {environmentChecks.map((check) => (
+                        <li key={check.id} className="flex items-start justify-between gap-4 px-3 py-2 text-sm">
+                            <div>
+                                <p className="text-gray-800">{check.label}</p>
+                                {check.hint && (
+                                    <p className="mt-0.5 text-xs text-gray-500">{check.hint}</p>
+                                )}
+                            </div>
+                            <span
+                                className={
+                                    check.passed
+                                        ? 'shrink-0 font-semibold text-success'
+                                        : check.critical
+                                          ? 'shrink-0 font-semibold text-error'
+                                          : 'shrink-0 font-semibold text-warning-text'
+                                }
+                            >
+                                {check.passed ? 'OK' : check.critical ? 'Fehlt' : 'Fehlt (optional)'}
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            </div>
 
             <div className="mt-6 border-t border-gray-200 pt-6">
                 <h2 className="text-sm font-semibold text-gray-900">Ausstehende Migrationen</h2>

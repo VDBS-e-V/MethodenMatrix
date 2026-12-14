@@ -45,4 +45,31 @@ class PublicPageTest extends TestCase
             ->component('Public/Information')
         );
     }
+
+    /**
+     * M08: ohne konfigurierte Datenschutz-URL (Standardzustand, bis der
+     * Projektverantwortliche eine echte URL liefert) wird `null` geteilt,
+     * statt auf eine nicht existierende Seite zu verweisen.
+     */
+    public function test_privacy_policy_url_is_null_when_not_configured(): void
+    {
+        config(['legal.privacy_policy_url' => null]);
+
+        $response = $this->get('/');
+
+        $response->assertInertia(fn (Assert $page) => $page
+            ->where('privacyPolicyUrl', null)
+        );
+    }
+
+    public function test_privacy_policy_url_is_shared_when_configured(): void
+    {
+        config(['legal.privacy_policy_url' => 'https://vdbs-ev.example/datenschutz']);
+
+        $response = $this->get('/');
+
+        $response->assertInertia(fn (Assert $page) => $page
+            ->where('privacyPolicyUrl', 'https://vdbs-ev.example/datenschutz')
+        );
+    }
 }

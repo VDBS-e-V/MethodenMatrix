@@ -102,6 +102,56 @@ class UpdateAssistantTest extends TestCase
         );
     }
 
+    /**
+     * M08 (erweiterte technische Systemübersicht): Datenbankstatus,
+     * dieselbe Umgebungsprüfung wie der Installer (inkl. der für
+     * Paketsignaturen benötigten sodium-Erweiterung) und Zeitpunkt der
+     * letzten Datensicherung (noch keine vorhanden -> null).
+     */
+    public function test_dashboard_exposes_database_status_environment_checks_and_last_backup(): void
+    {
+        $session = ['update.verified' => true];
+
+        $response = $this->withSession($session)->get('/update/dashboard');
+
+        $response->assertInertia(fn ($page) => $page
+            ->where('databaseOk', true)
+            ->where('lastBackupAt', null)
+            ->has('environmentChecks')
+        );
+
+        $checks = collect($response->viewData('page')['props']['environmentChecks']);
+        $this->assertTrue(
+            $checks->contains(fn ($check) => $check['id'] === 'ext_sodium'),
+            'Die für Paketsignaturen benötigte sodium-Erweiterung muss geprüft werden.'
+        );
+        $this->assertTrue(
+            $checks->every(fn ($check) => array_key_exists('passed', $check) && array_key_exists('critical', $check)),
+            'Jeder Prüfpunkt muss passed/critical liefern.'
+        );
+    }
+
+    public function test_dashboard_reports_timestamp_of_most_recent_backup_file(): void
+    {
+        $backupDir = storage_path('app/backups');
+        @mkdir($backupDir, 0755, true);
+        file_put_contents($backupDir.'/methodenmatrix-backup-alt.zip', 'alt');
+        touch($backupDir.'/methodenmatrix-backup-alt.zip', time() - 3600);
+        file_put_contents($backupDir.'/methodenmatrix-backup-neu.zip', 'neu');
+        touch($backupDir.'/methodenmatrix-backup-neu.zip', time() - 60);
+
+        try {
+            $response = $this->withSession(['update.verified' => true])->get('/update/dashboard');
+
+            $lastBackupAt = $response->viewData('page')['props']['lastBackupAt'];
+            $this->assertNotNull($lastBackupAt);
+            $this->assertEqualsWithDelta(time() - 60, strtotime($lastBackupAt), 2);
+        } finally {
+            @unlink($backupDir.'/methodenmatrix-backup-alt.zip');
+            @unlink($backupDir.'/methodenmatrix-backup-neu.zip');
+        }
+    }
+
     public function test_maintenance_mode_can_be_enabled_and_disabled(): void
     {
         $session = ['update.verified' => true];

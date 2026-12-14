@@ -32,6 +32,9 @@ abgeschlossen, Implementierung läuft (M01).
 | [docs/OPEN_QUESTIONS.md](docs/OPEN_QUESTIONS.md) | Offene Voraussetzungen je Meilenstein (O01–O19) |
 | [docs/PROGRESS.md](docs/PROGRESS.md) | Entwicklungsfortschritt und Freigaben |
 | [docs/CHANGELOG.md](docs/CHANGELOG.md) | Softwareversionierung |
+| [docs/INSTALLATION.md](docs/INSTALLATION.md) | Installationsanleitung (Erstinstallation, M01) |
+| [docs/BETRIEB.md](docs/BETRIEB.md) | Betriebsanleitung (Update, Datensicherung/Wiederherstellung, ab M08) |
+| [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md) | Entwicklerdokumentation (lokales Setup, Tests, Codequalität) |
 
 Leseschlüssel: Beschlossene Anforderungen sind verbindlich. Als Vorschlag oder
 offen gekennzeichnete Details müssen im zuständigen Meilenstein bestätigt werden.

@@ -66,6 +66,11 @@ class HandleInertiaRequests extends Middleware
      * eigener, strukturierter Schlüssel statt der einzeiligen `status`-
      * Meldung, da ImportIndex die übersprungenen Zeilen einzeln auflistet.
      *
+     * `privacyPolicyUrl` (M08): konfigurierbarer Link zur echten
+     * Datenschutzerklärung des VDBS e. V. (config/legal.php). `null`,
+     * solange keine URL hinterlegt ist - PublicLayout blendet den Link in
+     * diesem Fall aus, statt ins Leere zu verweisen.
+     *
      * @return array<string, mixed>
      */
     public function share(Request $request): array
@@ -97,6 +102,7 @@ class HandleInertiaRequests extends Middleware
             'status' => fn () => $request->session()->get('status'),
             'auth_error' => fn () => $request->session()->get('auth_error'),
             'import_result' => fn () => $request->session()->get('import_result'),
+            'privacyPolicyUrl' => fn () => config('legal.privacy_policy_url'),
         ];
     }
 }

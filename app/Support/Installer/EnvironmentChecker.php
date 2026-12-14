@@ -15,6 +15,11 @@ final class EnvironmentChecker
     private const REQUIRED_EXTENSIONS = [
         'pdo', 'pdo_mysql', 'mbstring', 'openssl', 'tokenizer',
         'ctype', 'json', 'fileinfo', 'curl', 'dom', 'filter', 'hash', 'session', 'xml',
+        // sodium (M08): PackageVerifier prueft die Signatur jedes
+        // Update-Pakets mit sodium_crypto_sign_verify_detached(). Fehlt die
+        // Erweiterung, kann ueberhaupt kein Update eingespielt werden -
+        // soll daher schon hier auffallen, nicht erst beim ersten Update.
+        'sodium',
     ];
 
     /**

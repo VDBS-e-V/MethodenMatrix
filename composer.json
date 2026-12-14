@@ -54,6 +54,11 @@
         "test": [
             "@php artisan config:clear --ansi",
             "@php artisan test"
+        ],
+        "quality": [
+            "vendor/bin/pint --test",
+            "vendor/bin/phpstan analyse --error-format=table",
+            "@test"
         ]
     },
     "extra": {
