@@ -4,19 +4,24 @@ namespace App\Modules\Import\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Auth\Support\InteractsWithPortalUser;
+use App\Modules\Import\Services\ImportBatchService;
 use App\Modules\Import\Services\ImportDocumentationPdfService;
 use App\Modules\Import\Services\ImportDocumentationService;
 use App\Modules\Import\Services\ImportTemplateService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
+use RuntimeException;
 
 /**
- * F-08 Methodenimport (M07). Erste Unterfeature-PR: nur Grundgerüst,
- * Vorlage- und Dokumentations-Downloads (siehe docs/PROGRESS.md) - noch
- * kein Datei-Upload, keine Vorschau/Validierung, keine Importausführung
- * (folgt als eigene, kleinere PR).
+ * F-08 Methodenimport (M07). Neben Grundgerüst/Vorlage/Dokumentation
+ * (erste Unterfeature-PR) jetzt auch Datei-Upload, Vorschau mit
+ * Korrektur/Duplikatentscheidung und Bestätigung (zweite
+ * Unterfeature-PR, siehe docs/PROGRESS.md). Die eigentliche Fachlogik
+ * liegt vollständig in {@see ImportBatchService} - dieser Controller
+ * prüft nur Rollen/Eingaben und übersetzt zwischen HTTP und Service.
  */
 class ImportController extends Controller
 {
@@ -26,6 +31,7 @@ class ImportController extends Controller
         private readonly ImportDocumentationService $documentation,
         private readonly ImportTemplateService $template,
         private readonly ImportDocumentationPdfService $documentationPdf,
+        private readonly ImportBatchService $batches,
     ) {}
 
     public function index(Request $request): InertiaResponse
@@ -76,5 +82,102 @@ class ImportController extends Controller
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'inline; filename="methodenimport-dokumentation.pdf"',
         ]);
+    }
+
+    /** Nimmt eine CSV-/XLSX-Datei entgegen, parst und validiert sie und legt einen zeitlich begrenzten Vorschau-Batch an. */
+    public function upload(Request $request): RedirectResponse
+    {
+        $this->ensureManager($this->roles($request));
+
+        $data = $request->validate([
+            'file' => ['required', 'file', 'mimes:csv,txt,xlsx', 'max:10240'],
+        ], [
+            'file.mimes' => 'Nur .csv- oder .xlsx-Dateien werden unterstützt.',
+            'file.max' => 'Die Datei darf höchstens 10 MB groß sein.',
+        ]);
+
+        try {
+            $batchId = $this->batches->createFromUpload($data['file'], $this->sub($request));
+        } catch (RuntimeException $e) {
+            return back()->withErrors(['file' => $e->getMessage()]);
+        }
+
+        return redirect()->route('import.preview', $batchId);
+    }
+
+    /** Vorschau eines Batches: alle Zeilen mit Feldern, Fehlern und Duplikatstatus. */
+    public function preview(Request $request, string $batch): InertiaResponse
+    {
+        $this->ensureManager($this->roles($request));
+
+        $data = $this->batches->find($batch, $this->sub($request));
+
+        if ($data === null) {
+            abort(404);
+        }
+
+        return Inertia::render('Import/Preview', [
+            'batchId' => $batch,
+            'rows' => $data['rows'],
+            'referenceValues' => $this->documentation->currentReferenceValues(),
+        ]);
+    }
+
+    /** Korrigiert einzelne Spalten einer Zeile und validiert sie (inkl. Duplikatstatus aller Zeilen) neu. */
+    public function updateRow(Request $request, string $batch, int $row): RedirectResponse
+    {
+        $this->ensureManager($this->roles($request));
+
+        $corrections = array_map('strval', $request->only(ImportTemplateService::COLUMNS));
+
+        $data = $this->batches->updateRow($batch, $this->sub($request), $row, $corrections);
+
+        if ($data === null) {
+            abort(404);
+        }
+
+        return back();
+    }
+
+    /** Trifft die bewusste Entscheidung ("trotzdem importieren"/"überspringen") für eine Zeile mit Duplikatwarnung. */
+    public function decideRow(Request $request, string $batch, int $row): RedirectResponse
+    {
+        $this->ensureManager($this->roles($request));
+
+        $validated = $request->validate([
+            'decision' => ['required', 'in:'.ImportBatchService::DECISION_IMPORT_ANYWAY.','.ImportBatchService::DECISION_SKIP],
+        ]);
+
+        $data = $this->batches->decideRow($batch, $this->sub($request), $row, $validated['decision']);
+
+        if ($data === null) {
+            abort(404);
+        }
+
+        return back();
+    }
+
+    /** Führt den Import aus (zeilenweiser Teilimport) und verwirft den Batch anschließend. */
+    public function confirm(Request $request, string $batch): RedirectResponse
+    {
+        $this->ensureManager($this->roles($request));
+
+        $result = $this->batches->confirm($batch, $this->sub($request));
+
+        if ($result === null) {
+            abort(404);
+        }
+
+        return redirect()->route('import.index')->with('import_result', $result);
+    }
+
+    /** Verwirft einen Batch ohne Import (Abbruch durch die Verwaltungsrolle). */
+    public function cancel(Request $request, string $batch): RedirectResponse
+    {
+        $this->ensureManager($this->roles($request));
+
+        $this->batches->discard($batch, $this->sub($request));
+
+        return redirect()->route('import.index');
     }
 }
