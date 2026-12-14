@@ -71,4 +71,7 @@ Route::prefix('update')->name('update.')->group(function () {
     Route::post('/migrations/run', [UpdateController::class, 'runPendingMigrations'])->name('migrations.run');
     Route::post('/maintenance/enable', [UpdateController::class, 'enableMaintenanceMode'])->name('maintenance.enable');
     Route::post('/maintenance/disable', [UpdateController::class, 'disableMaintenanceMode'])->name('maintenance.disable');
+    Route::post('/paket', [UpdateController::class, 'uploadPackage'])->name('package.upload');
+    Route::get('/sicherung', [UpdateController::class, 'downloadBackup'])->name('backup.download');
+    Route::post('/wiederherstellung', [UpdateController::class, 'restoreBackup'])->name('backup.restore');
 });

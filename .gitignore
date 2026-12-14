@@ -44,6 +44,5 @@ backups/
 *.pem
 *.key
 
-
-# Build's
-/dist
+# Versehentlich committetes Release-Build-Verzeichnis (siehe docs/DECISIONS.md, 2026-12-14)
+/dist/

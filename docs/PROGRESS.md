@@ -976,6 +976,100 @@ ROADMAP.md endet bei M08).
 | Unterfeature | Status | Datum | Hinweise |
 |---|---|---|---|
 | Update-Assistent Grundgerüst (Geheimnis, ausstehende Migrationen, Wartungsmodus, Systemprotokoll) | implementiert | 2026-12-13 | Siehe Details unten. |
+| Signierte Release-Pakete einspielen | getestet | 2026-12-14 | Branch `feature/m08-backup-restore-signatur`, PR [#39](https://github.com/VDBS-e-V/MethodenMatrix/pull/39). Siehe Details unten. Keine neue Composer-/npm-Abhängigkeit (libsodium ist seit PHP 7.2 Kernbestandteil). Lokale Verifikation: `php -l` fehlerfrei; Packagist weiterhin blockiert, PHPUnit/Larastan/Pint nicht lokal ausführbar. **Vollständig grüner CI-Lauf bestätigt** (Commit `4c199b2`, [49255038589](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49255038589)) nach einer Korrekturrunde (zwei Pint-Befunde: leerer Konstruktor-Body nicht auf eine Zeile kollabiert, überflüssige Leerzeile vor Codeanfang - keine der echten Vermutungen zu `!`-Operator-Spacing, die sich in der Diagnose als falsche Fährte erwiesen). Noch **nicht** als `freigegeben` (Review/Merge durch den Projektverantwortlichen steht aus). |
+
+### Signierte Release-Pakete einspielen – Details
+
+- Setzt die am 2026-12-13 freigegebene Architektur um (Ed25519/libsodium,
+  öffentlicher Schlüssel in `config/update.php`, privater Schlüssel als
+  GitHub-Actions-Secret `UPDATE_SIGNING_PRIVATE_KEY`, laut
+  Projektverantwortlichem bereits hinterlegt).
+- Release-Workflow (`.github/workflows/release.yml`): neuer Schritt
+  "Release-Paket signieren" ruft `scripts/release/sign-package.php` auf,
+  erzeugt `dist/methodenmatrix-<Version>.zip.sig` (Base64-Signatur) und
+  veröffentlicht sie zusammen mit ZIP und Prüfsumme im GitHub-Release.
+  `sodium`-PHP-Erweiterung in `release.yml` und `ci.yml` ergänzt.
+- `App\Support\Update\PackageVerifier`: prüft eine hochgeladene Signatur
+  gegen `config('update.signing_public_key')`
+  (`sodium_crypto_sign_verify_detached`).
+- `App\Support\Update\PackageInstaller`: entpackt ein bereits
+  signaturgeprüftes Paket in ein Staging-Verzeichnis (mit
+  Zip-Slip-Schutz), übernimmt die in `build-release.sh` enthaltenen
+  Verzeichnisse/Dateien per Kopie (lässt `storage/`/`.env` unberührt),
+  führt `migrate --force` aus. `App\Support\Update\MaintenanceMode`
+  (Refactoring aus dem bisherigen Controller-Code) aktiviert den
+  Wartungsmodus vor jedem Schritt und deaktiviert ihn nur nach
+  vollständigem Erfolg.
+- `UpdateController::uploadPackage()` (`POST /update/paket`): Upload von
+  ZIP + separater `.sig`-Datei; bei ungültiger Signatur wird nichts
+  entpackt/verändert; Fehlermeldungen und Erfolg werden über die
+  Dashboard-Flash-Nachrichten `update.package_error`/
+  `update.package_success` angezeigt.
+- Wiederanlauf-Entscheidung (O15, siehe DECISIONS.md): kein
+  automatischer Rollback bereits kopierter Dateien; bei jedem Fehler
+  bleibt der Wartungsmodus aktiv, das Staging-Verzeichnis bleibt zur
+  manuellen Prüfung erhalten, der Administrator wird auf die letzte
+  Datensicherung verwiesen.
+- Tests: `tests/Feature/Update/PackageVerifierTest.php` (gültige/
+  manipulierte/fremde/formal ungültige Signatur), `tests/Feature/Update/
+  PackageInstallerTest.php` (erfolgreicher Austausch gegen ein
+  temporäres Zielverzeichnis inkl. "vorhandene fremde Dateien bleiben
+  erhalten", fehlendes eindeutiges Wurzelverzeichnis, Zip-Slip-Ablehnung
+  - jeweils mit Prüfung, dass der Wartungsmodus bei Fehlschlag aktiv
+  bleibt), `tests/Feature/Update/PackageUploadTest.php`
+  (Sitzungserfordernis, ungültige Signatur installiert nichts, gültige
+  Signatur installiert erfolgreich - Zielverzeichnis über
+  `config('update.install_target_path')` auf ein temporäres Verzeichnis
+  umgelenkt, niemals auf den echten Checkout).
+
+| Manuelle Datensicherung und Wiederherstellung | getestet | 2026-12-14 | Branch `feature/m08-backup-restore`, PR [#40](https://github.com/VDBS-e-V/MethodenMatrix/pull/40). Siehe Details unten. Keine neue Composer-/npm-Abhängigkeit. Lokale Verifikation: `php -l` fehlerfrei; Packagist weiterhin blockiert, PHPUnit/Larastan/Pint nicht lokal ausführbar. **Vollständig grüner CI-Lauf im ersten Anlauf** (Commit `88a2297`, alle drei Jobs bestanden, inkl. neuer Tests für Sicherung/Wiederherstellung). Noch **nicht** als `freigegeben` (Review/Merge durch den Projektverantwortlichen steht aus). |
+
+### Manuelle Datensicherung und Wiederherstellung – Details
+
+- Setzt die am 2026-12-14 freigegebene Architektur um (eine ZIP-Datei
+  aus DB-Dump + Anhängen, Restore über den Assistenten).
+- `App\Support\Backup\BackupTables::ORDERED`: feste, nach
+  Fremdschlüssel-Abhängigkeiten geordnete Liste aller fachlichen
+  Tabellen (schließt `migrations`/`sessions` bewusst aus).
+- `App\Support\Backup\BackupService::create()`: exportiert alle Zeilen
+  dieser Tabellen als `database.json` (kein SQL-Dump, kein
+  `mysqldump` - funktioniert identisch gegen MySQL und SQLite) plus
+  `manifest.json` (Version, Zeitstempel) plus `attachments/` (1:1-Kopie
+  von `storage/app/protected`) in einer einzigen ZIP-Datei.
+- `BackupService::restore()`: leert die Zieltabellen (`TRUNCATE` mit
+  vorübergehend deaktivierten Fremdschlüsselprüfungen) und fügt die
+  gesicherten Zeilen wieder ein - führt dabei kein SQL aus der
+  Sicherungsdatei selbst aus. Ersetzt `storage/app/protected`
+  vollständig durch den Inhalt von `attachments/`. Versionsunterschied
+  zwischen Sicherung und laufender Installation ist nur eine
+  protokollierte Warnung, kein Abbruch.
+- Wiederanlauf-Verhalten identisch zu den signierten Release-Paketen:
+  Wartungsmodus (`App\Support\Update\MaintenanceMode`) aktiv vor jedem
+  Schritt, bleibt bei jedem Fehler bestehen, kein automatischer
+  Rollback (siehe DECISIONS.md).
+- `UpdateController::downloadBackup()` (`GET /update/sicherung`):
+  erzeugt bei jedem Aufruf eine frische Sicherung und liefert sie
+  direkt aus (Datei wird nach dem Senden gelöscht).
+  `UpdateController::restoreBackup()` (`POST /update/wiederherstellung`):
+  Upload einer Sicherungsdatei, Browser-Bestätigung
+  (`window.confirm`) vor dem Absenden, da destruktiv und nicht
+  rückgängig zu machen.
+- Tests: `tests/Feature/Update/BackupServiceTest.php` (Sicherung
+  enthält alle Tabellenzeilen inkl. historischer MethodVersion-Stände
+  und Anhänge, Wiederherstellung reproduziert exakt den gesicherten
+  Stand, `sessions`/`migrations` nie Teil der Sicherung, ungültige/
+  unvollständige Sicherungsdatei schlägt kontrolliert fehl und lässt
+  den Wartungsmodus aktiv, keine Zeilenduplikate nach Wiederherstellung),
+  `tests/Feature/Update/BackupRestoreUploadTest.php` (Sitzungserfordernis
+  für beide Routen, Download liefert eine ZIP-Datei, Wiederherstellung
+  ersetzt vorhandene Daten vollständig und protokolliert den Erfolg).
+
+**Nächster Schritt:** M08 ist mit den beiden Unterfeatures (signierte
+Release-Pakete, Datensicherung/Wiederherstellung) inhaltlich
+vollständig für den technisch umsetzbaren Teil. Verbleibend:
+technische Systemübersicht (erweitert), Kurzhilfe/Installations-/
+Betriebs-/Entwicklerdoku, Datenschutzverweise - danach reale STRATO-/
+SSO-Praxistests und 1.0.0-Freigabe durch den Projektverantwortlichen.
 
 ### Update-Assistent Grundgerüst – Details
 
