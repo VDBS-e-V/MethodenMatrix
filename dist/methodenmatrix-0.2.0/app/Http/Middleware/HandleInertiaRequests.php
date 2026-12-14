@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Modules\Auth\Support\RoleAuthorizer;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -23,14 +24,40 @@ class HandleInertiaRequests extends Middleware
     /**
      * Define the props that are shared by default.
      *
-     * Rollen/Qualifikationen aus dem Portal werden hier ab M02 ergaenzt
-     * (siehe SSO_CONTRACT.md: "pro geschuetzter Backend-Anfrage aktuell
-     * abrufen, kein anfrageuebergreifender Berechtigungs-Cache").
+     * `auth.user`: die von RequiresPortalSession frisch geprüften Angaben
+     * (`$request->attributes->get('portal_user')`) – nur auf Routen
+     * gesetzt, die diese Middleware durchlaufen haben; auf der
+     * öffentlichen Seite bleibt es `null` (F-01: unangemeldet keine
+     * Methodeninhalte, aber auch kein falscher "angemeldet"-Zustand in
+     * der Navigation). Bewusst ein Request-Attribut statt Session, damit
+     * kein anfrageübergreifender Berechtigungs-Cache entsteht
+     * (SSO_CONTRACT.md) – dieser Share liest nur das, was die Middleware
+     * für genau diese Anfrage bereits geprüft hat.
+     *
+     * Als Closure (nicht eager berechnet): diese Middleware läuft über die
+     * globale "web"-Gruppe, also *vor* der routenspezifischen
+     * RequiresPortalSession – das `portal_user`-Attribut existiert zum
+     * Zeitpunkt von share() also noch gar nicht. Inertia löst Closures
+     * erst beim tatsächlichen Rendern der Antwort auf (in Inertia::render()
+     * im Controller, nachdem die gesamte Middleware-Kette inkl.
+     * RequiresPortalSession bereits durchlaufen ist) – ohne die Closure
+     * wäre `auth.user` immer `null`, unabhängig vom Anmeldestatus
+     * (Regression, siehe tests/Feature/Auth/LoginTest.php).
      *
      * `status` (M03): einzeilige Erfolgs-/Hinweismeldung aus
      * `back()->with('status', ...)`, z. B. "Entwurf gespeichert." oder der
      * Sperren-Konflikthinweis in MethodController::update(). `errors`
      * selbst wird bereits von Inertia\Middleware::share() bereitgestellt.
+     *
+     * `auth.user.canManage` (M04): abgeleitet aus `RoleAuthorizer::contentAccess()`,
+     * damit die Navigation Verwaltungs-Links (z. B. Referenzdaten) nur für
+     * Verwaltungsrollen zeigt, ohne die Rollenlogik ein zweites Mal in JS
+     * nachzubilden.
+     *
+     * `auth_error` (M02): Fehlermeldung aus den `with('auth_error', ...)`-
+     * Flashes in AuthController/RequiresPortalSession (z. B. "Sitzung
+     * abgelaufen", "Anmeldung abgebrochen") – ohne diesen Share blieben
+     * diese Meldungen unsichtbar, da nur `errors` automatisch geteilt wird.
      *
      * @return array<string, mixed>
      */
@@ -39,9 +66,29 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'auth' => [
-                'user' => null, // ersetzt in M02 durch Portal-Identität
+                'user' => function () use ($request) {
+                    /** @var array<string, mixed>|null $portalUser */
+                    $portalUser = $request->attributes->get('portal_user');
+
+                    if ($portalUser === null) {
+                        return null;
+                    }
+
+                    $roles = array_values(array_filter((array) ($portalUser['roles'] ?? []), 'is_string'));
+
+                    return [
+                        'name' => is_string($portalUser['name'] ?? null) ? $portalUser['name'] : null,
+                        'roles' => $roles,
+                        // M04: zentrale Verwaltungsseiten (Phasen/Sozialformen) nur
+                        // für Verwaltungsrollen in der Navigation verlinken; dieselbe
+                        // Rollenlogik wie serverseitig (RoleAuthorizer), nicht separat
+                        // in JS nachgebildet – vermeidet abweichende Mappings.
+                        'canManage' => RoleAuthorizer::contentAccess($roles) === RoleAuthorizer::ACCESS_MANAGE,
+                    ];
+                },
             ],
             'status' => fn () => $request->session()->get('status'),
+            'auth_error' => fn () => $request->session()->get('auth_error'),
         ];
     }
 }

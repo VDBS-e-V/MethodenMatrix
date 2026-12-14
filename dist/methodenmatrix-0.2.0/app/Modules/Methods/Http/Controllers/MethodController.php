@@ -3,13 +3,16 @@
 namespace App\Modules\Methods\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Auth\Support\InteractsWithPortalUser;
 use App\Modules\Auth\Support\RoleAuthorizer;
 use App\Modules\Methods\Exceptions\ForeignDraftException;
 use App\Modules\Methods\Exceptions\LockConflictException;
 use App\Modules\Methods\Models\Method;
 use App\Modules\Methods\Models\MethodVersion;
+use App\Modules\Methods\Models\MethodVersionAttachment;
 use App\Modules\Methods\Services\MethodLifecycleService;
 use App\Modules\Methods\Services\MethodLockService;
+use App\Modules\Methods\Support\InteractsWithDraftOwnership;
 use App\Modules\ReferenceData\Models\Phase;
 use App\Modules\ReferenceData\Models\SocialForm;
 use Illuminate\Http\JsonResponse;
@@ -32,6 +35,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class MethodController extends Controller
 {
+    use InteractsWithDraftOwnership;
+    use InteractsWithPortalUser;
+
     public function __construct(
         private readonly MethodLifecycleService $lifecycle,
         private readonly MethodLockService $locks,
@@ -92,7 +98,7 @@ class MethodController extends Controller
 
     public function show(Request $request, Method $method): Response
     {
-        $method->loadMissing('published.phase', 'published.socialForms');
+        $method->loadMissing('published.phase', 'published.socialForms', 'published.attachments');
 
         if ($method->published === null) {
             abort(404);
@@ -330,33 +336,12 @@ class MethodController extends Controller
         return redirect()->route('methods.index');
     }
 
-    private function ownedDraftOrAbort(Method $method, string $sub, array $roles): MethodVersion
-    {
-        $draft = $method->versions()->where('status', MethodVersion::STATUS_DRAFT)->first();
-
-        if ($draft === null) {
-            abort(404);
-        }
-
-        if ($draft->created_by !== $sub && ! RoleAuthorizer::canManageForeignDrafts($roles)) {
-            abort(404);
-        }
-
-        return $draft;
-    }
-
-    private function ensureManager(array $roles): void
-    {
-        if (RoleAuthorizer::contentAccess($roles) !== RoleAuthorizer::ACCESS_MANAGE) {
-            abort(403);
-        }
-    }
-
     /** @return array<string, mixed> */
     private function presentVersion(MethodVersion $version, Method $method, ?string $lockToken = null): array
     {
         return [
             'methodId' => $method->id,
+            'versionId' => $version->id,
             'status' => $version->status,
             'title' => $version->title,
             'materialHtml' => $version->material_html,
@@ -373,21 +358,18 @@ class MethodController extends Controller
             'socialFormNames' => $version->socialForms()->pluck('social_forms.name'),
             'lockToken' => $lockToken,
             'lockExpiresAt' => $version->lock_expires_at?->toIso8601String(),
+            'attachments' => $version->attachments->map(fn (MethodVersionAttachment $attachment) => [
+                'id' => $attachment->id,
+                'displayName' => $attachment->display_name,
+                'originalFilename' => $attachment->original_filename,
+                'sizeBytes' => $attachment->size_bytes,
+                'extension' => $attachment->extension,
+                'downloadUrl' => route('methods.attachments.download', [
+                    'method' => $method,
+                    'version' => $version,
+                    'attachment' => $attachment,
+                ]),
+            ])->values(),
         ];
-    }
-
-    /** @return list<string> */
-    private function roles(Request $request): array
-    {
-        $portalUser = $request->attributes->get('portal_user', []);
-
-        return array_values(array_filter((array) ($portalUser['roles'] ?? []), 'is_string'));
-    }
-
-    private function sub(Request $request): string
-    {
-        $portalUser = $request->attributes->get('portal_user', []);
-
-        return (string) ($portalUser['sub'] ?? '');
     }
 }

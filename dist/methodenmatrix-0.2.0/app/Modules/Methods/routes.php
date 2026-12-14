@@ -1,7 +1,9 @@
 <?php
 
 use App\Modules\Auth\Http\Middleware\RequiresPortalSession;
+use App\Modules\Methods\Http\Controllers\MethodAttachmentController;
 use App\Modules\Methods\Http\Controllers\MethodController;
+use App\Modules\Methods\Http\Controllers\MethodPdfController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -38,4 +40,19 @@ Route::middleware(['web', RequiresPortalSession::class])->name('methods.')->grou
     Route::post('/methoden/{method}/wiederherstellen', [MethodController::class, 'unarchive'])->name('unarchive');
     Route::delete('/methoden/{method}', [MethodController::class, 'destroy'])->name('destroy');
     Route::post('/methoden/{method}/historie/{version}/wiederherstellen', [MethodController::class, 'restoreHistorical'])->name('restore-historical');
+
+    // F-07 Anhaenge (M06): Upload/Umbenennen/Entfernen nur auf dem
+    // aktiven Entwurf (MethodAttachmentController-Docblock); Download
+    // fuer jeden erreichbaren Stand ueber einen Routenparameter
+    // {version}, analog zu methods.image.
+    Route::post('/methoden/{method}/entwurf/anhaenge', [MethodAttachmentController::class, 'store'])->name('attachments.store');
+    Route::patch('/methoden/{method}/entwurf/anhaenge/{attachment}', [MethodAttachmentController::class, 'update'])->name('attachments.update');
+    Route::delete('/methoden/{method}/entwurf/anhaenge/{attachment}', [MethodAttachmentController::class, 'destroy'])->name('attachments.destroy');
+    Route::get('/methoden/{method}/staende/{version}/anhaenge/{attachment}', [MethodAttachmentController::class, 'download'])->name('attachments.download');
+
+    // F-06 PDF (M06): statischer Pfad vor {method}/bearbeiten-Stil-Routen
+    // ist hier nicht relevant (beide Pfade sind bereits eindeutig
+    // statisch unter /methoden/{method}/...).
+    Route::get('/methoden/{method}/pdf', [MethodPdfController::class, 'published'])->name('pdf');
+    Route::get('/methoden/{method}/entwurf/pdf-vorschau', [MethodPdfController::class, 'draftPreview'])->name('pdf.draft-preview');
 });

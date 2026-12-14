@@ -43,3 +43,7 @@ Thumbs.db
 backups/
 *.pem
 *.key
+
+
+# Build's
+/dist
