@@ -959,7 +959,7 @@ Wiederherstellung, erweiterte Systemübersicht, Kurzhilfe/Dokumentation,
 Abschlusstests) gemäß dem mit dem Projektverantwortlichen abgestimmten
 Entwicklungsplan.
 
-## M08 – Betriebsbereitschaft | in Arbeit
+## M08 – Betriebsbereitschaft | zur Abnahme
 
 Umfang laut ROADMAP.md: Browser-Update-Assistent (signierte Pakete,
 Versions-/Integritätsprüfung, Wartungsmodus, Fehler-/Wiederanlauf,
@@ -976,7 +976,7 @@ ROADMAP.md endet bei M08).
 | Unterfeature | Status | Datum | Hinweise |
 |---|---|---|---|
 | Update-Assistent Grundgerüst (Geheimnis, ausstehende Migrationen, Wartungsmodus, Systemprotokoll) | implementiert | 2026-12-13 | Siehe Details unten. |
-| Signierte Release-Pakete einspielen | getestet | 2026-12-14 | Branch `feature/m08-backup-restore-signatur`, PR [#39](https://github.com/VDBS-e-V/MethodenMatrix/pull/39). Siehe Details unten. Keine neue Composer-/npm-Abhängigkeit (libsodium ist seit PHP 7.2 Kernbestandteil). Lokale Verifikation: `php -l` fehlerfrei; Packagist weiterhin blockiert, PHPUnit/Larastan/Pint nicht lokal ausführbar. **Vollständig grüner CI-Lauf bestätigt** (Commit `4c199b2`, [49255038589](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49255038589)) nach einer Korrekturrunde (zwei Pint-Befunde: leerer Konstruktor-Body nicht auf eine Zeile kollabiert, überflüssige Leerzeile vor Codeanfang - keine der echten Vermutungen zu `!`-Operator-Spacing, die sich in der Diagnose als falsche Fährte erwiesen). Noch **nicht** als `freigegeben` (Review/Merge durch den Projektverantwortlichen steht aus). |
+| Signierte Release-Pakete einspielen | getestet | 2026-12-14 | Branch `feature/m08-backup-restore-signatur`, PR [#39](https://github.com/VDBS-e-V/MethodenMatrix/pull/39), **gemergt** (`f3167c4`). Siehe Details unten. Keine neue Composer-/npm-Abhängigkeit (libsodium ist seit PHP 7.2 Kernbestandteil). Lokale Verifikation: `php -l` fehlerfrei; Packagist weiterhin blockiert, PHPUnit/Larastan/Pint nicht lokal ausführbar. **Vollständig grüner CI-Lauf bestätigt** (Commit `4c199b2`, [49255038589](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/49255038589)) nach einer Korrekturrunde (zwei Pint-Befunde: leerer Konstruktor-Body nicht auf eine Zeile kollabiert, überflüssige Leerzeile vor Codeanfang - keine der echten Vermutungen zu `!`-Operator-Spacing, die sich in der Diagnose als falsche Fährte erwiesen). |
 
 ### Signierte Release-Pakete einspielen – Details
 
@@ -1022,8 +1022,8 @@ ROADMAP.md endet bei M08).
   `config('update.install_target_path')` auf ein temporäres Verzeichnis
   umgelenkt, niemals auf den echten Checkout).
 
-| Manuelle Datensicherung und Wiederherstellung | getestet | 2026-12-14 | Branch `feature/m08-backup-restore`, PR [#40](https://github.com/VDBS-e-V/MethodenMatrix/pull/40). Siehe Details unten. Keine neue Composer-/npm-Abhängigkeit. Lokale Verifikation: `php -l` fehlerfrei; Packagist weiterhin blockiert, PHPUnit/Larastan/Pint nicht lokal ausführbar. **Vollständig grüner CI-Lauf im ersten Anlauf** (Commit `88a2297`, alle drei Jobs bestanden, inkl. neuer Tests für Sicherung/Wiederherstellung). Noch **nicht** als `freigegeben` (Review/Merge durch den Projektverantwortlichen steht aus). |
-| Technische Systemübersicht (erweitert), Kurzhilfe, Installations-/Betriebs-/Entwicklerdoku, Datenschutzverweise | implementiert | 2026-12-14 | Branch `feature/m08-dokumentation`. Siehe Details unten. |
+| Manuelle Datensicherung und Wiederherstellung | getestet | 2026-12-14 | Branch `feature/m08-backup-restore`, PR [#40](https://github.com/VDBS-e-V/MethodenMatrix/pull/40), **gemergt** (`4b6a3c9`). Siehe Details unten. Keine neue Composer-/npm-Abhängigkeit. Lokale Verifikation: `php -l` fehlerfrei; Packagist weiterhin blockiert, PHPUnit/Larastan/Pint nicht lokal ausführbar. **Vollständig grüner CI-Lauf im ersten Anlauf** (Commit `88a2297`, alle drei Jobs bestanden, inkl. neuer Tests für Sicherung/Wiederherstellung). |
+| Technische Systemübersicht (erweitert), Kurzhilfe, Installations-/Betriebs-/Entwicklerdoku, Datenschutzverweise | getestet | 2026-12-14 | Branch `feature/m08-dokumentation`, PR [#41](https://github.com/VDBS-e-V/MethodenMatrix/pull/41), **gemergt** (`26dc4ed`). Siehe Details unten. |
 
 ### Manuelle Datensicherung und Wiederherstellung – Details
 
@@ -1118,16 +1118,42 @@ ROADMAP.md endet bei M08).
   (`new EnvironmentChecker()` → `new EnvironmentChecker`); per
   temporärem `-v`-Diagnoseflag im CI-Log identifiziert (derselbe sichere
   Weg wie bei den Pint-Befunden der vorherigen beiden Unterfeatures),
-  Flag danach wieder zurückgenommen. Noch **nicht** als `freigegeben`
-  (Review/Merge durch den Projektverantwortlichen steht aus).
+  Flag danach wieder zurückgenommen.
 
-**Nächster Schritt:** Damit ist M08 inhaltlich vollständig für den
-technisch umsetzbaren Teil. Verbleibend: reale STRATO-/SSO-Praxistests,
-kleine Praxistestgruppe, abschließende Freigabe und 1.0.0-Release durch
-den Projektverantwortlichen (erfordert dessen Infrastruktur/Beteiligung,
-nicht autonom durch den Agenten durchführbar). Die echte
-`PRIVACY_POLICY_URL` muss vor dieser Freigabe noch in der
-Produktivkonfiguration gesetzt werden.
+### M08 – Status zur Abnahme (Stand 2026-12-15)
+
+Alle drei Unterfeatures des technisch umsetzbaren M08-Umfangs sind
+implementiert, automatisiert verifiziert (CI durchgehend grün) und
+gemergt. **M08 wird hiermit zur Abnahme durch den Projektverantwortlichen
+vorgelegt**, siehe AGENTS.md ("Nach jedem Meilenstein: Testpaket,
+Testbericht, Commit/PR und bekannte Einschränkungen vorlegen. Erst nach
+persönlicher Freigabe des Projektverantwortlichen weiterarbeiten.").
+
+Im Anschluss an M08 wurden auf ausdrücklichen Wunsch bereits zwei weitere,
+in sich abgeschlossene Arbeitspakete umgesetzt (siehe unten: "Nach M08"
+und "Paket D") – diese ändern nichts am M08-Funktionsumfang selbst und
+stehen der Abnahme nicht im Weg.
+
+**Pull Requests dieses Meilensteins:**
+[#39](https://github.com/VDBS-e-V/MethodenMatrix/pull/39) (signierte Release-Pakete einspielen),
+[#40](https://github.com/VDBS-e-V/MethodenMatrix/pull/40) (manuelle Datensicherung/Wiederherstellung),
+[#41](https://github.com/VDBS-e-V/MethodenMatrix/pull/41) (Systemübersicht, Kurzhilfe, Doku, Datenschutzverweise).
+Alle drei PRs einzeln CI-grün und gemergt.
+
+**Bekannte Einschränkungen:**
+
+- **Reale STRATO-/SSO-Praxistests stehen aus** (ROADMAP.md M08: "STRATO-Installation/Update/Restore real testen, SSO-Integrationsabnahme, kleine Praxistestgruppe"). Das ist laut ROADMAP.md ausdrücklich Teil der M08-Abnahme selbst, erfordert aber echten Hosting-/Portal-Zugang und ist daher nicht durch den Agenten durchführbar.
+- **`PRIVACY_POLICY_URL`** (`.env`, `config/legal.php`) muss in der echten Produktivkonfiguration gesetzt werden, bevor der Datenschutzlink im Footer sichtbar wird; der Projektverantwortliche hat bestätigt, dass eine echte Datenschutzerklärung existiert und die URL nachliefert (siehe DECISIONS.md, 2026-12-14).
+- **`UPDATE_SIGNING_PRIVATE_KEY`** (GitHub-Actions-Secret für signierte Release-Pakete) wurde laut Projektverantwortlichem bereits hinterlegt – nicht durch den Agenten verifizierbar (Secrets sind für den Agenten nicht einsehbar).
+- Wie bei allen vorherigen Meilensteinen: GitHub meldet weiterhin Dependabot-Funde (aktuell 11, davon 8 JS-seitig geprüft – siehe "Paket D (Dependabot-Bereinigung, JS)" unten, 3 vermutlich PHP-seitig und für den Agenten mangels Composer-/Dependabot-API-Zugriff nicht einsehbar).
+- Kein automatischer Rollback bei abgebrochenem Update/Restore (bewusste, dokumentierte Entscheidung, siehe O15/DECISIONS.md) – der Wartungsmodus bleibt aktiv, Administration wird auf die letzte Datensicherung verwiesen.
+- 30 ältere Feature-Branches auf dem Remote sind nach Merge nicht gelöscht (Löschung über die Branch-Refs-API ist für den Agenten proxy-blockiert) – rein kosmetisch, ohne Funktionsauswirkung; manuelle Bereinigung durch den Projektverantwortlichen möglich.
+
+**Noch kein VERSION-/Tag-Bump:** `VERSION` steht weiterhin auf `0.2.0`
+(letzter Tag `v0.2.0`). Ein Versionssprung auf `1.0.0-rc.1`/`1.0.0` ist
+laut ROADMAP.md erst nach vollständiger Abnahme sinnvoll und erfolgt
+ausschließlich über den "Release"-Workflow nach persönlicher Freigabe
+(siehe CLAUDE.md/AGENTS.md) – kein eigenständiger Agentenschritt.
 
 ### Update-Assistent Grundgerüst – Details
 
