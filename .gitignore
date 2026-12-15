@@ -46,3 +46,10 @@ backups/
 
 # Versehentlich committetes Release-Build-Verzeichnis (siehe docs/DECISIONS.md, 2026-12-14)
 /dist/
+
+# Versehentlich committetete leere Datei ohne erkennbaren Zweck (siehe
+# docs/DECISIONS.md, 2026-12-15) - beide kamen über einen direkten
+# Web-Upload auf main zurück, nachdem PR #38 sie bereits einmal entfernt
+# hatte; diesmal zusätzlich per .gitignore gegen erneutes versehentliches
+# Hinzufügen abgesichert.
+/docker
