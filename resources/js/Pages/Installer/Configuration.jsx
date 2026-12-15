@@ -1,5 +1,9 @@
 import { Head, useForm } from '@inertiajs/react';
 import InstallerLayout from '@/Layouts/InstallerLayout';
+import Input from '@/Components/Forms/Input';
+import Checkbox from '@/Components/Forms/Checkbox';
+import PasswordInput from '@/Components/Forms/PasswordInput';
+import Button from '@/Components/Forms/Button';
 
 /**
  * Schritt 3: Anwendungs-URL und Datenbankverbindung (M01.4). Die
@@ -37,25 +41,23 @@ export default function Configuration({ defaults, error }) {
                 <fieldset className="space-y-4">
                     <legend className="text-sm font-semibold text-gray-800">Anwendung</legend>
 
-                    <Field label="Anwendungs-URL" error={errors.app_url}>
-                        <input
-                            type="url"
-                            value={data.app_url}
-                            onChange={(e) => setData('app_url', e.target.value)}
-                            placeholder="https://methodenmatrix.beispiel-verein.de"
-                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand focus:ring-brand"
-                        />
-                    </Field>
+                    <Input
+                        name="app_url"
+                        id="field-app-url"
+                        label="Anwendungs-URL"
+                        type="url"
+                        value={data.app_url}
+                        onChange={(e) => setData('app_url', e.target.value)}
+                        placeholder="https://methodenmatrix.beispiel-verein.de"
+                        error={errors.app_url}
+                    />
 
-                    <label className="flex items-center gap-2 text-sm text-gray-700">
-                        <input
-                            type="checkbox"
-                            checked={data.production}
-                            onChange={(e) => setData('production', e.target.checked)}
-                            className="rounded border-gray-300 text-brand focus:ring-brand"
-                        />
-                        Produktivmodus (deaktiviert Debug-Ausgaben)
-                    </label>
+                    <Checkbox
+                        id="field-production"
+                        label="Produktivmodus (deaktiviert Debug-Ausgaben)"
+                        checked={data.production}
+                        onChange={(e) => setData('production', e.target.checked)}
+                    />
                 </fieldset>
 
                 <fieldset className="space-y-4">
@@ -63,72 +65,59 @@ export default function Configuration({ defaults, error }) {
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                         <div className="sm:col-span-2">
-                            <Field label="Host" error={errors.db_host}>
-                                <input
-                                    type="text"
-                                    value={data.db_host}
-                                    onChange={(e) => setData('db_host', e.target.value)}
-                                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand focus:ring-brand"
-                                />
-                            </Field>
-                        </div>
-                        <Field label="Port" error={errors.db_port}>
-                            <input
-                                type="number"
-                                value={data.db_port}
-                                onChange={(e) => setData('db_port', e.target.value)}
-                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand focus:ring-brand"
+                            <Input
+                                name="db_host"
+                                id="field-db-host"
+                                label="Host"
+                                value={data.db_host}
+                                onChange={(e) => setData('db_host', e.target.value)}
+                                error={errors.db_host}
                             />
-                        </Field>
+                        </div>
+                        <Input
+                            name="db_port"
+                            id="field-db-port"
+                            label="Port"
+                            type="number"
+                            value={data.db_port}
+                            onChange={(e) => setData('db_port', e.target.value)}
+                            error={errors.db_port}
+                        />
                     </div>
 
-                    <Field label="Datenbankname" error={errors.db_database}>
-                        <input
-                            type="text"
-                            value={data.db_database}
-                            onChange={(e) => setData('db_database', e.target.value)}
-                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand focus:ring-brand"
-                        />
-                    </Field>
+                    <Input
+                        name="db_database"
+                        id="field-db-database"
+                        label="Datenbankname"
+                        value={data.db_database}
+                        onChange={(e) => setData('db_database', e.target.value)}
+                        error={errors.db_database}
+                    />
 
-                    <Field label="Benutzername" error={errors.db_username}>
-                        <input
-                            type="text"
-                            value={data.db_username}
-                            onChange={(e) => setData('db_username', e.target.value)}
-                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand focus:ring-brand"
-                        />
-                    </Field>
+                    <Input
+                        name="db_username"
+                        id="field-db-username"
+                        label="Benutzername"
+                        value={data.db_username}
+                        onChange={(e) => setData('db_username', e.target.value)}
+                        error={errors.db_username}
+                    />
 
-                    <Field label="Passwort" error={errors.db_password}>
-                        <input
-                            type="password"
-                            autoComplete="new-password"
-                            value={data.db_password}
-                            onChange={(e) => setData('db_password', e.target.value)}
-                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand focus:ring-brand"
-                        />
-                    </Field>
+                    <PasswordInput
+                        name="db_password"
+                        id="field-db-password"
+                        label="Passwort"
+                        isNew
+                        value={data.db_password}
+                        onChange={(e) => setData('db_password', e.target.value)}
+                        error={errors.db_password}
+                    />
                 </fieldset>
 
-                <button
-                    type="submit"
-                    disabled={processing}
-                    className="w-full rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-50"
-                >
+                <Button type="submit" variant="primary" full disabled={processing}>
                     Verbindung testen und speichern
-                </button>
+                </Button>
             </form>
         </InstallerLayout>
-    );
-}
-
-function Field({ label, error, children }) {
-    return (
-        <div>
-            <label className="block text-sm font-medium text-gray-700">{label}</label>
-            {children}
-            {error && <p className="mt-1 text-sm text-error">{error}</p>}
-        </div>
     );
 }

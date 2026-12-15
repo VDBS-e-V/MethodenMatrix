@@ -1,6 +1,11 @@
 import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
+import SearchField from '@/Components/Forms/SearchField';
+import Input from '@/Components/Forms/Input';
+import Select from '@/Components/Forms/Select';
+import Checkbox from '@/Components/Forms/Checkbox';
+import Button from '@/Components/Forms/Button';
 
 function durationLabel(result) {
     if (!result.durationMinMinutes) return '–';
@@ -65,108 +70,103 @@ export default function SearchIndex({ filters, results, total, durationBudgets, 
             <Head title="Suche" />
 
             <form onSubmit={apply}>
-                <input
-                    type="text"
+                <SearchField
+                    id="field-search-query"
+                    label="Suchbegriff"
+                    size="l"
+                    buttonLabel="Anwenden"
                     value={form.q}
                     onChange={(event) => setForm({ ...form, q: event.target.value })}
                     placeholder="Suchbegriff (Titel, Material, Durchführung)"
-                    className="w-full rounded border border-gray-300 px-4 py-3 text-lg"
                 />
 
                 <div className="mt-3 flex items-center justify-between">
-                    <button
-                        type="button"
-                        onClick={() => setShowFilters(!showFilters)}
-                        className="text-sm text-gray-700 hover:underline"
-                    >
+                    <Button variant="text" size="s" onClick={() => setShowFilters(!showFilters)}>
                         {showFilters ? 'Filter ausblenden' : 'Erweiterte Suche / Filter'}
-                    </button>
-                    <button type="submit" className="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700">
-                        Anwenden
-                    </button>
+                    </Button>
                 </div>
 
                 {showFilters && (
                     <div className="mt-4 grid gap-6 rounded border border-gray-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
                         <div>
-                            <p className="text-sm font-medium text-gray-900">Phase</p>
+                            <p className="vdbs-fieldset__legend">Phase</p>
                             <div className="mt-2 space-y-1">
                                 {phases.map((phase) => (
-                                    <label key={phase.id} className="flex items-center gap-2 text-sm text-gray-700">
-                                        <input
-                                            type="checkbox"
-                                            checked={form.phaseIds.includes(phase.id)}
-                                            onChange={() => setForm({ ...form, phaseIds: toggleId(form.phaseIds, phase.id) })}
-                                        />
-                                        {phase.name}
-                                    </label>
+                                    <Checkbox
+                                        key={phase.id}
+                                        id={`field-filter-phase-${phase.id}`}
+                                        label={phase.name}
+                                        checked={form.phaseIds.includes(phase.id)}
+                                        onChange={() => setForm({ ...form, phaseIds: toggleId(form.phaseIds, phase.id) })}
+                                    />
                                 ))}
                             </div>
                         </div>
 
                         <div>
-                            <p className="text-sm font-medium text-gray-900">Sozialform</p>
+                            <p className="vdbs-fieldset__legend">Sozialform</p>
                             <div className="mt-2 space-y-1">
                                 {socialForms.map((socialForm) => (
-                                    <label key={socialForm.id} className="flex items-center gap-2 text-sm text-gray-700">
-                                        <input
-                                            type="checkbox"
-                                            checked={form.socialFormIds.includes(socialForm.id)}
-                                            onChange={() => setForm({ ...form, socialFormIds: toggleId(form.socialFormIds, socialForm.id) })}
-                                        />
-                                        {socialForm.name}
-                                    </label>
+                                    <Checkbox
+                                        key={socialForm.id}
+                                        id={`field-filter-social-form-${socialForm.id}`}
+                                        label={socialForm.name}
+                                        checked={form.socialFormIds.includes(socialForm.id)}
+                                        onChange={() => setForm({ ...form, socialFormIds: toggleId(form.socialFormIds, socialForm.id) })}
+                                    />
                                 ))}
                             </div>
                         </div>
 
                         <div>
-                            <p className="text-sm font-medium text-gray-900">Workshop-Reihe</p>
+                            <p className="vdbs-fieldset__legend">Workshop-Reihe</p>
                             <div className="mt-2 space-y-1">
                                 {workshopSeries.map((series) => (
-                                    <label key={series.id} className="flex items-center gap-2 text-sm text-gray-700">
-                                        <input
-                                            type="checkbox"
-                                            checked={form.workshopSeriesIds.includes(series.id)}
-                                            onChange={() => setForm({ ...form, workshopSeriesIds: toggleId(form.workshopSeriesIds, series.id) })}
-                                        />
-                                        {series.name}
-                                    </label>
+                                    <Checkbox
+                                        key={series.id}
+                                        id={`field-filter-workshop-series-${series.id}`}
+                                        label={series.name}
+                                        checked={form.workshopSeriesIds.includes(series.id)}
+                                        onChange={() => setForm({ ...form, workshopSeriesIds: toggleId(form.workshopSeriesIds, series.id) })}
+                                    />
                                 ))}
                             </div>
                         </div>
 
                         <div>
-                            <p className="text-sm font-medium text-gray-900">Zeitbudget</p>
-                            <div className="mt-2 flex flex-wrap gap-2">
-                                <button
-                                    type="button"
+                            <p className="vdbs-fieldset__legend">Zeitbudget</p>
+                            <div className="vdbs-btn-group mt-2">
+                                <Button
+                                    variant={form.durationBudget === '' ? 'primary' : 'secondary'}
+                                    size="s"
                                     onClick={() => setForm({ ...form, durationBudget: '' })}
-                                    className={`rounded px-3 py-1 text-sm ${form.durationBudget === '' ? 'bg-gray-900 text-white' : 'bg-gray-200 text-gray-800'}`}
                                 >
                                     egal
-                                </button>
+                                </Button>
                                 {durationBudgets.map((budget) => (
-                                    <button
+                                    <Button
                                         key={budget}
-                                        type="button"
+                                        variant={form.durationBudget === budget ? 'primary' : 'secondary'}
+                                        size="s"
                                         onClick={() => setForm({ ...form, durationBudget: budget })}
-                                        className={`rounded px-3 py-1 text-sm ${form.durationBudget === budget ? 'bg-gray-900 text-white' : 'bg-gray-200 text-gray-800'}`}
                                     >
                                         {budget} Min.
-                                    </button>
+                                    </Button>
                                 ))}
                             </div>
 
-                            <p className="mt-4 text-sm font-medium text-gray-900">Gruppengröße</p>
-                            <input
-                                type="number"
-                                min="1"
-                                value={form.groupSize}
-                                onChange={(event) => setForm({ ...form, groupSize: event.target.value })}
-                                placeholder="Personenzahl"
-                                className="mt-2 w-full rounded border border-gray-300 px-3 py-2 text-sm"
-                            />
+                            <div className="mt-4">
+                                <Input
+                                    name="group_size"
+                                    id="field-filter-group-size"
+                                    label="Gruppengröße"
+                                    type="number"
+                                    min="1"
+                                    value={form.groupSize}
+                                    onChange={(event) => setForm({ ...form, groupSize: event.target.value })}
+                                    placeholder="Personenzahl"
+                                />
+                            </div>
                         </div>
                     </div>
                 )}
@@ -174,32 +174,40 @@ export default function SearchIndex({ filters, results, total, durationBudgets, 
 
             <div className="mt-6 flex items-center justify-between">
                 <p className="text-sm text-gray-600">{total} {total === 1 ? 'Treffer' : 'Treffer'}</p>
-                <div className="flex items-center gap-4">
-                    <select
+                <div className="flex items-end gap-4">
+                    <Select
+                        name="sort"
+                        id="field-sort"
+                        label="Sortierung"
+                        labelHidden
+                        size="s"
+                        className="mb-0"
+                        options={[
+                            { value: '', label: 'Relevanz' },
+                            { value: 'title', label: 'Titel' },
+                            { value: 'aktualitaet', label: 'Aktualität' },
+                        ]}
                         value={form.sort}
                         onChange={(event) => setForm({ ...form, sort: event.target.value })}
                         onBlur={apply}
-                        className="rounded border border-gray-300 px-2 py-1 text-sm"
-                    >
-                        <option value="">Relevanz</option>
-                        <option value="title">Titel</option>
-                        <option value="aktualitaet">Aktualität</option>
-                    </select>
-                    <div className="flex gap-1 rounded border border-gray-300 p-1 text-sm">
-                        <button
-                            type="button"
+                    />
+                    <div className="vdbs-btn-group">
+                        <Button
+                            variant={view === 'table' ? 'primary' : 'secondary'}
+                            size="s"
+                            aria-pressed={view === 'table'}
                             onClick={() => switchView('table')}
-                            className={`rounded px-3 py-1 ${view === 'table' ? 'bg-gray-900 text-white' : 'text-gray-700'}`}
                         >
                             Tabelle
-                        </button>
-                        <button
-                            type="button"
+                        </Button>
+                        <Button
+                            variant={view === 'cards' ? 'primary' : 'secondary'}
+                            size="s"
+                            aria-pressed={view === 'cards'}
                             onClick={() => switchView('cards')}
-                            className={`rounded px-3 py-1 ${view === 'cards' ? 'bg-gray-900 text-white' : 'text-gray-700'}`}
                         >
                             Karten
-                        </button>
+                        </Button>
                     </div>
                 </div>
             </div>

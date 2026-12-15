@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
+import SearchField from '@/Components/Forms/SearchField';
+import Button from '@/Components/Forms/Button';
 
 // VDBS-Gruppenfarben (Styleguide 9.2, resources/css/vdbs/tokens.css
 // "--color-group-1..6") statt eines frei gewählten Tailwind-Regenbogens
@@ -51,21 +53,21 @@ export default function Dashboard({ name, roles, qualifications, contentAccess, 
                 </h1>
 
                 <form onSubmit={search} className="mt-6 flex items-center gap-2">
-                    <input
-                        type="text"
-                        value={query}
-                        onChange={(event) => setQuery(event.target.value)}
-                        placeholder="Methoden durchsuchen…"
-                        className="w-full rounded border border-gray-300 px-4 py-3 text-lg"
-                    />
-                    <button type="submit" className="rounded bg-gray-900 px-4 py-3 text-sm font-medium text-white hover:bg-gray-700">
-                        Suchen
-                    </button>
+                    <div className="flex-1">
+                        <SearchField
+                            id="field-dashboard-search"
+                            label="Methoden durchsuchen"
+                            size="l"
+                            value={query}
+                            onChange={(event) => setQuery(event.target.value)}
+                            placeholder="Methoden durchsuchen…"
+                        />
+                    </div>
                     <Link
                         href="/suche"
                         title="Erweiterte Suche"
                         aria-label="Erweiterte Suche"
-                        className="rounded border border-gray-300 px-3 py-3 text-sm text-gray-700 hover:bg-gray-100"
+                        className="vdbs-btn vdbs-btn--tertiary vdbs-btn--form-outline vdbs-btn--size-l vdbs-btn--icon-only"
                     >
                         ⚙
                     </Link>
@@ -132,13 +134,9 @@ export default function Dashboard({ name, roles, qualifications, contentAccess, 
                     </div>
                 </dl>
 
-                <button
-                    type="button"
-                    onClick={() => router.post('/logout')}
-                    className="mt-8 rounded bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300"
-                >
+                <Button variant="secondary" className="mt-8" onClick={() => router.post('/logout')}>
                     Abmelden
-                </button>
+                </Button>
             </div>
         </PublicLayout>
     );

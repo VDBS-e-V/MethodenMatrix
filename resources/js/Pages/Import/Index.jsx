@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Head, router, usePage } from '@inertiajs/react';
 import AdminTabs from '@/Components/AdminTabs';
 import PublicLayout from '@/Layouts/PublicLayout';
+import FileInput from '@/Components/Forms/FileInput';
+import Button from '@/Components/Forms/Button';
 
 function ValueList({ title, values }) {
     return (
@@ -91,29 +93,17 @@ export default function ImportIndex({ referenceValues, formatVersion }) {
                 System hinterlegten Phasen, Sozialformen und Workshop-Reihen.
             </p>
 
-            <div className="mt-6 flex flex-wrap gap-3">
-                <a
-                    href="/import/vorlage.xlsx"
-                    className="rounded bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300"
-                >
+            <div className="vdbs-btn-group mt-6">
+                <a href="/import/vorlage.xlsx" className="vdbs-btn vdbs-btn--secondary vdbs-btn--form-solid vdbs-btn--size-m">
                     Vorlage (.xlsx) herunterladen
                 </a>
-                <a
-                    href="/import/vorlage.csv"
-                    className="rounded bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300"
-                >
+                <a href="/import/vorlage.csv" className="vdbs-btn vdbs-btn--secondary vdbs-btn--form-solid vdbs-btn--size-m">
                     Vorlage (.csv) herunterladen
                 </a>
-                <a
-                    href="/import/dokumentation.pdf"
-                    className="rounded bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300"
-                >
+                <a href="/import/dokumentation.pdf" className="vdbs-btn vdbs-btn--secondary vdbs-btn--form-solid vdbs-btn--size-m">
                     Dokumentation (PDF)
                 </a>
-                <a
-                    href="/import/dokumentation.md"
-                    className="rounded bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300"
-                >
+                <a href="/import/dokumentation.md" className="vdbs-btn vdbs-btn--secondary vdbs-btn--form-solid vdbs-btn--size-m">
                     Dokumentation (Markdown)
                 </a>
             </div>
@@ -124,20 +114,20 @@ export default function ImportIndex({ referenceValues, formatVersion }) {
                     Ausgefüllte Vorlage (.xlsx oder .csv) auswählen. Es folgt eine Vorschau mit Korrekturmöglichkeit vor
                     der eigentlichen Übernahme.
                 </p>
-                <input
-                    type="file"
-                    accept=".csv,.xlsx"
-                    onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-                    className="mt-3 block w-full text-sm"
-                />
-                <button
-                    type="submit"
-                    disabled={!file || uploading}
-                    className="mt-3 rounded bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-50"
-                >
+                <div className="mt-3">
+                    <FileInput
+                        name="file"
+                        id="field-import-file"
+                        label="Importdatei"
+                        labelHidden
+                        accept=".csv,.xlsx"
+                        onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+                        error={errors?.file}
+                    />
+                </div>
+                <Button type="submit" variant="primary" disabled={!file || uploading}>
                     {uploading ? 'Wird hochgeladen…' : 'Hochladen und Vorschau anzeigen'}
-                </button>
-                {errors?.file && <p className="mt-2 text-sm text-error">{errors.file}</p>}
+                </Button>
             </form>
 
             <ImportResult result={importResult} />

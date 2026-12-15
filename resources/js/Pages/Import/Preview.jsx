@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
+import Input from '@/Components/Forms/Input';
+import Textarea from '@/Components/Forms/Textarea';
+import Button from '@/Components/Forms/Button';
 
 /**
  * F-08 Importvorschau (M07, IMPORT_CONTRACT.md "Validierung"): eine
@@ -27,10 +30,6 @@ const COLUMNS = [
     { key: 'workshop_reihen', label: 'Workshop-Reihen (mit ; trennen)' },
 ];
 
-function fieldClasses(hasError) {
-    return `mt-0.5 block w-full rounded text-xs ${hasError ? 'border-error' : 'border-gray-300'}`;
-}
-
 function DuplicateNotice({ duplicate, decision, onDecide }) {
     if (!duplicate) return null;
 
@@ -41,25 +40,17 @@ function DuplicateNotice({ duplicate, decision, onDecide }) {
             <p className="text-xs text-warning-text">
                 {label}: „{duplicate.matchedTitle}“{duplicate.source === 'datei' ? ' (selbe Importdatei)' : ''}. Bitte entscheiden:
             </p>
-            <div className="mt-1 flex gap-2">
-                <button
-                    type="button"
+            <div className="vdbs-btn-group mt-1">
+                <Button
+                    variant={decision === 'import_anyway' ? 'primary' : 'secondary'}
+                    size="s"
                     onClick={() => onDecide('import_anyway')}
-                    className={`rounded px-2 py-1 text-xs font-medium ${
-                        decision === 'import_anyway' ? 'bg-brand text-white' : 'bg-white text-gray-800'
-                    }`}
                 >
                     Trotzdem importieren
-                </button>
-                <button
-                    type="button"
-                    onClick={() => onDecide('skip')}
-                    className={`rounded px-2 py-1 text-xs font-medium ${
-                        decision === 'skip' ? 'bg-gray-700 text-white' : 'bg-white text-gray-800'
-                    }`}
-                >
+                </Button>
+                <Button variant={decision === 'skip' ? 'primary' : 'secondary'} size="s" onClick={() => onDecide('skip')}>
                     Überspringen
-                </button>
+                </Button>
             </div>
         </div>
     );
@@ -117,33 +108,33 @@ function RowEditor({ batchId, index, row, knownWorkshopSeries }) {
             )}
 
             <form onSubmit={save} className="mt-3 grid gap-3 sm:grid-cols-2">
-                {COLUMNS.map(({ key, label, multiline }) => (
-                    <label key={key} className="block text-xs">
-                        <span className="font-medium text-gray-700">{label}</span>
-                        {multiline ? (
-                            <textarea
-                                value={values[key]}
-                                onChange={(event) => setValues({ ...values, [key]: event.target.value })}
-                                rows={3}
-                                className={fieldClasses(Boolean(errors[key]))}
-                            />
-                        ) : (
-                            <input
-                                type="text"
-                                value={values[key]}
-                                onChange={(event) => setValues({ ...values, [key]: event.target.value })}
-                                className={fieldClasses(Boolean(errors[key]))}
-                            />
-                        )}
-                        {errors[key] && <span className="mt-0.5 block text-error">{errors[key]}</span>}
-                    </label>
-                ))}
-                <button
-                    type="submit"
-                    className="col-span-full justify-self-start rounded bg-gray-200 px-3 py-1 text-xs font-medium text-gray-800 hover:bg-gray-300"
-                >
+                {COLUMNS.map(({ key, label, multiline }) =>
+                    multiline ? (
+                        <Textarea
+                            key={key}
+                            id={`field-${batchId}-${index}-${key}`}
+                            label={label}
+                            size="s"
+                            rows={3}
+                            value={values[key]}
+                            onChange={(event) => setValues({ ...values, [key]: event.target.value })}
+                            error={errors[key]}
+                        />
+                    ) : (
+                        <Input
+                            key={key}
+                            id={`field-${batchId}-${index}-${key}`}
+                            label={label}
+                            size="s"
+                            value={values[key]}
+                            onChange={(event) => setValues({ ...values, [key]: event.target.value })}
+                            error={errors[key]}
+                        />
+                    ),
+                )}
+                <Button type="submit" variant="secondary" size="s" className="col-span-full justify-self-start">
                     Korrektur übernehmen
-                </button>
+                </Button>
             </form>
         </li>
     );
@@ -189,21 +180,13 @@ export default function ImportPreview({ batchId, rows, referenceValues }) {
                 ))}
             </ul>
 
-            <div className="mt-6 flex gap-3">
-                <button
-                    type="button"
-                    onClick={confirm}
-                    className="rounded bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark"
-                >
+            <div className="vdbs-btn-group mt-6">
+                <Button variant="primary" onClick={confirm}>
                     Import bestätigen
-                </button>
-                <button
-                    type="button"
-                    onClick={cancel}
-                    className="rounded bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300"
-                >
+                </Button>
+                <Button variant="secondary" onClick={cancel}>
                     Abbrechen
-                </button>
+                </Button>
             </div>
         </PublicLayout>
     );

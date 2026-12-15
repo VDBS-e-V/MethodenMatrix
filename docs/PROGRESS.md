@@ -1298,3 +1298,22 @@ weiterhin Tailwind-Utility-first-Markup, keine funktionale Änderung.
 **Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
 ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge; danach
 auf Weisung mit der nächsten Seite fortfahren.
+
+## VDBS-Formularbausteine übernehmen (2. Schritt: restliche 13 Seiten) | implementiert
+
+Auf Weisung des Projektverantwortlichen ("baue alle weiteren Seiten um,
+dass die VDBS Design Komponenten benutzt werden") - siehe
+docs/DECISIONS.md für die vollständige Begründung.
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| Vier neue Formular-Bausteine | implementiert | 2026-12-15 | `Textarea`, `PasswordInput` (Anzeigen/Verbergen-Umschalter immer sichtbar, React-State statt Vanilla-JS), `FileInput`, `SearchField` - gleiches Muster wie die Erstkomponenten aus PR #50. |
+| `Input` erweitert | implementiert | 2026-12-15 | `prefix`/`suffix` (reiner Text, z. B. "MB"-Einheit), `controlClassName` (Klasse am Eingabeelement selbst statt am Feld-Rahmen, z. B. Monospace-Schrift für Setup-/Update-Geheimnis). |
+| 13 Seiten umgestellt | implementiert | 2026-12-15 | `Account/Settings`, `Dashboard`, `Import/Index`, `Import/Preview`, `Installer/Configuration`, `Installer/Portal`, `Installer/Secret`, `Management/Index`, `ReferenceData/Index`, `Search/Index`, `Update/Dashboard`, `Update/Secret`, `WorkshopSeries/Index`, `WorkshopSeries/Show`. Alle Formularelemente (Eingabefelder, Auswahllisten, Checkboxen, Datei-Uploads, Passwortfelder, Suchfelder, Aktionsschaltflächen) auf die VDBS-Bausteine umgestellt; reine Status-/Erfolgsmeldungs-Banner bewusst unverändert (kein Formularelement). |
+| Lokale Verifikation | implementiert | 2026-12-15 | `npm run lint` (0 Fehler/Warnungen) und `npm run build` fehlerfrei. Keine PHP-Datei geändert - bestehende PHP-Tests mit `assertSee()` prüfen nur sichtbaren Text, keine CSS-Klassen, daher unberührt. |
+
+Damit sind alle 14 identifizierten Seiten mit Formularelementen auf die
+VDBS-Bausteine umgestellt (Methods/Edit bereits in PR #50).
+
+**Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
+ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge.

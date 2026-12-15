@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Head, router, usePage } from '@inertiajs/react';
 import AdminTabs from '@/Components/AdminTabs';
 import PublicLayout from '@/Layouts/PublicLayout';
+import Input from '@/Components/Forms/Input';
+import Button from '@/Components/Forms/Button';
 
 /**
  * F-09 zentrale Verwaltung von Phasen und Sozialformen (M04,
@@ -107,7 +109,7 @@ function PhasesSection({ phases, errors }) {
             </p>
 
             {(errors?.orderedIds || errors?.phase) && (
-                <p className="mt-2 text-sm text-error">{errors.orderedIds || errors.phase}</p>
+                <p className="vdbs-field__message vdbs-field__message--error mt-2">{errors.orderedIds || errors.phase}</p>
             )}
 
             <ul className="mt-4 divide-y divide-gray-200 rounded border border-gray-200 bg-white">
@@ -137,22 +139,22 @@ function PhasesSection({ phases, errors }) {
                 ))}
             </ul>
 
-            <form onSubmit={addPhase} className="mt-4 flex gap-2">
-                <input
-                    type="text"
+            <form onSubmit={addPhase} className="mt-4 flex items-end gap-2">
+                <Input
+                    name="phase_name"
+                    id="field-new-phase"
+                    label="Neue Phase"
+                    labelHidden
+                    className="mb-0 flex-1"
                     value={newName}
                     onChange={(event) => setNewName(event.target.value)}
                     placeholder="Neue Phase"
-                    className="flex-1 rounded border border-gray-300 px-3 py-2 text-sm"
                 />
-                <button
-                    type="submit"
-                    className="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
-                >
+                <Button type="submit" variant="primary">
                     Hinzufügen
-                </button>
+                </Button>
             </form>
-            {errors?.name && <p className="mt-1 text-sm text-error">{errors.name}</p>}
+            {errors?.name && <p className="vdbs-field__message vdbs-field__message--error mt-1">{errors.name}</p>}
         </section>
     );
 }
@@ -196,7 +198,9 @@ function SocialFormsSection({ socialForms, errors }) {
             <h2 className="text-lg font-semibold text-gray-900">Sozialformen</h2>
             <p className="mt-1 text-sm text-gray-500">Verwaltbare Liste, keine persönliche Reihenfolge.</p>
 
-            {errors?.socialForm && <p className="mt-2 text-sm text-error">{errors.socialForm}</p>}
+            {errors?.socialForm && (
+                <p className="vdbs-field__message vdbs-field__message--error mt-2">{errors.socialForm}</p>
+            )}
 
             <ul className="mt-4 divide-y divide-gray-200 rounded border border-gray-200 bg-white">
                 {socialForms.map((socialForm) => (
@@ -219,38 +223,31 @@ function SocialFormsSection({ socialForms, errors }) {
                 ))}
             </ul>
 
-            <form onSubmit={addSocialForm} className="mt-4 flex gap-2">
-                <input
-                    type="text"
+            <form onSubmit={addSocialForm} className="mt-4 flex items-end gap-2">
+                <Input
+                    name="social_form_name"
+                    id="field-new-social-form"
+                    label="Neue Sozialform"
+                    labelHidden
+                    className="mb-0 flex-1"
                     value={newName}
                     onChange={(event) => setNewName(event.target.value)}
                     placeholder="Neue Sozialform"
-                    className="flex-1 rounded border border-gray-300 px-3 py-2 text-sm"
                 />
-                <button
-                    type="submit"
-                    className="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
-                >
+                <Button type="submit" variant="primary">
                     Hinzufügen
-                </button>
+                </Button>
             </form>
-            {errors?.name && <p className="mt-1 text-sm text-error">{errors.name}</p>}
+            {errors?.name && <p className="vdbs-field__message vdbs-field__message--error mt-1">{errors.name}</p>}
         </section>
     );
 }
 
 function IconButton({ label, onClick, disabled = false, children }) {
     return (
-        <button
-            type="button"
-            aria-label={label}
-            title={label}
-            onClick={onClick}
-            disabled={disabled}
-            className="rounded px-2 py-1 text-sm text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-30"
-        >
+        <Button variant="tertiary" size="s" aria-label={label} title={label} onClick={onClick} disabled={disabled}>
             {children}
-        </button>
+        </Button>
     );
 }
 

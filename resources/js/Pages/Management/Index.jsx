@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminTabs from '@/Components/AdminTabs';
 import PublicLayout from '@/Layouts/PublicLayout';
+import Input from '@/Components/Forms/Input';
+import Button from '@/Components/Forms/Button';
 
 function CountCard({ label, value, href }) {
     return (
@@ -37,13 +39,9 @@ export default function ManagementIndex({ counts, recentlyEdited, attachmentMaxS
 
             <div className="flex items-center justify-between gap-3">
                 <h1 className="text-2xl font-semibold text-gray-900">Verwaltung</h1>
-                <button
-                    type="button"
-                    onClick={() => router.post('/methoden')}
-                    className="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
-                >
+                <Button variant="primary" onClick={() => router.post('/methoden')}>
                     + Neue Methode
-                </button>
+                </Button>
             </div>
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -54,17 +52,17 @@ export default function ManagementIndex({ counts, recentlyEdited, attachmentMaxS
                 <CountCard label="Archivierte Methoden" value={counts.archivedMethods} href="/verwaltung/archiv" />
             </div>
 
-            <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/methoden/entwuerfe" className="rounded bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300">
+            <div className="vdbs-btn-group mt-8">
+                <Link href="/methoden/entwuerfe" className="vdbs-btn vdbs-btn--secondary vdbs-btn--form-solid vdbs-btn--size-m">
                     Entwürfe verwalten
                 </Link>
-                <Link href="/workshop-reihen" className="rounded bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300">
+                <Link href="/workshop-reihen" className="vdbs-btn vdbs-btn--secondary vdbs-btn--form-solid vdbs-btn--size-m">
                     Workshop-Reihen verwalten
                 </Link>
-                <Link href="/referenzdaten" className="rounded bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300">
+                <Link href="/referenzdaten" className="vdbs-btn vdbs-btn--secondary vdbs-btn--form-solid vdbs-btn--size-m">
                     Phasen &amp; Sozialformen verwalten
                 </Link>
-                <Link href="/verwaltung/archiv" className="rounded bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300">
+                <Link href="/verwaltung/archiv" className="vdbs-btn vdbs-btn--secondary vdbs-btn--form-solid vdbs-btn--size-m">
                     Archivierte Methoden
                 </Link>
             </div>
@@ -74,20 +72,25 @@ export default function ManagementIndex({ counts, recentlyEdited, attachmentMaxS
                 <p className="mt-1 text-sm text-gray-600">
                     Maximale Dateigröße je Anhang (PDF/Word/Excel/PowerPoint/Bilder), begrenzt durch das Hosting.
                 </p>
-                <form onSubmit={saveAttachmentLimit} className="mt-2 flex items-center gap-2">
-                    <input
+                <form onSubmit={saveAttachmentLimit} className="mt-2 flex items-end gap-2">
+                    <Input
+                        name="max_size_mb"
+                        id="field-attachment-max-size"
+                        label="Maximale Dateigröße je Anhang"
+                        labelHidden
                         type="number"
                         min="0.1"
                         max="50"
                         step="0.1"
+                        widthChars="5"
+                        suffix="MB"
+                        className="mb-0"
                         value={maxSizeMb}
                         onChange={(e) => setMaxSizeMb(e.target.value)}
-                        className="w-24 rounded border-gray-300 text-sm"
                     />
-                    <span className="text-sm text-gray-700">MB</span>
-                    <button type="submit" className="rounded bg-gray-200 px-3 py-1.5 text-sm font-medium text-gray-800 hover:bg-gray-300">
+                    <Button type="submit" variant="secondary">
                         Speichern
-                    </button>
+                    </Button>
                 </form>
             </div>
 

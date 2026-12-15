@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
+import Input from '@/Components/Forms/Input';
+import Textarea from '@/Components/Forms/Textarea';
+import Button from '@/Components/Forms/Button';
 
 /**
  * F-09 Workshop-Reihen-Übersicht (M04, PROJECT_SPEC.md Abschnitt 10):
@@ -69,35 +72,28 @@ export default function WorkshopSeriesIndex({ series }) {
                 <form onSubmit={create} className="mt-8 max-w-md rounded border border-gray-200 bg-white p-4">
                     <h2 className="font-semibold text-gray-900">Neue Workshop-Reihe</h2>
                     <div className="mt-3">
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="series-name">
-                            Name
-                        </label>
-                        <input
+                        <Input
+                            name="name"
                             id="series-name"
-                            type="text"
+                            label="Name"
                             value={name}
                             onChange={(event) => setName(event.target.value)}
-                            className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm"
                         />
                     </div>
                     <div className="mt-3">
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="series-description">
-                            Beschreibung (optional)
-                        </label>
-                        <textarea
+                        <Textarea
+                            name="description"
                             id="series-description"
+                            label="Beschreibung"
+                            optional
+                            rows={2}
                             value={description}
                             onChange={(event) => setDescription(event.target.value)}
-                            rows={2}
-                            className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm"
                         />
                     </div>
-                    <button
-                        type="submit"
-                        className="mt-3 rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
-                    >
+                    <Button type="submit" variant="primary" className="mt-3">
                         Anlegen
-                    </button>
+                    </Button>
                 </form>
             )}
         </PublicLayout>

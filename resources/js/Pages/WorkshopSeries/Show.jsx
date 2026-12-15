@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
+import Input from '@/Components/Forms/Input';
+import Select from '@/Components/Forms/Select';
+import Button from '@/Components/Forms/Button';
 
 /**
  * F-09 Workshop-Reihen-Detailseite (M04, PROJECT_SPEC.md Abschnitt 10):
@@ -51,13 +54,13 @@ export default function WorkshopSeriesShow({ series, methodsByPhase, candidateMe
                                                 {method.title || '(ohne Titel)'}
                                             </Link>
                                             {canManage && (
-                                                <button
-                                                    type="button"
+                                                <Button
+                                                    variant="danger-text"
+                                                    size="s"
                                                     onClick={() => router.delete(`/workshop-reihen/${series.id}/methoden/${method.id}`, { preserveScroll: true })}
-                                                    className="text-sm text-gray-500 hover:text-error"
                                                 >
                                                     Entfernen
-                                                </button>
+                                                </Button>
                                             )}
                                         </li>
                                     ))}
@@ -98,21 +101,13 @@ function ManageSeriesActions({ series }) {
     }
 
     return (
-        <div className="flex shrink-0 gap-2">
-            <button
-                type="button"
-                onClick={rename}
-                className="rounded bg-gray-200 px-3 py-1.5 text-sm font-medium text-gray-800 hover:bg-gray-300"
-            >
+        <div className="vdbs-btn-group shrink-0">
+            <Button variant="secondary" size="s" onClick={rename}>
                 Umbenennen
-            </button>
-            <button
-                type="button"
-                onClick={remove}
-                className="rounded bg-gray-200 px-3 py-1.5 text-sm font-medium text-gray-800 hover:bg-gray-300"
-            >
+            </Button>
+            <Button variant="secondary" size="s" onClick={remove}>
                 Löschen
-            </button>
+            </Button>
         </div>
     );
 }
@@ -141,28 +136,26 @@ function AddMethodForm({ seriesId, candidateMethods, errors }) {
                     Keine weiteren veröffentlichten Methoden verfügbar.
                 </p>
             ) : (
-                <form onSubmit={submit} className="mt-3 flex gap-2">
-                    <select
+                <form onSubmit={submit} className="mt-3 flex items-end gap-2">
+                    <Select
+                        name="method_id"
+                        id="field-candidate-method"
+                        label="Methode"
+                        labelHidden
+                        className="mb-0 flex-1"
+                        placeholder="Methode wählen…"
+                        options={candidateMethods.map((method) => ({ value: method.id, label: method.title }))}
                         value={methodId}
                         onChange={(event) => setMethodId(event.target.value)}
-                        className="flex-1 rounded border border-gray-300 px-3 py-2 text-sm"
-                    >
-                        <option value="">Methode wählen…</option>
-                        {candidateMethods.map((method) => (
-                            <option key={method.id} value={method.id}>
-                                {method.title}
-                            </option>
-                        ))}
-                    </select>
-                    <button
-                        type="submit"
-                        className="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
-                    >
+                    />
+                    <Button type="submit" variant="primary">
                         Zuordnen
-                    </button>
+                    </Button>
                 </form>
             )}
-            {errors?.method_id && <p className="mt-1 text-sm text-error">{errors.method_id}</p>}
+            {errors?.method_id && (
+                <p className="vdbs-field__message vdbs-field__message--error mt-1">{errors.method_id}</p>
+            )}
         </div>
     );
 }
@@ -212,37 +205,41 @@ function QualificationsSection({ series, errors }) {
                                     <span className="ml-2 text-xs text-gray-500">{qualification.qualificationId}</span>
                                 )}
                             </span>
-                            <button type="button" onClick={() => remove(qualification)} className="text-gray-500 hover:text-error">
+                            <Button variant="danger-text" size="s" onClick={() => remove(qualification)}>
                                 Entfernen
-                            </button>
+                            </Button>
                         </li>
                     ))}
                 </ul>
             )}
 
             <form onSubmit={submit} className="mt-3 space-y-2">
-                <input
-                    type="text"
+                <Input
+                    name="qualification_id"
+                    id="field-qualification-id"
+                    label="Qualifikations-ID"
+                    labelHidden
                     value={qualificationId}
                     onChange={(event) => setQualificationId(event.target.value)}
                     placeholder="Qualifikations-ID"
-                    className="w-full rounded border border-gray-300 px-3 py-2 text-sm"
                 />
-                <input
-                    type="text"
+                <Input
+                    name="label"
+                    id="field-qualification-label"
+                    label="Bezeichnung"
+                    labelHidden
+                    optional
                     value={label}
                     onChange={(event) => setLabel(event.target.value)}
                     placeholder="Bezeichnung (optional, zur Anzeige)"
-                    className="w-full rounded border border-gray-300 px-3 py-2 text-sm"
                 />
-                <button
-                    type="submit"
-                    className="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
-                >
+                <Button type="submit" variant="primary">
                     Zuordnen
-                </button>
+                </Button>
             </form>
-            {errors?.qualification_id && <p className="mt-1 text-sm text-error">{errors.qualification_id}</p>}
+            {errors?.qualification_id && (
+                <p className="vdbs-field__message vdbs-field__message--error mt-1">{errors.qualification_id}</p>
+            )}
         </div>
     );
 }
