@@ -1,6 +1,8 @@
 import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
 import UpdateLayout from '@/Layouts/UpdateLayout';
+import FileInput from '@/Components/Forms/FileInput';
+import Button from '@/Components/Forms/Button';
 
 function formatBytes(bytes) {
     if (bytes === null || bytes === undefined) {
@@ -223,13 +225,9 @@ export default function Dashboard({
                                 </li>
                             ))}
                         </ul>
-                        <button
-                            type="button"
-                            onClick={runMigrations}
-                            className="mt-4 rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark"
-                        >
+                        <Button variant="primary" className="mt-4" onClick={runMigrations}>
                             {pendingMigrations.length} Migration(en) jetzt ausführen
-                        </button>
+                        </Button>
                     </>
                 )}
             </div>
@@ -247,13 +245,9 @@ export default function Dashboard({
                     <code className="rounded bg-gray-100 px-1 py-0.5 text-xs">/update/dashboard</code>{' '}
                     navigieren.
                 </p>
-                <button
-                    type="button"
-                    onClick={toggleMaintenance}
-                    className="mt-4 rounded-md border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
-                >
+                <Button variant="secondary" className="mt-4" onClick={toggleMaintenance}>
                     Wartungsmodus {maintenanceMode ? 'deaktivieren' : 'aktivieren'}
-                </button>
+                </Button>
             </div>
 
             <div className="mt-6 border-t border-gray-200 pt-6">
@@ -273,37 +267,23 @@ export default function Dashboard({
                     </p>
                 )}
                 <form onSubmit={uploadPackage} className="mt-4 space-y-3">
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="package-file">
-                            Release-Paket (.zip)
-                        </label>
-                        <input
-                            id="package-file"
-                            type="file"
-                            accept=".zip"
-                            onChange={(event) => setPackageFile(event.target.files?.[0] ?? null)}
-                            className="mt-1 block w-full text-sm"
-                        />
-                    </div>
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="signature-file">
-                            Signaturdatei (.sig)
-                        </label>
-                        <input
-                            id="signature-file"
-                            type="file"
-                            accept=".sig"
-                            onChange={(event) => setSignatureFile(event.target.files?.[0] ?? null)}
-                            className="mt-1 block w-full text-sm"
-                        />
-                    </div>
-                    <button
-                        type="submit"
-                        disabled={!packageFile || !signatureFile || uploading}
-                        className="rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
-                    >
+                    <FileInput
+                        name="package"
+                        id="package-file"
+                        label="Release-Paket (.zip)"
+                        accept=".zip"
+                        onChange={(event) => setPackageFile(event.target.files?.[0] ?? null)}
+                    />
+                    <FileInput
+                        name="signature"
+                        id="signature-file"
+                        label="Signaturdatei (.sig)"
+                        accept=".sig"
+                        onChange={(event) => setSignatureFile(event.target.files?.[0] ?? null)}
+                    />
+                    <Button type="submit" variant="primary" disabled={!packageFile || !signatureFile || uploading}>
                         {uploading ? 'Wird eingespielt …' : 'Paket einspielen'}
-                    </button>
+                    </Button>
                 </form>
             </div>
 
@@ -313,10 +293,7 @@ export default function Dashboard({
                     Eine ZIP-Datei mit allen Methoden, Referenzdaten und Anhängen (inklusive aller noch
                     vorhandenen historischen Stände) herunterladen.
                 </p>
-                <a
-                    href="/update/sicherung"
-                    className="mt-4 inline-block rounded-md border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
-                >
+                <a href="/update/sicherung" className="vdbs-btn vdbs-btn--secondary vdbs-btn--form-solid vdbs-btn--size-m mt-4">
                     Datensicherung jetzt herunterladen
                 </a>
             </div>
@@ -338,25 +315,16 @@ export default function Dashboard({
                     </p>
                 )}
                 <form onSubmit={restoreBackup} className="mt-4 space-y-3">
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700" htmlFor="backup-file">
-                            Sicherungsdatei (.zip)
-                        </label>
-                        <input
-                            id="backup-file"
-                            type="file"
-                            accept=".zip"
-                            onChange={(event) => setBackupFile(event.target.files?.[0] ?? null)}
-                            className="mt-1 block w-full text-sm"
-                        />
-                    </div>
-                    <button
-                        type="submit"
-                        disabled={!backupFile || restoring}
-                        className="rounded-md border border-error px-4 py-2 text-sm font-semibold text-error hover:bg-error-soft disabled:cursor-not-allowed disabled:opacity-50"
-                    >
+                    <FileInput
+                        name="backup"
+                        id="backup-file"
+                        label="Sicherungsdatei (.zip)"
+                        accept=".zip"
+                        onChange={(event) => setBackupFile(event.target.files?.[0] ?? null)}
+                    />
+                    <Button type="submit" variant="danger-text" disabled={!backupFile || restoring}>
                         {restoring ? 'Wird wiederhergestellt …' : 'Wiederherstellen'}
-                    </button>
+                    </Button>
                 </form>
             </div>
 

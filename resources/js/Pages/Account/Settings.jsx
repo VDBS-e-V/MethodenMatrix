@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Head, router, usePage } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
+import Checkbox from '@/Components/Forms/Checkbox';
+import Button from '@/Components/Forms/Button';
 
 function swap(list, i, j) {
     const copy = [...list];
@@ -116,32 +118,36 @@ function CustomizeList({ allItems, visibleItems, saveUrl, resetUrl, errorKey }) 
 
     return (
         <div className="mt-3 max-w-md">
-            {errors?.[errorKey] && <p className="mb-2 text-sm text-error">{errors[errorKey]}</p>}
+            {errors?.[errorKey] && (
+                <p className="vdbs-field__message vdbs-field__message--error mb-2">{errors[errorKey]}</p>
+            )}
             <ul className="divide-y divide-gray-200 rounded border border-gray-200 bg-white">
                 {order.map((item, index) => (
                     <li key={item.id} className="flex items-center justify-between gap-3 px-4 py-2">
-                        <label className="flex items-center gap-2 text-sm text-gray-800">
-                            <input type="checkbox" checked={item.visible} onChange={() => toggle(item.id)} />
-                            {item.name}
-                        </label>
+                        <Checkbox
+                            id={`${errorKey}-${item.id}`}
+                            label={item.name}
+                            checked={item.visible}
+                            onChange={() => toggle(item.id)}
+                        />
                         <div className="flex items-center gap-1">
-                            <button type="button" onClick={() => moveUp(index)} disabled={index === 0} className="rounded px-2 py-1 text-sm text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-30">
+                            <Button variant="tertiary" size="s" onClick={() => moveUp(index)} disabled={index === 0}>
                                 ↑
-                            </button>
-                            <button type="button" onClick={() => moveDown(index)} disabled={index === order.length - 1} className="rounded px-2 py-1 text-sm text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-30">
+                            </Button>
+                            <Button variant="tertiary" size="s" onClick={() => moveDown(index)} disabled={index === order.length - 1}>
                                 ↓
-                            </button>
+                            </Button>
                         </div>
                     </li>
                 ))}
             </ul>
-            <div className="mt-3 flex gap-3">
-                <button type="button" onClick={save} className="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700">
+            <div className="vdbs-btn-group mt-3">
+                <Button variant="primary" onClick={save}>
                     Speichern
-                </button>
-                <button type="button" onClick={reset} className="rounded bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300">
+                </Button>
+                <Button variant="secondary" onClick={reset}>
                     Zurücksetzen
-                </button>
+                </Button>
             </div>
         </div>
     );
@@ -205,53 +211,45 @@ function PhaseOrder({ initialPhases }) {
                     {status}
                 </div>
             )}
-            {errors?.orderedIds && <p className="mt-2 text-sm text-error">{errors.orderedIds}</p>}
+            {errors?.orderedIds && <p className="vdbs-field__message vdbs-field__message--error mt-2">{errors.orderedIds}</p>}
 
             <ul className="mt-6 max-w-md divide-y divide-gray-200 rounded border border-gray-200 bg-white">
                 {phases.map((phase, index) => (
                     <li key={phase.id} className="flex items-center justify-between gap-3 px-4 py-3">
                         <span className="font-medium text-gray-900">{phase.name}</span>
                         <div className="flex items-center gap-1">
-                            <button
-                                type="button"
+                            <Button
+                                variant="tertiary"
+                                size="s"
                                 aria-label="Nach oben"
                                 title="Nach oben"
                                 onClick={() => moveUp(index)}
                                 disabled={index === 0}
-                                className="rounded px-2 py-1 text-sm text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-30"
                             >
                                 ↑
-                            </button>
-                            <button
-                                type="button"
+                            </Button>
+                            <Button
+                                variant="tertiary"
+                                size="s"
                                 aria-label="Nach unten"
                                 title="Nach unten"
                                 onClick={() => moveDown(index)}
                                 disabled={index === phases.length - 1}
-                                className="rounded px-2 py-1 text-sm text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-30"
                             >
                                 ↓
-                            </button>
+                            </Button>
                         </div>
                     </li>
                 ))}
             </ul>
 
-            <div className="mt-4 flex gap-3">
-                <button
-                    type="button"
-                    onClick={save}
-                    className="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
-                >
+            <div className="vdbs-btn-group mt-4">
+                <Button variant="primary" onClick={save}>
                     Speichern
-                </button>
-                <button
-                    type="button"
-                    onClick={reset}
-                    className="rounded bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300"
-                >
+                </Button>
+                <Button variant="secondary" onClick={reset}>
                     Zurücksetzen
-                </button>
+                </Button>
             </div>
         </>
     );

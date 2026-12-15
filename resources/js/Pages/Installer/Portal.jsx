@@ -1,5 +1,8 @@
 import { Head, useForm } from '@inertiajs/react';
 import InstallerLayout from '@/Layouts/InstallerLayout';
+import Input from '@/Components/Forms/Input';
+import PasswordInput from '@/Components/Forms/PasswordInput';
+import Button from '@/Components/Forms/Button';
 
 /**
  * Schritt 5: Vereinsportal-Grundkonfiguration (M01.4). Der eigentliche
@@ -33,61 +36,49 @@ export default function Portal({ defaults }) {
             </p>
 
             <form onSubmit={submit} className="mt-6 space-y-4">
-                <Field label="Basis-URL des Vereinsportals" error={errors.base_url}>
-                    <input
-                        type="url"
-                        value={data.base_url}
-                        onChange={(e) => setData('base_url', e.target.value)}
-                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand focus:ring-brand"
-                    />
-                </Field>
+                <Input
+                    name="base_url"
+                    id="field-portal-base-url"
+                    label="Basis-URL des Vereinsportals"
+                    type="url"
+                    value={data.base_url}
+                    onChange={(e) => setData('base_url', e.target.value)}
+                    error={errors.base_url}
+                />
 
-                <Field label="Client-ID" error={errors.client_id}>
-                    <input
-                        type="text"
-                        value={data.client_id}
-                        onChange={(e) => setData('client_id', e.target.value)}
-                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand focus:ring-brand"
-                    />
-                </Field>
+                <Input
+                    name="client_id"
+                    id="field-portal-client-id"
+                    label="Client-ID"
+                    value={data.client_id}
+                    onChange={(e) => setData('client_id', e.target.value)}
+                    error={errors.client_id}
+                />
 
-                <Field label="Client-Secret" error={errors.client_secret}>
-                    <input
-                        type="password"
-                        autoComplete="new-password"
-                        value={data.client_secret}
-                        onChange={(e) => setData('client_secret', e.target.value)}
-                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand focus:ring-brand"
-                    />
-                </Field>
+                <PasswordInput
+                    name="client_secret"
+                    id="field-portal-client-secret"
+                    label="Client-Secret"
+                    isNew
+                    value={data.client_secret}
+                    onChange={(e) => setData('client_secret', e.target.value)}
+                    error={errors.client_secret}
+                />
 
-                <Field label="Redirect-URI" error={errors.redirect_uri}>
-                    <input
-                        type="url"
-                        value={data.redirect_uri}
-                        onChange={(e) => setData('redirect_uri', e.target.value)}
-                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand focus:ring-brand"
-                    />
-                </Field>
+                <Input
+                    name="redirect_uri"
+                    id="field-portal-redirect-uri"
+                    label="Redirect-URI"
+                    type="url"
+                    value={data.redirect_uri}
+                    onChange={(e) => setData('redirect_uri', e.target.value)}
+                    error={errors.redirect_uri}
+                />
 
-                <button
-                    type="submit"
-                    disabled={processing}
-                    className="w-full rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-50"
-                >
+                <Button type="submit" variant="primary" full disabled={processing}>
                     Speichern und Installation abschließen
-                </button>
+                </Button>
             </form>
         </InstallerLayout>
-    );
-}
-
-function Field({ label, error, children }) {
-    return (
-        <div>
-            <label className="block text-sm font-medium text-gray-700">{label}</label>
-            {children}
-            {error && <p className="mt-1 text-sm text-error">{error}</p>}
-        </div>
     );
 }
