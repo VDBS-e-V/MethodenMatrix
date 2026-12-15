@@ -96,14 +96,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+      # Die vormals hier gezielt zugelassene GHSA-v3m3-f69x-jf25
+      # (quill@2.0.3, XSS ohne gepatchte Version) ist mit dem Wechsel von
+      # Quill auf TinyMCE (siehe docs/DECISIONS.md, 2026-12-15) entfallen -
+      # keine Gate-Ausnahme mehr noetig, volle Standard-Pruefschwelle.
       - uses: actions/dependency-review-action@v4
-        with:
-          # GHSA-v3m3-f69x-jf25 (CVE-2025-15056, quill@2.0.3, XSS in der
-          # HTML-Export-Funktion): laut Advisory gibt es keine gepatchte
-          # Version. Im Code per Quill-Formate-Allowlist ohne
-          # 'formula'/'video' mitigiert (die betroffenen Blot-Typen sind
-          # damit nicht mehr erreichbar, auch nicht per Zwischenablage).
-          # Gezielte, einzelfallbezogene Ausnahme laut Entscheidung des
-          # Projektverantwortlichen (siehe docs/DECISIONS.md, 2026-12-13) -
-          # keine pauschale Senkung der Prüfschwelle.
-          allow-ghsas: GHSA-v3m3-f69x-jf25
