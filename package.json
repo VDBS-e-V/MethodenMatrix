@@ -6,7 +6,8 @@
         "dev": "vite",
         "build": "vite build",
         "lint": "eslint \"resources/js/**/*.{js,jsx}\"",
-        "format": "prettier --write resources/js"
+        "format": "prettier --write resources/js",
+        "postinstall": "node ./postinstall-tinymce.js"
     },
     "devDependencies": {
         "@eslint/js": "^9.39.5",
@@ -15,6 +16,7 @@
         "eslint": "^9.39.5",
         "eslint-plugin-react": "^7.37.5",
         "eslint-plugin-react-hooks": "^7.1.1",
+        "fs-extra": "^11.4.1",
         "globals": "^15.15.0",
         "laravel-vite-plugin": "^1.0.0",
         "postcss": "^8.4.38",
@@ -25,8 +27,9 @@
     },
     "dependencies": {
         "@inertiajs/react": "^1.2.0",
-        "quill": "^2.0.3",
+        "@tinymce/tinymce-react": "^6.3.1",
         "react": "^18.3.0",
-        "react-dom": "^18.3.0"
+        "react-dom": "^18.3.0",
+        "tinymce": "^8.11.1"
     }
 }

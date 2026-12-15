@@ -1243,3 +1243,19 @@ docs/DECISIONS.md für die vollständige Begründung).
 übernehmen (nach ausdrücklicher Freigabe des Projektverantwortlichen). Die
 verbleibende Vite-Migration und die vermuteten PHP-seitigen Funde bleiben
 als eigene, gesondert zu beauftragende Aufgaben offen.
+
+## Rich-Text-Editor: Quill → TinyMCE | implementiert
+
+Auf ausdrücklichen Wunsch des Projektverantwortlichen ("Nutze TinyMCE")
+umgesetzt (siehe docs/DECISIONS.md für die vollständige Begründung).
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| `RichTextEditor.jsx` auf TinyMCE umgestellt | implementiert | 2026-12-15 | `quill`/`quill/dist/quill.snow.css` entfernt, `tinymce@^8` + `@tinymce/tinymce-react@^6` ergänzt. Gleiches Komponenten-Interface (`value`, `onChange`, `uploadUrl`, `disabled`) beibehalten, keine Anpassung in `Methods/Edit.jsx` nötig. Formate 1:1 wie zuvor (Überschriften 2-4, fett/kursiv/unterstrichen, Listen, Links, eigener Bild-Upload-Handler, Rückgängig/Wiederholen) - zusätzlich ein eigener Tabellen-Toolbar-Button (siehe unten). `value` weiterhin nur als Startinhalt verwendet, nicht fortlaufend kontrolliert (analog zum bisherigen `dangerouslyPasteHTML()`-Verhalten). |
+| Selbst gehostet (kein Tiny Cloud) | implementiert | 2026-12-15 | `postinstall-tinymce.js` (neuer `npm run postinstall`-Hook, läuft automatisch nach `npm ci`/`npm install`) kopiert `node_modules/tinymce` 1:1 nach `public/tinymce/` (gitignored, wie `public/build/`). `licenseKey="gpl"` + `tinymceScriptSrc="/tinymce/tinymce.min.js"` statt Tiny-Cloud-API-Schlüssel. `branding`/`promotion` deaktiviert. Keine Anpassung an `scripts/release/build-release.sh`/`.ps1` nötig - `npm ci` läuft dort bereits vor dem bestehenden `cp -a public`-Schritt, `public/tinymce/` wird dadurch automatisch Teil des Auslieferungspakets. |
+| Bekannte Einschränkung aufgelöst: Tabellen-Toolbar | implementiert | 2026-12-15 | `table`-Plugin ergänzt. Der Sanitizer (`HtmlSanitizerService`) erlaubt Tabellen-HTML bereits seit M03 (ursprünglich nur für Import-Inhalte gedacht) - keine Sanitizer-Änderung nötig, nur der Editor bot bislang keinen eigenen Button dafür (siehe bisherige bekannte Einschränkung oben im M03-Abschnitt). |
+| CI-Gate-Ausnahme entfernt | implementiert | 2026-12-15 | `allow-ghsas: GHSA-v3m3-f69x-jf25` (`.github/workflows/ci.yml`, ursprünglich für `quill@2.0.3` nötig) entfällt vollständig - mit Quill verschwindet auch der letzte verbliebene JS-seitige Dependabot-Fund aus "Paket D (Dependabot-Bereinigung, JS)" oben. |
+| Lokale Verifikation | implementiert | 2026-12-15 | `npm audit` bestätigt: `quill`-Fund vollständig weg, nur noch die bereits bekannten/bewusst zurückgestellten `vite`/`esbuild`-Funde. `npm run lint`/`npm run build` siehe unten. |
+
+**Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf
+Squash-Merge nach ausdrücklicher Freigabe des Projektverantwortlichen.

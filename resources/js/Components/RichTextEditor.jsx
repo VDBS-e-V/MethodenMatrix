@@ -1,106 +1,85 @@
-import { useEffect, useRef } from 'react';
-import Quill from 'quill';
-import 'quill/dist/quill.snow.css';
+import { useRef } from 'react';
+import { Editor } from '@tinymce/tinymce-react';
 
 /**
  * F-04 Rich-Text-Editor (M03): Grundformatierung, Ueberschriften, Listen,
- * Bilder, Links, Undo/Redo (PROJECT_SPEC.md Abschnitt 5). Quill (BSD-3-
- * Clause, siehe docs/DECISIONS.md) statt des in der Spec nur beispielhaft
- * genannten TinyMCE, dessen Lizenz dort ausdruecklich erst noch zu pruefen
- * war.
+ * Tabellen, Bilder, Links, Undo/Redo (PROJECT_SPEC.md Abschnitt 5).
  *
- * Bekannte Einschraenkung (siehe docs/PROGRESS.md): Tabellen werden vom
- * Sanitizer serverseitig erlaubt und beim Import/Einfuegen korrekt
- * dargestellt, aber der Editor bietet (noch) keinen eigenen
- * Toolbar-Button zum WYSIWYG-Einfuegen neuer Tabellen - Quills
- * Tabellenunterstuetzung ist experimentell und wird hier bewusst
- * zurueckgestellt statt unausgereift auszuliefern.
+ * TinyMCE (GPLv2+, selbst gehostet) statt des zuvor verwendeten Quill:
+ * Quill@2.0.3 war von einer ungepatchten XSS-Schwachstelle betroffen
+ * (GHSA-v3m3-f69x-jf25, "Patched versions: None") und wurde auf
+ * ausdruecklichen Wunsch des Projektverantwortlichen ersetzt (siehe
+ * docs/DECISIONS.md, 2026-12-15). Damit entfaellt auch die bisherige
+ * CI-Gate-Ausnahme fuer diese eine GHSA-ID.
  *
- * HTML wird ausschliesslich serverseitig bereinigt
+ * Selbst gehostet (`postinstall-tinymce.js` kopiert node_modules/tinymce
+ * nach public/tinymce, `tinymceScriptSrc`/`licenseKey="gpl"` statt Tiny
+ * Cloud) - keine kostenpflichtigen externen Dienste, kein API-Schluessel,
+ * keine CDN-Abhaengigkeit zur Laufzeit (AGENTS.md-Leitplanken).
+ *
+ * Tabellen sind jetzt Teil der Toolbar: Der Sanitizer
+ * (HtmlSanitizerService) erlaubt table/thead/tbody/tr/th/td bereits seit
+ * M03 (urspruenglich nur fuer Import-Inhalte gedacht), Quill bot dafuer
+ * aber nie einen eigenen Toolbar-Button (siehe bisherige bekannte
+ * Einschraenkung in docs/PROGRESS.md) - TinyMCEs `table`-Plugin schliesst
+ * diese Luecke, ohne dass der Sanitizer angepasst werden musste.
+ *
+ * HTML wird weiterhin ausschliesslich serverseitig bereinigt
  * (HtmlSanitizerService); dieser Editor erzeugt lediglich den Rohtext fuer
  * den Server, es findet keine clientseitige Sicherheitspruefung statt.
+ * `value` wird nur als Startinhalt verwendet (nicht fortlaufend
+ * kontrolliert), analog zum bisherigen Verhalten mit
+ * `quill.clipboard.dangerouslyPasteHTML()`.
  */
 export default function RichTextEditor({ value, onChange, uploadUrl, disabled = false }) {
-    const containerRef = useRef(null);
-    const quillRef = useRef(null);
-    const onChangeRef = useRef(onChange);
-    onChangeRef.current = onChange;
+    const editorRef = useRef(null);
 
-    useEffect(() => {
-        const quill = new Quill(containerRef.current, {
-            theme: 'snow',
-            readOnly: disabled,
-            // CVE-2025-15056 / GHSA-v3m3-f69x-jf25 (siehe docs/DECISIONS.md):
-            // die 'formula'- und 'video'-Blots von Quill 2.0.3 geben beim
-            // HTML-Export ungeschuetzte, nutzersteuerbare Werte zurueck
-            // (XSS) - es gibt bislang keine gepatchte Version. Da weder
-            // Toolbar noch Pflichtenheft diese Formate verlangen, werden
-            // sie hier per Allowlist vollstaendig deaktiviert (auch fuer
-            // Zwischenablage-Einfuegungen, nicht nur die Toolbar), statt
-            // nur den Toolbar-Button wegzulassen.
-            formats: ['header', 'bold', 'italic', 'underline', 'list', 'link', 'image'],
-            modules: {
-                toolbar: {
-                    container: [
-                        [{ header: [2, 3, 4, false] }],
-                        ['bold', 'italic', 'underline'],
-                        [{ list: 'ordered' }, { list: 'bullet' }],
-                        ['link', 'image'],
-                        ['clean'],
-                    ],
-                    handlers: {
-                        image: () => imageHandler(quill, uploadUrl),
-                    },
-                },
-                history: { delay: 500, maxStack: 100, userOnly: true },
-            },
-        });
-
-        if (value) {
-            quill.clipboard.dangerouslyPasteHTML(value);
-        }
-
-        quill.on('text-change', () => {
-            onChangeRef.current(quill.root.innerHTML === '<p><br></p>' ? '' : quill.root.innerHTML);
-        });
-
-        quillRef.current = quill;
-
-        return () => {
-            quillRef.current = null;
-        };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
-
-    return <div ref={containerRef} className="min-h-[10rem] bg-white" />;
+    return (
+        <Editor
+            licenseKey="gpl"
+            tinymceScriptSrc="/tinymce/tinymce.min.js"
+            disabled={disabled}
+            initialValue={value || ''}
+            onInit={(_evt, editor) => {
+                editorRef.current = editor;
+            }}
+            onEditorChange={(html) => onChange(isEmptyContent(html) ? '' : html)}
+            init={{
+                height: 280,
+                menubar: false,
+                statusbar: false,
+                branding: false,
+                promotion: false,
+                plugins: 'lists link image table',
+                toolbar:
+                    'blocks | bold italic underline | bullist numlist | link image table | removeformat | undo redo',
+                // Nur die vom Sanitizer erlaubten Ueberschriften-Ebenen
+                // anbieten (h1 ist dem Methodentitel vorbehalten, siehe
+                // HtmlSanitizerService::blockElement('h1')).
+                block_formats: 'Absatz=p; Überschrift 2=h2; Überschrift 3=h3; Überschrift 4=h4',
+                images_upload_handler: (blobInfo) => uploadImage(blobInfo, uploadUrl),
+            }}
+        />
+    );
 }
 
-function imageHandler(quill, uploadUrl) {
-    const input = document.createElement('input');
-    input.setAttribute('type', 'file');
-    input.setAttribute('accept', 'image/*');
-    input.click();
+function isEmptyContent(html) {
+    return html === '' || html === '<p></p>' || html === '<p><br></p>' || html === '<p>&nbsp;</p>';
+}
 
-    input.onchange = async () => {
-        const file = input.files?.[0];
-        if (!file) return;
+async function uploadImage(blobInfo, uploadUrl) {
+    const formData = new FormData();
+    formData.append('image', blobInfo.blob(), blobInfo.filename());
+    formData.append(
+        '_token',
+        document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '',
+    );
 
-        const formData = new FormData();
-        formData.append('image', file);
-        formData.append(
-            '_token',
-            document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '',
-        );
+    const response = await fetch(uploadUrl, { method: 'POST', body: formData });
+    if (!response.ok) {
+        throw new Error('Bild-Upload fehlgeschlagen.');
+    }
 
-        const response = await fetch(uploadUrl, { method: 'POST', body: formData });
-        if (!response.ok) {
-            window.alert('Bild-Upload fehlgeschlagen.');
-            return;
-        }
-
-        const { url } = await response.json();
-        const range = quill.getSelection(true);
-        quill.insertEmbed(range.index, 'image', url, 'user');
-        quill.setSelection(range.index + 1);
-    };
+    const { url } = await response.json();
+    return url;
 }

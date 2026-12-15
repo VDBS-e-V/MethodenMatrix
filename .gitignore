@@ -27,6 +27,12 @@
 /public/hot
 npm-debug.log*
 
+# Selbst gehostetes TinyMCE (M03, siehe docs/DECISIONS.md, 2026-12-15):
+# 1:1-Kopie von node_modules/tinymce, automatisch erzeugt durch den
+# "postinstall"-Skript-Hook (postinstall-tinymce.js). Nie committen, auf
+# STRATO entsteht die Kopie beim Release-Build genauso wie public/build.
+/public/tinymce
+
 # Editors / OS
 .idea
 .vscode
