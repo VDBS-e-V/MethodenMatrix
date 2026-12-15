@@ -85,6 +85,15 @@ try {
     # .git, phpunit.xml, vite.config, package*.json, bootstrap/cache-Inhalte
     # (werden vom Installer/Laravel beim ersten Lauf neu erzeugt), vorhandene
     # .env/Secrets aus der Build-Umgebung.
+    #
+    # JS-Komponententests (Vitest) liegen innerhalb von resources/js/ (fuer
+    # Vite-Pfadaufloesung/ESLint-Globbing) und werden daher vom obigen
+    # Copy-Item mitkopiert - hier wie die PHP-Tests gezielt entfernen.
+    Get-ChildItem -Path (Join-Path $StageApp "resources\js") -Recurse -Directory -Filter "__tests__" |
+        ForEach-Object { Remove-Item $_.FullName -Recurse -Force }
+    $testSetup = Join-Path $StageApp "resources\js\testSetup.js"
+    if (Test-Path $testSetup) { Remove-Item $testSetup -Force }
+
     Remove-Item (Join-Path $StageApp "bootstrap\cache") -Recurse -Force
     New-Item -ItemType Directory -Path (Join-Path $StageApp "bootstrap\cache") | Out-Null
     New-Item -ItemType File -Path (Join-Path $StageApp "bootstrap\cache\.gitignore") | Out-Null

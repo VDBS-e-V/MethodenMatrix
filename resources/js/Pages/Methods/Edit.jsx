@@ -8,6 +8,7 @@ import Select from '@/Components/Forms/Select';
 import Checkbox from '@/Components/Forms/Checkbox';
 import CheckboxGroup from '@/Components/Forms/CheckboxGroup';
 import Button from '@/Components/Forms/Button';
+import Alert from '@/Components/Forms/Alert';
 
 /**
  * F-04 Erfassungs-/Bearbeitungsmaske (M03): gemeinsame Maske fuer neue und
@@ -212,9 +213,9 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
             </div>
 
             {status === 'conflict' && errors?.lock && (
-                <div className="mt-4 rounded border border-error bg-error-soft px-4 py-3 text-sm text-error">
+                <Alert variant="error" className="mt-4">
                     {errors.lock} Bitte Seite neu laden und Aenderungen erneut vornehmen.
-                </div>
+                </Alert>
             )}
             {savedAt && (
                 <p className="mt-2 text-xs text-gray-500">Zuletzt gespeichert um {savedAt.toLocaleTimeString()}</p>

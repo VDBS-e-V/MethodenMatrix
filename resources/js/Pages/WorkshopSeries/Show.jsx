@@ -4,6 +4,7 @@ import PublicLayout from '@/Layouts/PublicLayout';
 import Input from '@/Components/Forms/Input';
 import Select from '@/Components/Forms/Select';
 import Button from '@/Components/Forms/Button';
+import Alert from '@/Components/Forms/Alert';
 
 /**
  * F-09 Workshop-Reihen-Detailseite (M04, PROJECT_SPEC.md Abschnitt 10):
@@ -27,9 +28,9 @@ export default function WorkshopSeriesShow({ series, methodsByPhase, candidateMe
             </div>
 
             {status && (
-                <div className="mt-4 rounded border border-success bg-success-soft px-4 py-3 text-sm text-success">
+                <Alert variant="success" className="mt-4">
                     {status}
-                </div>
+                </Alert>
             )}
 
             <div className="mt-8">

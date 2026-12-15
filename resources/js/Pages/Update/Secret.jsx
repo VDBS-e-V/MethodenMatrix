@@ -2,6 +2,7 @@ import { Head, useForm } from '@inertiajs/react';
 import UpdateLayout from '@/Layouts/UpdateLayout';
 import Input from '@/Components/Forms/Input';
 import Button from '@/Components/Forms/Button';
+import Alert from '@/Components/Forms/Alert';
 
 /**
  * Zugangsgeheimnis für den Browser-Update-Assistenten (M08). Anders als
@@ -31,9 +32,9 @@ export default function Secret({ error }) {
             </p>
 
             {error && (
-                <p className="mt-4 rounded border border-error bg-error-soft px-3 py-2 text-sm text-error">
+                <Alert variant="error" className="mt-4">
                     {error}
-                </p>
+                </Alert>
             )}
 
             <form onSubmit={submit} className="mt-6 space-y-4">

@@ -1317,3 +1317,27 @@ VDBS-Bausteine umgestellt (Methods/Edit bereits in PR #50).
 
 **Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
 ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge.
+
+**Status:** umgesetzt in PR #51, nach grünem CI und ausdrücklicher
+Freigabe des Projektverantwortlichen ("Ja, jetzt squash-mergen") als
+`a4b5396` gemergt.
+
+## VDBS-Formularbausteine übernehmen (3. Schritt: Alerts) / CHANGELOG / JS-Tests | implementiert
+
+Auf Bestätigung des Projektverantwortlichen ("alles") zu vier zuvor
+vorgeschlagenen Verbesserungspunkten - siehe docs/DECISIONS.md für die
+vollständige Begründung.
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| `Alert`-Komponente | implementiert | 2026-12-15 | Neu: `resources/js/Components/Forms/Alert.jsx`, spiegelt `<x-vdbs.feedback.alert>` (Icon + Text, `role="alert"` nur bei `error`). Drei neue Icons (`IconInfo`, `IconCheck`, `IconTriangleAlert`). |
+| Status-/Fehlerbanner umgestellt | implementiert | 2026-12-15 | `Installer/Configuration`, `Installer/Migrate`, `Installer/Secret`, `Update/Secret`, `Update/Dashboard` (3×), `Methods/Edit`, `Account/Settings`, `ReferenceData/Index`, `WorkshopSeries/Index`, `WorkshopSeries/Show`, `Import/Preview`. Karten-/Tabellen-Layoutcontainer bewusst nicht angefasst (eigener, separat zu beauftragender Schritt). |
+| `CHANGELOG.md` | implementiert | 2026-12-15 | Keep-a-Changelog-Format; nur `v0.2.0` ist real getaggt, `0.1.0` verweist auf den Build-Commit. Seit `v0.2.0` Umgesetztes unter "[Unreleased]" mit PROGRESS.md-Status je Milestone, da `VERSION` weiterhin `0.2.0` ist. |
+| Vitest eingerichtet | implementiert | 2026-12-15 | `vitest@^2` (nicht `^5`, da `vite@^5` gepinnt bleibt), `@testing-library/react`/`jest-dom`, `jsdom`. Eigene `vitest.config.js` (nicht `vite.config.js`, das das Laravel-Manifest erwartet). Aufräumen zwischen Tests explizit in `resources/js/testSetup.js` verdrahtet (kein `test.globals`). Neues Skript `npm run test`. |
+| 42 Komponententests | implementiert | 2026-12-15 | Für `Field`, `Input`, `Select`, `Checkbox`, `CheckboxGroup`, `Button`, `PasswordInput`, `SearchField`, `FileInput`, `Textarea`, `Alert` (`resources/js/Components/Forms/__tests__/`). |
+| Release-Pakete korrigiert | implementiert | 2026-12-15 | `scripts/release/build-release.sh`/`.ps1` kopierten bisher `resources/` ungefiltert - neue `__tests__/`-Ordner und `testSetup.js` wären damit ins Produktivpaket gelangt. Entfernt in beiden Skripten nach dem Kopieren; `.github/workflows/release.yml`-Inhaltsprüfung um `__tests__/`/`testSetup.js` ergänzt. |
+| Lokale Verifikation | implementiert | 2026-12-15 | `npm run lint` (0 Fehler/Warnungen), `npm run build` fehlerfrei, `npm run test` (42/42 bestanden). `bash -n` für beide Release-Skripte, Lösch-Logik isoliert getestet. Keine PHP-Datei geändert. |
+| Bekannt: neue Dev-only-Sicherheitsfunde | - | 2026-12-15 | `npm audit` meldet 6 neue Funde, ausschließlich in Dev-Abhängigkeiten (`vitest`/`vite-node`/`tinypool`, transitiv über das bereits bekannte, zurückgestellte `vite`/`esbuild`); `npm audit --omit=dev` bestätigt 0 Funde in Produktionsabhängigkeiten. Behebbar nur über denselben, noch nicht beauftragten Vite-8-Mehrfach-Major-Sprung wie die bereits dokumentierte Vite-Migration (Paket D). |
+
+**Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
+ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge.
