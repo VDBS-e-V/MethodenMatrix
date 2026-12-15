@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Str;
+use Pdo\Mysql as PdoMysql;
 
 return [
 
@@ -41,7 +42,7 @@ return [
             // Klasse, um auf 8.2/8.3 funktionsfaehig und auf 8.4+ ohne
             // Deprecation-Hinweis zu bleiben.
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                (class_exists(\Pdo\Mysql::class) ? \Pdo\Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
+                (class_exists(PdoMysql::class) ? PdoMysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],
 
