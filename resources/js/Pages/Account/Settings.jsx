@@ -3,6 +3,7 @@ import { Head, router, usePage } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import Checkbox from '@/Components/Forms/Checkbox';
 import Button from '@/Components/Forms/Button';
+import Alert from '@/Components/Forms/Alert';
 
 function swap(list, i, j) {
     const copy = [...list];
@@ -207,9 +208,9 @@ function PhaseOrder({ initialPhases }) {
     return (
         <>
             {status && (
-                <div className="mt-4 rounded border border-success bg-success-soft px-4 py-3 text-sm text-success">
+                <Alert variant="success" className="mt-4">
                     {status}
-                </div>
+                </Alert>
             )}
             {errors?.orderedIds && <p className="vdbs-field__message vdbs-field__message--error mt-2">{errors.orderedIds}</p>}
 

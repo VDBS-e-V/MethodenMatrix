@@ -3,6 +3,7 @@ import { useState } from 'react';
 import UpdateLayout from '@/Layouts/UpdateLayout';
 import FileInput from '@/Components/Forms/FileInput';
 import Button from '@/Components/Forms/Button';
+import Alert from '@/Components/Forms/Alert';
 
 function formatBytes(bytes) {
     if (bytes === null || bytes === undefined) {
@@ -210,9 +211,9 @@ export default function Dashboard({
             <div className="mt-6 border-t border-gray-200 pt-6">
                 <h2 className="text-sm font-semibold text-gray-900">Ausstehende Migrationen</h2>
                 {migrateError && (
-                    <p className="mt-2 rounded border border-error bg-error-soft px-3 py-2 text-sm text-error">
+                    <Alert variant="error" className="mt-2">
                         {migrateError}
-                    </p>
+                    </Alert>
                 )}
                 {pendingMigrations.length === 0 ? (
                     <p className="mt-2 text-sm text-gray-600">Keine – die Datenbank ist auf dem aktuellen Stand.</p>
@@ -257,9 +258,9 @@ export default function Dashboard({
                     aus dem GitHub-Release hochladen. Bei ungültiger Signatur wird nichts verändert.
                 </p>
                 {packageError && (
-                    <p className="mt-2 rounded border border-error bg-error-soft px-3 py-2 text-sm text-error">
+                    <Alert variant="error" className="mt-2">
                         {packageError}
-                    </p>
+                    </Alert>
                 )}
                 {packageSuccess && (
                     <p className="mt-2 rounded border border-gray-300 bg-gray-50 px-3 py-2 text-sm text-gray-900">
@@ -305,9 +306,9 @@ export default function Dashboard({
                     heruntergeladenen Sicherungsdatei. Nicht rückgängig zu machen.
                 </p>
                 {restoreError && (
-                    <p className="mt-2 rounded border border-error bg-error-soft px-3 py-2 text-sm text-error">
+                    <Alert variant="error" className="mt-2">
                         {restoreError}
-                    </p>
+                    </Alert>
                 )}
                 {restoreSuccess && (
                     <p className="mt-2 rounded border border-gray-300 bg-gray-50 px-3 py-2 text-sm text-gray-900">

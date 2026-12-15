@@ -4,6 +4,7 @@ import Input from '@/Components/Forms/Input';
 import Checkbox from '@/Components/Forms/Checkbox';
 import PasswordInput from '@/Components/Forms/PasswordInput';
 import Button from '@/Components/Forms/Button';
+import Alert from '@/Components/Forms/Alert';
 
 /**
  * Schritt 3: Anwendungs-URL und Datenbankverbindung (M01.4). Die
@@ -32,9 +33,9 @@ export default function Configuration({ defaults, error }) {
             <Head title="Installation – Konfiguration" />
 
             {error && (
-                <p className="mb-4 rounded border border-error bg-error-soft px-3 py-2 text-sm text-error">
+                <Alert variant="error" className="mb-4">
                     {error}
-                </p>
+                </Alert>
             )}
 
             <form onSubmit={submit} className="space-y-6">

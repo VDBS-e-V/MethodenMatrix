@@ -1,5 +1,6 @@
 import { Head, useForm } from '@inertiajs/react';
 import InstallerLayout from '@/Layouts/InstallerLayout';
+import Alert from '@/Components/Forms/Alert';
 
 /**
  * Schritt 4: Migrationen und Standard-Referenzdaten (M01.4). Erzeugt das
@@ -26,15 +27,15 @@ export default function Migrate({ done, error }) {
             </p>
 
             {error && (
-                <p className="mt-4 rounded border border-error bg-error-soft px-3 py-2 text-sm text-error">
+                <Alert variant="error" className="mt-4">
                     {error}
-                </p>
+                </Alert>
             )}
 
             {done ? (
-                <p className="mt-4 rounded border border-success bg-success-soft px-3 py-2 text-sm text-success">
+                <Alert variant="success" className="mt-4">
                     Migration bereits erfolgreich durchgeführt.
-                </p>
+                </Alert>
             ) : null}
 
             <form onSubmit={submit} className="mt-6">

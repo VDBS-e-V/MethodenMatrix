@@ -75,6 +75,16 @@ cp docs/INSTALLATION.md "$STAGE_APP/docs/"
 # .git, phpunit.xml, vite.config, package*.json, bootstrap/cache-Inhalte
 # (werden vom Installer/Laravel beim ersten Lauf neu erzeugt), vorhandene
 # .env/Secrets aus der Build-Umgebung.
+#
+# JS-Komponententests (Vitest, seit der VDBS-Formularbausteine-Migration)
+# liegen - anders als die PHP-Tests unter tests/ - innerhalb von
+# resources/js/ (für Vite-Pfadauflösung/ESLint-Globbing), werden also vom
+# obigen "cp -a resources" mitkopiert. Hier gezielt wieder entfernen, da
+# sie wie die PHP-Tests reine Entwicklungsartefakte sind (nie zur Laufzeit
+# benötigt, siehe AGENTS.md "kein Node-Prozess ... zur Laufzeit").
+find "$STAGE_APP/resources/js" -type d -name '__tests__' -prune -exec rm -rf {} +
+rm -f "$STAGE_APP/resources/js/testSetup.js"
+
 rm -rf "$STAGE_APP/bootstrap/cache"
 mkdir -p "$STAGE_APP/bootstrap/cache"
 touch "$STAGE_APP/bootstrap/cache/.gitignore"

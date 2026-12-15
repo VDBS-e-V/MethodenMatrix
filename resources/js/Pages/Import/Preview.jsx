@@ -4,6 +4,7 @@ import PublicLayout from '@/Layouts/PublicLayout';
 import Input from '@/Components/Forms/Input';
 import Textarea from '@/Components/Forms/Textarea';
 import Button from '@/Components/Forms/Button';
+import Alert from '@/Components/Forms/Alert';
 
 /**
  * F-08 Importvorschau (M07, IMPORT_CONTRACT.md "Validierung"): eine
@@ -36,8 +37,8 @@ function DuplicateNotice({ duplicate, decision, onDecide }) {
     const label = duplicate.classification === 'identical' ? 'Identischer Titel bereits vorhanden' : 'Ähnlicher Titel bereits vorhanden';
 
     return (
-        <div className="mt-2 rounded border border-warning bg-warning-soft p-2">
-            <p className="text-xs text-warning-text">
+        <Alert variant="warning" className="mt-2">
+            <p className="text-sm">
                 {label}: „{duplicate.matchedTitle}“{duplicate.source === 'datei' ? ' (selbe Importdatei)' : ''}. Bitte entscheiden:
             </p>
             <div className="vdbs-btn-group mt-1">
@@ -52,7 +53,7 @@ function DuplicateNotice({ duplicate, decision, onDecide }) {
                     Überspringen
                 </Button>
             </div>
-        </div>
+        </Alert>
     );
 }
 

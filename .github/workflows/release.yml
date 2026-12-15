@@ -46,7 +46,7 @@ jobs:
           echo "== Prüfsumme =="
           cat "dist/methodenmatrix-${VERSION}.zip.sha256"
           echo "== Verbotene Inhalte (müssen leer sein) =="
-          ! unzip -l "$ZIP" | grep -E '(^|/)(\.env$|\.git/|node_modules/|tests/|phpunit\.xml$)'
+          ! unzip -l "$ZIP" | grep -E '(^|/)(\.env$|\.git/|node_modules/|tests/|phpunit\.xml$|__tests__/|testSetup\.js$)'
           echo "== .env darf nicht enthalten sein: bestätigt =="
 
       - name: Release-Paket signieren (Ed25519)
