@@ -34,8 +34,14 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => 'InnoDB',
+            // Ab PHP 8.4 gibt es die treiberspezifische Klasse Pdo\Mysql mit
+            // eigenen Konstanten; die generische PDO::MYSQL_ATTR_SSL_CA ist
+            // seit PHP 8.5 deprecated. Da composer.json weiterhin PHP ^8.2
+            // unterstuetzt, waehlen wir die Konstante je nach verfuegbarer
+            // Klasse, um auf 8.2/8.3 funktionsfaehig und auf 8.4+ ohne
+            // Deprecation-Hinweis zu bleiben.
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                (class_exists(\Pdo\Mysql::class) ? \Pdo\Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],
 
