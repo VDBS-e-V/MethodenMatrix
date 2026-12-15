@@ -1259,3 +1259,17 @@ umgesetzt (siehe docs/DECISIONS.md für die vollständige Begründung).
 
 **Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf
 Squash-Merge nach ausdrücklicher Freigabe des Projektverantwortlichen.
+
+## Produktivfehler: TypeError auf /verwaltung | implementiert
+
+Vom Projektverantwortlichen beim lokalen Testen gemeldet (siehe
+docs/DECISIONS.md für die vollständige Ursachenanalyse).
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| `ManagementController::titleFor()` korrigiert | implementiert | 2026-12-15 | Ein per "+ Neue Methode" (PR #44) frisch angelegter, noch unbetitelter Entwurf (`title` ist nullable) ließ `titleFor()` `null` statt `string` zurückgeben, sobald er in der "Zuletzt bearbeitet"-Liste auf `/verwaltung` auftaucht - `TypeError`. Fix: `?:`-Fallback auf `'(ohne Titel)'` ergänzt (beide Zweige: `published`/`draft`), analog zum bereits bestehenden Muster in `MethodController::drafts()`. |
+| Regressionstests ergänzt | implementiert | 2026-12-15 | `ManagementOverviewTest::test_recently_edited_falls_back_to_placeholder_for_titleless_draft()` und `test_archived_methods_list_falls_back_to_placeholder_for_titleless_draft()` - je ein Entwurf mit `title: null`, beide Übersichten (`/verwaltung`, `/verwaltung/archiv`) dürfen nicht mehr abstürzen. |
+| Lokale Verifikation | implementiert | 2026-12-15 | `php -l` fehlerfrei; Packagist weiterhin blockiert, PHPUnit/Larastan/Pint nicht lokal ausführbar. Realer CI-Status folgt nach dem nächsten Lauf. |
+
+**Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf
+Squash-Merge nach ausdrücklicher Freigabe des Projektverantwortlichen.
