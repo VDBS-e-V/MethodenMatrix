@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Head, router, usePage } from '@inertiajs/react';
+import AdminTabs from '@/Components/AdminTabs';
 import PublicLayout from '@/Layouts/PublicLayout';
 
 function ValueList({ title, values }) {
@@ -82,6 +83,7 @@ export default function ImportIndex({ referenceValues, formatVersion }) {
     return (
         <PublicLayout>
             <Head title="Import" />
+            <AdminTabs />
             <h1 className="text-2xl font-semibold text-gray-900">Methodenimport</h1>
             <p className="mt-2 max-w-2xl text-sm text-gray-600">
                 Excel-(.xlsx)- und CSV-Import von Methoden als neue Entwürfe. Bestehende Methoden werden dabei nie

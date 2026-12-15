@@ -19,6 +19,12 @@ use Tests\TestCase;
  * Keine Verwaltungsrolle erforderlich (anders als
  * ReferenceDataManagementTest) - PhasePreferenceController gilt für jede
  * authentifizierte Person.
+ *
+ * Die Ansichtsseite ist seit Einführung der Nutzereinstellungen Teil von
+ * `UserSettingsController::edit()` (`/nutzereinstellungen`,
+ * `Account/Settings`, Prop `phaseOrder` statt vormals `phases`) - die
+ * beiden Schreib-Endpunkte (`PUT`/`DELETE /meine-phasenreihenfolge`)
+ * bleiben unverändert, siehe docs/DECISIONS.md.
  */
 class PhasePreferenceTest extends TestCase
 {
@@ -46,7 +52,7 @@ class PhasePreferenceTest extends TestCase
 
         $this->loginAsPortalUser('sub-team', ['team']);
 
-        $this->get('/meine-phasenreihenfolge')->assertOk();
+        $this->get('/nutzereinstellungen')->assertOk();
     }
 
     public function test_without_a_saved_preference_the_central_standard_order_applies(): void
@@ -56,10 +62,33 @@ class PhasePreferenceTest extends TestCase
 
         $this->loginAsPortalUser('sub-team', ['team']);
 
-        $this->get('/meine-phasenreihenfolge')->assertInertia(fn ($page) => $page
-            ->component('ReferenceData/PhasePreferences')
-            ->where('phases.0.id', $a->id)
-            ->where('phases.1.id', $b->id)
+        $this->get('/nutzereinstellungen')->assertInertia(fn ($page) => $page
+            ->component('Account/Settings')
+            ->where('phaseOrder.0.id', $a->id)
+            ->where('phaseOrder.1.id', $b->id)
+        );
+    }
+
+    /**
+     * Die Startseiten-Personalisierung (vormals inline im Dashboard,
+     * siehe HomepagePreferenceTest.php) ist Teil derselben Seite - hier
+     * nur ein Nachweis, dass beide Bereiche tatsächlich zusammen
+     * ausgeliefert werden; die fachliche Logik selbst bleibt unverändert
+     * in HomepagePreferenceService/-Test abgedeckt.
+     */
+    public function test_settings_page_also_exposes_homepage_personalization(): void
+    {
+        $phase = Phase::factory()->create(['sort_order' => 1]);
+
+        $this->loginAsPortalUser('sub-team', ['team']);
+
+        $this->get('/nutzereinstellungen')->assertInertia(fn ($page) => $page
+            ->component('Account/Settings')
+            ->has('homepagePhases', 1)
+            ->where('homepagePhases.0.id', $phase->id)
+            ->has('homepageAllPhases', 1)
+            ->has('homepageWorkshopSeries', 0)
+            ->has('homepageAllWorkshopSeries', 0)
         );
     }
 
@@ -85,15 +114,15 @@ class PhasePreferenceTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->changePortalUserRoles('sub-one', ['team']);
-        $this->get('/meine-phasenreihenfolge')->assertInertia(fn ($page) => $page
-            ->where('phases.0.id', $b->id)
-            ->where('phases.1.id', $a->id)
+        $this->get('/nutzereinstellungen')->assertInertia(fn ($page) => $page
+            ->where('phaseOrder.0.id', $b->id)
+            ->where('phaseOrder.1.id', $a->id)
         );
 
         $this->changePortalUserRoles('sub-two', ['team']);
-        $this->get('/meine-phasenreihenfolge')->assertInertia(fn ($page) => $page
-            ->where('phases.0.id', $a->id)
-            ->where('phases.1.id', $b->id)
+        $this->get('/nutzereinstellungen')->assertInertia(fn ($page) => $page
+            ->where('phaseOrder.0.id', $a->id)
+            ->where('phaseOrder.1.id', $b->id)
         );
     }
 
@@ -109,10 +138,10 @@ class PhasePreferenceTest extends TestCase
         // wusste beim letzten Speichern noch nichts davon.
         $c = Phase::factory()->create(['sort_order' => 3]);
 
-        $this->get('/meine-phasenreihenfolge')->assertInertia(fn ($page) => $page
-            ->where('phases.0.id', $b->id)
-            ->where('phases.1.id', $a->id)
-            ->where('phases.2.id', $c->id)
+        $this->get('/nutzereinstellungen')->assertInertia(fn ($page) => $page
+            ->where('phaseOrder.0.id', $b->id)
+            ->where('phaseOrder.1.id', $a->id)
+            ->where('phaseOrder.2.id', $c->id)
         );
     }
 
@@ -126,11 +155,11 @@ class PhasePreferenceTest extends TestCase
 
         $a->update(['name' => 'Neu']);
 
-        $this->get('/meine-phasenreihenfolge')->assertInertia(fn ($page) => $page
-            ->where('phases.0.id', $b->id)
-            ->where('phases.0.name', $b->name)
-            ->where('phases.1.id', $a->id)
-            ->where('phases.1.name', 'Neu')
+        $this->get('/nutzereinstellungen')->assertInertia(fn ($page) => $page
+            ->where('phaseOrder.0.id', $b->id)
+            ->where('phaseOrder.0.name', $b->name)
+            ->where('phaseOrder.1.id', $a->id)
+            ->where('phaseOrder.1.name', 'Neu')
         );
     }
 
@@ -148,9 +177,9 @@ class PhasePreferenceTest extends TestCase
         $this->delete("/referenzdaten/phasen/{$b->id}")->assertSessionHasNoErrors();
 
         $this->changePortalUserRoles('sub-one', ['team']);
-        $this->get('/meine-phasenreihenfolge')->assertInertia(fn ($page) => $page
-            ->has('phases', 1)
-            ->where('phases.0.id', $a->id)
+        $this->get('/nutzereinstellungen')->assertInertia(fn ($page) => $page
+            ->has('phaseOrder', 1)
+            ->where('phaseOrder.0.id', $a->id)
         );
     }
 
@@ -167,9 +196,9 @@ class PhasePreferenceTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->changePortalUserRoles('sub-one', ['team']);
-        $this->get('/meine-phasenreihenfolge')->assertInertia(fn ($page) => $page
-            ->where('phases.0.id', $a->id)
-            ->where('phases.1.id', $b->id)
+        $this->get('/nutzereinstellungen')->assertInertia(fn ($page) => $page
+            ->where('phaseOrder.0.id', $a->id)
+            ->where('phaseOrder.1.id', $b->id)
         );
     }
 
@@ -185,9 +214,9 @@ class PhasePreferenceTest extends TestCase
 
         $this->assertDatabaseMissing('phase_preferences', ['portal_sub' => 'sub-one']);
 
-        $this->get('/meine-phasenreihenfolge')->assertInertia(fn ($page) => $page
-            ->where('phases.0.id', $a->id)
-            ->where('phases.1.id', $b->id)
+        $this->get('/nutzereinstellungen')->assertInertia(fn ($page) => $page
+            ->where('phaseOrder.0.id', $a->id)
+            ->where('phaseOrder.1.id', $b->id)
         );
     }
 

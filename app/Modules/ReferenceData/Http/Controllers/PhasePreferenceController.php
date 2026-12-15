@@ -7,8 +7,6 @@ use App\Modules\Auth\Support\InteractsWithPortalUser;
 use App\Modules\ReferenceData\Services\PhasePreferenceService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
 use LogicException;
 
 /**
@@ -18,22 +16,19 @@ use LogicException;
  * eigene Anzeigereihenfolge anpassen; `ensureManager()` wird hier bewusst
  * nicht aufgerufen. `RequiresPortalSession` stellt bereits sicher, dass
  * nur authentifizierte Anfragen diese Routen erreichen.
+ *
+ * Die frühere `edit()`-Ansichtsseite (`GET /meine-phasenreihenfolge`,
+ * `ReferenceData/PhasePreferences`) ist entfallen: die Anzeige/Bearbeitung
+ * läuft seit der Einführung der Nutzereinstellungen über
+ * `UserSettingsController::edit()` (`/nutzereinstellungen`,
+ * `Account/Settings`). Dieser Controller bleibt ausschließlich für die
+ * beiden Schreib-Endpunkte zuständig.
  */
 class PhasePreferenceController extends Controller
 {
     use InteractsWithPortalUser;
 
     public function __construct(private readonly PhasePreferenceService $service) {}
-
-    public function edit(Request $request): Response
-    {
-        $phases = $this->service->resolveOrder($this->sub($request))
-            ->map(fn ($phase) => ['id' => $phase->id, 'name' => $phase->name]);
-
-        return Inertia::render('ReferenceData/PhasePreferences', [
-            'phases' => $phases,
-        ]);
-    }
 
     public function update(Request $request): RedirectResponse
     {

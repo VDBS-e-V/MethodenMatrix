@@ -35,7 +35,10 @@ Route::middleware(['web', RequiresPortalSession::class])->group(function () {
     Route::patch('/referenzdaten/sozialformen/{socialForm}', [ReferenceDataController::class, 'updateSocialForm'])->name('reference-data.social-forms.update');
     Route::delete('/referenzdaten/sozialformen/{socialForm}', [ReferenceDataController::class, 'destroySocialForm'])->name('reference-data.social-forms.destroy');
 
-    Route::get('/meine-phasenreihenfolge', [PhasePreferenceController::class, 'edit'])->name('phase-preferences.edit');
+    // Die frühere Ansichtsseite (`GET /meine-phasenreihenfolge`) ist seit
+    // der Einführung der Nutzereinstellungen Teil von
+    // UserSettingsController::edit() (`/nutzereinstellungen`); diese
+    // beiden Schreib-Endpunkte bleiben unverändert bestehen.
     Route::put('/meine-phasenreihenfolge', [PhasePreferenceController::class, 'update'])->name('phase-preferences.update');
     Route::delete('/meine-phasenreihenfolge', [PhasePreferenceController::class, 'reset'])->name('phase-preferences.reset');
 

@@ -18,9 +18,24 @@ Ausdrücklich **nicht** Teil dieses Moduls (siehe PROJECT_SPEC.md Abschnitt
 
 - Import-Unterseite (F-08, eigenes Modul `Import`, erst M07).
 - Systemübersicht, Updates, Backup, Systemprotokoll, technische
-  Einstellungen (eigenes Modul `Operations`, erst M08).
+  Einstellungen (secret-geschützter Update-Assistent unter `/update`,
+  `app/Http/Controllers/Update`, erst M08) - vollständig getrennt vom
+  Portal-Login, daher bewusst kein Teil der normalen Navigation.
 
 Nur für Verwaltungsrollen (`RoleAuthorizer::ACCESS_MANAGE`) erreichbar.
+
+**Konsolidierter Verwaltungsbereich:** „Verwaltung" ist der einzige
+Navigationspunkt für Verwaltungsrollen (`Navigation.jsx`, vormals drei
+getrennte Links „Verwaltung"/„Referenzdaten verwalten"/„Import"). Diese
+Übersicht sowie die Methoden-/Entwürfe-/Archiv-Listen (`Methods`-Modul)
+und die Referenzdaten-/Import-Seiten (`ReferenceData`-/`Import`-Modul)
+teilen sich eine gemeinsame Reiterleiste (`resources/js/Components/
+AdminTabs.jsx`), damit sie als ein zusammenhängender Bereich statt als
+lose verlinkte Einzelseiten erscheinen (siehe docs/DECISIONS.md). Die
+Übersicht bietet zusätzlich eine direkte „+ Neue Methode"-Aktion (ruft
+dieselbe `methods.store`-Route wie `Methods/Index.jsx` auf), damit der
+Erstellungsprozess für neue Methoden nicht erst über den Umweg der
+Methoden-Liste gefunden werden muss.
 
 - **Verwaltungsübersicht** (`/verwaltung`): Anzahl veröffentlichter/
   nicht-archivierter Methoden, Anzahl sichtbarer Entwürfe (eigene bzw.

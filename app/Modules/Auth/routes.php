@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\UserSettingsController;
 use App\Modules\Auth\Http\Controllers\AuthController;
 use App\Modules\Auth\Http\Middleware\RequiresPortalSession;
 use Illuminate\Support\Facades\Route;
@@ -46,5 +47,11 @@ Route::middleware('web')->group(function () {
     */
     Route::middleware(RequiresPortalSession::class)->group(function () {
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+        // Nutzereinstellungen: buendelt die persoenlichen Anzeige-
+        // Praeferenzen (vormals "Meine Phasenreihenfolge" als eigener
+        // Navigationspunkt und "Startseite anpassen" eingebettet im
+        // Dashboard) auf einer Seite, siehe UserSettingsController.
+        Route::get('/nutzereinstellungen', [UserSettingsController::class, 'edit'])->name('user-settings.edit');
     });
 });

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
+import AdminTabs from '@/Components/AdminTabs';
 import PublicLayout from '@/Layouts/PublicLayout';
 
 function CountCard({ label, value, href }) {
@@ -32,7 +33,18 @@ export default function ManagementIndex({ counts, recentlyEdited, attachmentMaxS
     return (
         <PublicLayout>
             <Head title="Verwaltung" />
-            <h1 className="text-2xl font-semibold text-gray-900">Verwaltung</h1>
+            <AdminTabs />
+
+            <div className="flex items-center justify-between gap-3">
+                <h1 className="text-2xl font-semibold text-gray-900">Verwaltung</h1>
+                <button
+                    type="button"
+                    onClick={() => router.post('/methoden')}
+                    className="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
+                >
+                    + Neue Methode
+                </button>
+            </div>
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
                 <CountCard label="Methoden" value={counts.methods} href="/methoden" />
