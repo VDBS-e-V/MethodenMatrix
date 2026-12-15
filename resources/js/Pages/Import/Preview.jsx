@@ -161,7 +161,6 @@ export default function ImportPreview({ batchId, rows, referenceValues }) {
     }
 
     function cancel() {
-        // eslint-disable-next-line no-alert
         if (window.confirm('Import wirklich abbrechen? Alle Korrekturen und Entscheidungen gehen verloren.')) {
             router.delete(`/import/vorschau/${batchId}`);
         }
