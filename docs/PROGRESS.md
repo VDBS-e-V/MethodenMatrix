@@ -1188,6 +1188,18 @@ bereits bestehender Funktionen, kein neuer fachlicher Funktionsumfang.
 **Nächster Schritt:** PR #44 ist CI-grün; Squash-Merge nach ausdrücklicher
 Freigabe des Projektverantwortlichen (siehe AGENTS.md/CONTRIBUTING.md-Workflow).
 
+## Paket D (Formalien/Aufräumen) – O04/Altlasten | implementiert
+
+Auftrag des Projektverantwortlichen (2026-12-15): Lizenzdatei ergänzen
+und die wiederholt auf `main` auftauchende `dist/`-/`docker`-Altlast
+bereinigen (siehe DECISIONS.md).
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| Lizenz (O04) | implementiert | 2026-12-15 | `LICENSE` (MIT, Wortlaut wie im Vereinsportal-Repository) ergänzt, `composer.json`s `license`-Feld von `proprietary` auf `MIT` korrigiert. O04 in OPEN_QUESTIONS.md als entschieden markiert. |
+| dist/-/docker-Altlast erneut entfernt | implementiert | 2026-12-15 | `dist/methodenmatrix-0.2.0/` und die leere Datei `docker` kamen über einen direkten Web-Upload auf `main` zurück (Commit `a25d1e3`), obwohl PR #38 sie bereits einmal entfernt hatte. Erneut entfernt; `.gitignore` zusätzlich um `/docker` ergänzt. |
+| Tests | **getestet** | 2026-12-15 | PR [#45](https://github.com/VDBS-e-V/MethodenMatrix/pull/45), vollständig grüner CI-Lauf, gemergt als `15a3562`. |
+
 ## Paket D (Dependabot-Bereinigung, JS) | implementiert
 
 Auftrag des Projektverantwortlichen (2026-12-15): gemeldete
@@ -1198,9 +1210,10 @@ docs/DECISIONS.md für die vollständige Begründung).
 |---|---|---|---|
 | JS-Abhängigkeiten aktualisiert | implementiert | 2026-12-15 | `eslint` `^8.57.0` → `^9.39.5` (höchste mit `eslint-plugin-react` kompatible 9.x-Version), `eslint-plugin-react` → `^7.37.5`, `eslint-plugin-react-hooks` → `^7.1.1`. Behebt 5 von 8 JS-seitigen Funden (`eslint`, `file-entry-cache`, `flat-cache`, `glob`, `rimraf`). `.eslintrc.json` durch `eslint.config.js` (Flat Config) ersetzt, inhaltlich unverändert; zwei neue, zu strenge Regeln aus `eslint-plugin-react-hooks` v6+ (`react-hooks/refs`, `react-hooks/set-state-in-effect`) bewusst deaktiviert (treffen bestehende, zulässige Muster). Fünf veraltete, wirkungslose `no-alert`-Disable-Kommentare entfernt. |
 | Bewusst offen gelassen | - | 2026-12-15 | `vite`/`esbuild` (hoch/moderat): nur per koordiniertem Mehrfach-Major-Sprung auf Vite `^8` behebbar (`laravel-vite-plugin`/`@vitejs/plugin-react` verlangen das bereits als einzige unterstützte Version) - eigene, gesondert zu verifizierende Migration, kein Produktivrisiko (betrifft nur den lokalen Dev-Server, der laut AGENTS.md produktiv nie läuft). `quill` (niedrig): bereits seit M03 bekannt und mitigiert (dokumentierte CI-Gate-Ausnahme), kein neuer Befund. Die übrigen 3 von GitHub gemeldeten Funde sind vermutlich PHP-/Packagist-seitig und für den Agenten weiterhin nicht einsehbar (Dependabot-API `403`, Packagist-Zugriff blockiert) - nur über die GitHub-Weboberfläche durch den Projektverantwortlichen selbst prüfbar. |
-| Lokale Verifikation | implementiert | 2026-12-15 | `npm run lint` und `npm run build` fehlerfrei (0 Fehler, 0 Warnungen). `php -l` nicht relevant (keine PHP-Datei geändert). Realer CI-Status folgt nach dem nächsten Lauf. |
+| Lokale Verifikation | implementiert | 2026-12-15 | `npm run lint` und `npm run build` fehlerfrei (0 Fehler, 0 Warnungen). `php -l` nicht relevant (keine PHP-Datei geändert). |
+| Tests | **getestet** | 2026-12-15 | PR [#46](https://github.com/VDBS-e-V/MethodenMatrix/pull/46), vollständig grüner CI-Lauf. |
 
-**Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf Squash-Merge
-nach ausdrücklicher Freigabe des Projektverantwortlichen. Die verbleibende
-Vite-Migration und die vermuteten PHP-seitigen Funde bleiben als eigene,
-gesondert zu beauftragende Aufgaben offen.
+**Nächster Schritt:** PR #46 nach grünem CI-Lauf per Squash-Merge
+übernehmen (nach ausdrücklicher Freigabe des Projektverantwortlichen). Die
+verbleibende Vite-Migration und die vermuteten PHP-seitigen Funde bleiben
+als eigene, gesondert zu beauftragende Aufgaben offen.
