@@ -9,7 +9,7 @@ technischer Details.
 | O01 | M01 | Konkretes STRATO-Paket, PHP-/DB-Versionen, Erweiterungen, Webroot, Dateirechte, Speicher/Laufzeit, Uploadgrenzen, ausgehendes HTTPS, Zeitplaner. Hosting real testen. |
 | O02 | M01 | Laravel-/React-Versionen, Inertia.js bestätigen, PDF-/Merge-/QR-/XLSX-/Editor-Bibliotheken und Lizenzen kompatibel auswählen. |
 | O03 | M01 | Privates Repository `VDBS-e-V/methodenmatrix` einrichten, Zugriff und Branch-Schutz/PR-Regeln. |
-| O04 | M01 | Exakte Open-Source-Lizenz auswählen (MIT vorgeschlagen); Veröffentlichung separat freigeben. Lizenzen der Inhalte und Drittbibliotheken unabhängig prüfen. |
+| O04 | M01 | **Entschieden (2026-12-15, siehe DECISIONS.md):** MIT-Lizenz, `LICENSE`-Datei im Repository-Root, `composer.json` entsprechend aktualisiert. Lizenzen der Drittbibliotheken sind bereits über die automatisierte Abhängigkeits-/Lizenzprüfung (M01-A08) abgedeckt; eine gesonderte Prüfung der Lerninhalte (Methodentexte selbst) ist nicht Teil dieser technischen Entscheidung und bleibt bei Bedarf gesondert zu klären. |
 | O05 | M01/M08 | Installer-Initialisierung sicher schützen, Notfallzugang zu Wiederherstellung bei defekter App oder ausgefallenem SSO abstimmen, ohne normale lokale Benutzerverwaltung einzuführen. |
 | O06 | M02 | Portal-Version/Commit, reale Basis-URL, Test-/Produktiv-Clients, genaue Callback-URLs, Sitzungsbindung, Katalog-Paginierung und Scope-Grant technisch verifizieren. Rollenvereinigung und getrennte Scopes beschlossen; VP-01–VP-06 einschließlich VP-05 vor M02 abnehmen. |
 | O07 | M02 | Selektive Abmeldung: aktuelle Sitzung oder alle Geräte je App, bestehende Clients/Back-Channel-Logout, Verhalten bei Ausfall und Abbruch, Rückleitung. |

@@ -1187,3 +1187,17 @@ bereits bestehender Funktionen, kein neuer fachlicher Funktionsumfang.
 
 **Nächster Schritt:** PR #44 ist CI-grün; Squash-Merge nach ausdrücklicher
 Freigabe des Projektverantwortlichen (siehe AGENTS.md/CONTRIBUTING.md-Workflow).
+
+## Paket D (Formalien/Aufräumen) – O04/Altlasten | implementiert
+
+Auftrag des Projektverantwortlichen (2026-12-15): Lizenzdatei ergänzen
+und die wiederholt auf `main` auftauchende `dist/`-/`docker`-Altlast
+bereinigen (siehe DECISIONS.md).
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| Lizenz (O04) | implementiert | 2026-12-15 | `LICENSE` (MIT, Wortlaut wie im Vereinsportal-Repository) ergänzt, `composer.json`s `license`-Feld von `proprietary` auf `MIT` korrigiert. O04 in OPEN_QUESTIONS.md als entschieden markiert. |
+| dist/-/docker-Altlast erneut entfernt | implementiert | 2026-12-15 | `dist/methodenmatrix-0.2.0/` und die leere Datei `docker` kamen über einen direkten Web-Upload auf `main` zurück (Commit `a25d1e3`), obwohl PR #38 sie bereits einmal entfernt hatte. Erneut entfernt; `.gitignore` zusätzlich um `/docker` ergänzt. |
+
+**Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf Squash-Merge
+nach ausdrücklicher Freigabe des Projektverantwortlichen.
