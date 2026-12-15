@@ -1273,3 +1273,28 @@ docs/DECISIONS.md für die vollständige Ursachenanalyse).
 
 **Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf
 Squash-Merge nach ausdrücklicher Freigabe des Projektverantwortlichen.
+
+## VDBS-Formularbausteine übernehmen (1. Schritt: Komponenten-Bibliothek + Methods/Edit) | implementiert
+
+Auf Wunsch des Projektverantwortlichen ("Übernimm bitte die Web Elementen
+Vorlagen, wie für Formulare aus dem VP in die MM"), siehe docs/DECISIONS.md
+für die vollständige Begründung und das auf Rückfrage bestätigte,
+stufenweise Vorgehen.
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| React-Formular-Bausteine | implementiert | 2026-12-15 | Neu unter `resources/js/Components/Forms/`: `Field`, `Input`, `Select`, `Checkbox`, `CheckboxGroup`, `Button`, `icons.jsx` (Inline-SVG, bestehendes Lucide-Muster aus `Navigation.jsx`). Erzeugen dieselben VDBS-Klassen wie die Vereinsportal-Blade-Vorlagen (`vdbs-field`, `vdbs-control`, `vdbs-choice`, `vdbs-select`, `vdbs-fieldset`/`vdbs-choice-group`, `vdbs-btn`) inkl. derselben Barrierefreiheits-Verdrahtung (Label/`for`, `aria-describedby`, `aria-invalid`, Pflichtfeld-Sternchen mit Screenreader-Text), gespeist über React-Props/State statt der dortigen PHP-`FieldState`. |
+| `Methods/Edit.jsx` umgestellt | implementiert | 2026-12-15 | Erste, komplexeste Formularseite als Erprobung: Titel (`Input`), Material-Checkbox, Dauer/Gruppengröße (zusammengesetzte Felder über `Field` direkt, zwei Eingaben teilen sich Label/Fehlermeldung), Phase (`Select`), Sozialform (`CheckboxGroup`), die eingebettete Anhänge-Verwaltung (Umbenennen-/Bezeichnungsfelder als `Input`, Aktionen als `Button`) sowie alle Aktionsschaltflächen am Fußende (Entwurf speichern/Veröffentlichen/Verwerfen/Bearbeitung beenden, Historie "Wiederherstellen") als `Button`. `RichTextEditor` (Material/Durchführung) unverändert, da bereits eigenständige Komponente außerhalb dieses Pakets. |
+| Lokale Verifikation | implementiert | 2026-12-15 | `npm run lint` (0 Fehler/Warnungen) und `npm run build` fehlerfrei. Keine PHP-Datei geändert. |
+
+**Noch offen (nicht Teil dieser PR, bewusst zurückgestellt bis zur
+Freigabe):** 13 weitere Seiten mit Formularelementen (`Account/Settings`,
+`Dashboard`, `Import/Index`, `Import/Preview`, `Installer/Configuration`,
+`Installer/Portal`, `Installer/Secret`, `Management/Index`,
+`ReferenceData/Index`, `Search/Index`, `Update/Dashboard`,
+`Update/Secret`, `WorkshopSeries/Index`, `WorkshopSeries/Show`) nutzen
+weiterhin Tailwind-Utility-first-Markup, keine funktionale Änderung.
+
+**Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
+ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge; danach
+auf Weisung mit der nächsten Seite fortfahren.

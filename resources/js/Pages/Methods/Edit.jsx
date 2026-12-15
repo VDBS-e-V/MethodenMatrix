@@ -2,6 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import RichTextEditor from '@/Components/RichTextEditor';
+import Field from '@/Components/Forms/Field';
+import Input from '@/Components/Forms/Input';
+import Select from '@/Components/Forms/Select';
+import Checkbox from '@/Components/Forms/Checkbox';
+import CheckboxGroup from '@/Components/Forms/CheckboxGroup';
+import Button from '@/Components/Forms/Button';
 
 /**
  * F-04 Erfassungs-/Bearbeitungsmaske (M03): gemeinsame Maske fuer neue und
@@ -63,31 +69,34 @@ function AttachmentsPanel({ methodId, attachments, errors }) {
 
     return (
         <div>
-            <span className="block text-sm font-medium text-gray-900">Anhänge</span>
+            <span className="vdbs-field__label">Anhänge</span>
             {attachments.length > 0 && (
-                <ul className="mt-1 space-y-2 text-sm text-gray-700">
+                <ul className="mt-1 space-y-2 text-sm">
                     {attachments.map((attachment) => (
                         <li key={attachment.id} className="rounded border border-gray-200 p-2">
                             <div className="flex items-center justify-between gap-2">
                                 <a href={attachment.downloadUrl} className="truncate text-brand-dark hover:underline">
                                     {attachment.displayName}
                                 </a>
-                                <button type="button" onClick={() => remove(attachment.id)} className="text-xs text-error hover:underline">
+                                <Button variant="danger-text" size="s" onClick={() => remove(attachment.id)}>
                                     Entfernen
-                                </button>
+                                </Button>
                             </div>
                             <div className="mt-1 text-xs text-gray-500">{formatBytes(attachment.sizeBytes)}</div>
-                            <div className="mt-1 flex gap-2">
-                                <input
-                                    type="text"
+                            <div className="mt-1 flex items-end gap-2">
+                                <Input
+                                    id={`attachment-${attachment.id}-rename`}
+                                    label="Umbenennen"
+                                    labelHidden
+                                    size="s"
+                                    className="mb-0 flex-1"
                                     placeholder="umbenennen…"
                                     value={renaming[attachment.id] ?? ''}
                                     onChange={(e) => setRenaming({ ...renaming, [attachment.id]: e.target.value })}
-                                    className="w-full rounded border-gray-300 text-xs"
                                 />
-                                <button type="button" onClick={() => rename(attachment.id)} className="text-xs text-gray-700 hover:underline">
+                                <Button variant="text" size="s" onClick={() => rename(attachment.id)}>
                                     Speichern
-                                </button>
+                                </Button>
                             </div>
                         </li>
                     ))}
@@ -98,24 +107,24 @@ function AttachmentsPanel({ methodId, attachments, errors }) {
                 <input
                     type="file"
                     onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                    className="block w-full text-xs"
+                    className="vdbs-file__input"
                 />
-                <input
-                    type="text"
+                <Input
+                    id="attachment-new-display-name"
+                    label="Bezeichnung"
+                    labelHidden
+                    optional
+                    size="s"
+                    className="mb-0"
                     placeholder="Bezeichnung (optional)"
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
-                    className="w-full rounded border-gray-300 text-xs"
                 />
-                <button
-                    type="submit"
-                    disabled={!file}
-                    className="rounded bg-gray-200 px-3 py-1 text-xs font-medium text-gray-800 hover:bg-gray-300 disabled:opacity-50"
-                >
+                <Button type="submit" variant="secondary" size="s" disabled={!file}>
                     Hochladen
-                </button>
+                </Button>
             </form>
-            {errors?.file && <p className="mt-1 text-sm text-error">{errors.file}</p>}
+            {errors?.file && <p className="vdbs-field__message vdbs-field__message--error mt-1">{errors.file}</p>}
         </div>
     );
 }
@@ -213,28 +222,24 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
 
             <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
                 <div className="space-y-6 lg:col-span-2">
-                    <div>
-                        <label className="block text-sm font-medium text-gray-900">Titel</label>
-                        <input
-                            type="text"
-                            value={data.title}
-                            onChange={(e) => setData('title', e.target.value)}
-                            className="mt-1 w-full rounded border-gray-300"
-                        />
-                        {errors?.title && <p className="mt-1 text-sm text-error">{errors.title}</p>}
-                    </div>
+                    <Input
+                        name="title"
+                        id="field-title"
+                        label="Titel"
+                        value={data.title}
+                        onChange={(e) => setData('title', e.target.value)}
+                        error={errors?.title}
+                    />
 
                     <div>
                         <div className="flex items-center justify-between">
-                            <label className="block text-sm font-medium text-gray-900">Material</label>
-                            <label className="flex items-center gap-2 text-sm text-gray-700">
-                                <input
-                                    type="checkbox"
-                                    checked={data.material_not_required}
-                                    onChange={(e) => setData('material_not_required', e.target.checked)}
-                                />
-                                Kein Material erforderlich
-                            </label>
+                            <span className="vdbs-field__label">Material</span>
+                            <Checkbox
+                                id="field-material-not-required"
+                                label="Kein Material erforderlich"
+                                checked={data.material_not_required}
+                                onChange={(e) => setData('material_not_required', e.target.checked)}
+                            />
                         </div>
                         {!data.material_not_required && (
                             <RichTextEditor
@@ -243,117 +248,109 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
                                 uploadUrl={uploadUrl}
                             />
                         )}
-                        {errors?.material_html && <p className="mt-1 text-sm text-error">{errors.material_html}</p>}
+                        {errors?.material_html && (
+                            <p className="vdbs-field__message vdbs-field__message--error mt-1">{errors.material_html}</p>
+                        )}
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-900">Durchfuehrung</label>
+                        <span className="vdbs-field__label">Durchfuehrung</span>
                         <RichTextEditor
                             value={data.durchfuehrung_html}
                             onChange={(html) => setData('durchfuehrung_html', html)}
                             uploadUrl={uploadUrl}
                         />
                         {errors?.durchfuehrung_html && (
-                            <p className="mt-1 text-sm text-error">{errors.durchfuehrung_html}</p>
+                            <p className="vdbs-field__message vdbs-field__message--error mt-1">{errors.durchfuehrung_html}</p>
                         )}
                     </div>
                 </div>
 
                 <div className="space-y-6">
-                    <div>
-                        <label className="block text-sm font-medium text-gray-900">Dauer (Minuten)</label>
-                        <div className="mt-1 flex gap-2">
+                    <Field
+                        id="field-duration-min"
+                        label="Dauer (Minuten)"
+                        error={errors?.duration_min_minutes || errors?.duration_max_minutes}
+                    >
+                        <div className="flex gap-2">
                             <input
+                                id="field-duration-min"
                                 type="number"
                                 min="1"
                                 placeholder="min"
+                                aria-label="Minimale Dauer in Minuten"
                                 value={data.duration_min_minutes}
                                 onChange={(e) => setData('duration_min_minutes', e.target.value)}
-                                className="w-1/2 rounded border-gray-300"
+                                className="vdbs-control"
                             />
                             <input
                                 type="number"
                                 min="1"
                                 placeholder="max"
+                                aria-label="Maximale Dauer in Minuten"
                                 value={data.duration_max_minutes}
                                 onChange={(e) => setData('duration_max_minutes', e.target.value)}
-                                className="w-1/2 rounded border-gray-300"
+                                className="vdbs-control"
                             />
                         </div>
-                        {(errors?.duration_min_minutes || errors?.duration_max_minutes) && (
-                            <p className="mt-1 text-sm text-error">
-                                {errors.duration_min_minutes || errors.duration_max_minutes}
-                            </p>
-                        )}
-                    </div>
+                    </Field>
 
-                    <div>
-                        <label className="block text-sm font-medium text-gray-900">Gruppengroesse</label>
-                        <div className="mt-1 flex gap-2">
+                    <Field
+                        id="field-group-size-min"
+                        label="Gruppengroesse"
+                        error={errors?.group_size_min || errors?.group_size_max}
+                    >
+                        <div className="flex gap-2">
                             <input
+                                id="field-group-size-min"
                                 type="number"
                                 min="1"
                                 placeholder="min"
+                                aria-label="Minimale Gruppengroesse"
                                 value={data.group_size_min}
                                 onChange={(e) => setData('group_size_min', e.target.value)}
-                                className="w-1/2 rounded border-gray-300"
+                                className="vdbs-control"
                             />
                             <input
                                 type="number"
                                 min="1"
                                 placeholder="max"
                                 disabled={data.group_size_no_max}
+                                aria-label="Maximale Gruppengroesse"
                                 value={data.group_size_max}
                                 onChange={(e) => setData('group_size_max', e.target.value)}
-                                className="w-1/2 rounded border-gray-300 disabled:bg-gray-100"
+                                className="vdbs-control"
                             />
                         </div>
-                        <label className="mt-2 flex items-center gap-2 text-sm text-gray-700">
-                            <input
-                                type="checkbox"
+                        <div className="mt-2">
+                            <Checkbox
+                                id="field-group-size-no-max"
+                                label="keine Obergrenze"
                                 checked={data.group_size_no_max}
                                 onChange={(e) => setData('group_size_no_max', e.target.checked)}
                             />
-                            keine Obergrenze
-                        </label>
-                        {(errors?.group_size_min || errors?.group_size_max) && (
-                            <p className="mt-1 text-sm text-error">{errors.group_size_min || errors.group_size_max}</p>
-                        )}
-                    </div>
-
-                    <div>
-                        <label className="block text-sm font-medium text-gray-900">Phase</label>
-                        <select
-                            value={data.phase_id}
-                            onChange={(e) => setData('phase_id', e.target.value)}
-                            className="mt-1 w-full rounded border-gray-300"
-                        >
-                            <option value="">– auswaehlen –</option>
-                            {phases.map((phase) => (
-                                <option key={phase.id} value={phase.id}>
-                                    {phase.name}
-                                </option>
-                            ))}
-                        </select>
-                        {errors?.phase_id && <p className="mt-1 text-sm text-error">{errors.phase_id}</p>}
-                    </div>
-
-                    <div>
-                        <span className="block text-sm font-medium text-gray-900">Sozialform</span>
-                        <div className="mt-1 space-y-1">
-                            {socialForms.map((form) => (
-                                <label key={form.id} className="flex items-center gap-2 text-sm text-gray-700">
-                                    <input
-                                        type="checkbox"
-                                        checked={data.social_form_ids.includes(form.id)}
-                                        onChange={() => toggleSocialForm(form.id)}
-                                    />
-                                    {form.name}
-                                </label>
-                            ))}
                         </div>
-                        {errors?.social_form_ids && <p className="mt-1 text-sm text-error">{errors.social_form_ids}</p>}
-                    </div>
+                    </Field>
+
+                    <Select
+                        name="phase_id"
+                        id="field-phase"
+                        label="Phase"
+                        placeholder="– auswaehlen –"
+                        options={phases.map((phase) => ({ value: phase.id, label: phase.name }))}
+                        value={data.phase_id}
+                        onChange={(e) => setData('phase_id', e.target.value)}
+                        error={errors?.phase_id}
+                    />
+
+                    <CheckboxGroup
+                        name="social-form"
+                        legend="Sozialform"
+                        options={socialForms.map((form) => ({ value: form.id, label: form.name }))}
+                        selected={data.social_form_ids}
+                        onToggle={toggleSocialForm}
+                        error={errors?.social_form_ids}
+                    />
 
                     <AttachmentsPanel methodId={method.methodId} attachments={method.attachments ?? []} errors={errors} />
 
@@ -364,13 +361,9 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
                                 {history.map((version) => (
                                     <li key={version.id} className="flex items-center justify-between">
                                         <span>{version.title || '(ohne Titel)'}</span>
-                                        <button
-                                            type="button"
-                                            onClick={() => restoreHistorical(version.id)}
-                                            className="text-xs text-brand-dark hover:underline"
-                                        >
+                                        <Button variant="text" size="s" onClick={() => restoreHistorical(version.id)}>
                                             Wiederherstellen
-                                        </button>
+                                        </Button>
                                     </li>
                                 ))}
                             </ul>
@@ -379,37 +372,23 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
                 </div>
             </div>
 
-            <div className="mt-8 flex flex-wrap gap-3 border-t border-gray-200 pt-6">
-                <button
-                    type="button"
-                    disabled={processing}
-                    onClick={() => save()}
-                    className="rounded bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 disabled:opacity-50"
-                >
+            <div className="vdbs-btn-group mt-8 border-t border-gray-200 pt-6">
+                <Button variant="secondary" disabled={processing} onClick={() => save()}>
                     Entwurf speichern
-                </button>
-                <button
-                    type="button"
-                    disabled={processing}
-                    onClick={publish}
-                    className="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 disabled:opacity-50"
-                >
+                </Button>
+                <Button variant="primary" disabled={processing} onClick={publish}>
                     Veroeffentlichen
-                </button>
-                <button
-                    type="button"
-                    onClick={discard}
-                    className="rounded border border-error px-4 py-2 text-sm font-medium text-error hover:bg-error-soft"
-                >
+                </Button>
+                <Button variant="danger-text" onClick={discard}>
                     Entwurf verwerfen
-                </button>
-                <button
-                    type="button"
+                </Button>
+                <Button
+                    variant="text"
+                    className="ml-auto"
                     onClick={() => router.post(`/methoden/${method.methodId}/entwurf/sperre/freigeben`)}
-                    className="ml-auto text-sm text-gray-500 hover:underline"
                 >
                     Bearbeitung beenden (ohne zu verwerfen)
-                </button>
+                </Button>
             </div>
         </PublicLayout>
     );
