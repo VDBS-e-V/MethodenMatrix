@@ -94,7 +94,6 @@ function imageHandler(quill, uploadUrl) {
 
         const response = await fetch(uploadUrl, { method: 'POST', body: formData });
         if (!response.ok) {
-            // eslint-disable-next-line no-alert
             window.alert('Bild-Upload fehlgeschlagen.');
             return;
         }

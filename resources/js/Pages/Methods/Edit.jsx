@@ -56,7 +56,6 @@ function AttachmentsPanel({ methodId, attachments, errors }) {
     }
 
     function remove(attachmentId) {
-        // eslint-disable-next-line no-alert
         if (window.confirm('Anhang wirklich entfernen?')) {
             router.delete(`/methoden/${methodId}/entwurf/anhaenge/${attachmentId}`, { preserveScroll: true });
         }
@@ -177,14 +176,12 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
     }
 
     function discard() {
-        // eslint-disable-next-line no-alert
         if (window.confirm('Entwurf wirklich verwerfen? Nicht gespeicherte und gespeicherte Aenderungen gehen verloren.')) {
             router.delete(`/methoden/${method.methodId}/entwurf`);
         }
     }
 
     function restoreHistorical(versionId) {
-        // eslint-disable-next-line no-alert
         if (window.confirm('Diesen Stand als neue Veroeffentlichung wiederherstellen?')) {
             router.post(`/methoden/${method.methodId}/historie/${versionId}/wiederherstellen`);
         }
