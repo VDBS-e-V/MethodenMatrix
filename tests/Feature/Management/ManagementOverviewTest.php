@@ -113,6 +113,29 @@ class ManagementOverviewTest extends TestCase
         );
     }
 
+    /**
+     * Regression (2026-12-15): ein per "+ Neue Methode" frisch angelegter
+     * Entwurf (MethodLifecycleService::createWithDraft()) hat noch keinen
+     * Titel (`title` ist auf method_versions nullable) - sobald ein
+     * solcher Entwurf in der "Zuletzt bearbeitet"-Liste auftaucht, warf
+     * ManagementController::titleFor() zuvor einen TypeError
+     * ("Return value must be of type string, null returned"), weil der
+     * Rückfall auf '(ohne Titel)' - anders als in MethodController::
+     * drafts() - gefehlt hat.
+     */
+    public function test_recently_edited_falls_back_to_placeholder_for_titleless_draft(): void
+    {
+        $method = Method::factory()->create();
+        MethodVersion::factory()->for($method)->create(['title' => null, 'created_by' => 'sub-admin']);
+
+        $this->loginAsPortalUser('sub-admin', ['administration']);
+
+        $this->get('/verwaltung')->assertInertia(fn ($page) => $page
+            ->has('recentlyEdited', 1)
+            ->where('recentlyEdited.0.title', '(ohne Titel)')
+        );
+    }
+
     public function test_archived_methods_list_and_unarchive_flow(): void
     {
         $method = Method::factory()->archived()->create();
@@ -141,6 +164,19 @@ class ManagementOverviewTest extends TestCase
 
         $this->get('/verwaltung/archiv')->assertInertia(fn ($page) => $page
             ->where('methods.0.title', 'Nur Entwurf')
+        );
+    }
+
+    /** Regression (2026-12-15), siehe Begründung oben, hier für den Archiv-Pfad. */
+    public function test_archived_methods_list_falls_back_to_placeholder_for_titleless_draft(): void
+    {
+        $method = Method::factory()->archived()->create();
+        MethodVersion::factory()->for($method)->create(['title' => null, 'created_by' => 'sub-admin']);
+
+        $this->loginAsPortalUser('sub-admin', ['administration']);
+
+        $this->get('/verwaltung/archiv')->assertInertia(fn ($page) => $page
+            ->where('methods.0.title', '(ohne Titel)')
         );
     }
 

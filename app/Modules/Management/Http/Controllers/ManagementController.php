@@ -112,15 +112,25 @@ class ManagementController extends Controller
      * zur Laufzeit tatsächlich nullbare HasOne-Beziehungen sind (anders
      * als z. B. in WorkshopSeriesController::show(), wo eine
      * vorausgehende DB-Filterung bereits Nicht-Null garantiert).
+     *
+     * `title` ist auf `method_versions` selbst nullable (siehe Migration)
+     * und bei einem frisch per "+ Neue Methode" angelegten Entwurf
+     * (MethodLifecycleService::createWithDraft()) tatsächlich noch null,
+     * bis der erste Speichervorgang im Editor einen Titel setzt -
+     * `?:`-Fallback analog zur bereits bestehenden Praxis in
+     * MethodController::drafts() ("(ohne Titel)"), sonst verletzt ein
+     * frischer, noch unbetitelter Entwurf den `string`-Rückgabetyp dieser
+     * Methode, sobald er in der "Zuletzt bearbeitet"-Liste auf
+     * `/verwaltung` auftaucht (TypeError, siehe DECISIONS.md).
      */
     private function titleFor(Method $method): string
     {
         if ($method->published !== null) {
-            return $method->published->title;
+            return $method->published->title ?: '(ohne Titel)';
         }
 
         if ($method->draft !== null) {
-            return $method->draft->title;
+            return $method->draft->title ?: '(ohne Titel)';
         }
 
         return '(ohne Titel)';
