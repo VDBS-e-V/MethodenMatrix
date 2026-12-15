@@ -10,12 +10,12 @@ use Illuminate\Support\Facades\Route;
 | Web-Routen
 |--------------------------------------------------------------------------
 |
-| F-01: Unangemeldet gibt es ausschliesslich die oeffentliche
-| Informationsseite mit Login-Button, keine Methodeninhalte. Der
-| geschuetzte Bereich (Suche, Workshop-Reihen, Phasen, Verwaltung) sowie
-| der echte SSO-Login/-Callback folgen in M02 (siehe ROADMAP.md,
-| SSO_CONTRACT.md). Keine funktionslosen Menuepunkte fuer spaetere
-| Features (M01.3).
+| F-01: Unangemeldet zeigt "/" die oeffentliche Informationsseite mit
+| Login-Button, keine Methodeninhalte. Mit bestehender Sitzung leitet
+| PublicPageController stattdessen zur echten Startseite (/dashboard)
+| weiter, statt die oeffentliche Seite weiter anzuzeigen. Geschuetzter
+| Bereich/SSO-Routen liegen in app/Modules/Auth/routes.php und den
+| uebrigen Modul-Routen (siehe ROADMAP.md, SSO_CONTRACT.md).
 |
 */
 

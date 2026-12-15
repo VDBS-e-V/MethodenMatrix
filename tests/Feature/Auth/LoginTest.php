@@ -150,12 +150,11 @@ class LoginTest extends TestCase
             ->where('auth.user.roles', ['team'])
         );
 
-        // Auf der oeffentlichen Seite bleibt 'auth.user' null - diese
-        // Route durchlaeuft RequiresPortalSession nicht (F-01: unangemeldet
-        // keine Methodeninhalte, aber auch kein falscher "angemeldet"-
-        // Zustand ausserhalb des geschuetzten Bereichs).
+        // "/" leitet bei bestehender Sitzung auf die echte Startseite
+        // (/dashboard) weiter, statt weiterhin die oeffentliche Infoseite
+        // mit Login-Button zu zeigen (siehe PublicPageController).
         $home = $this->get('/');
-        $home->assertInertia(fn (Assert $page) => $page->where('auth.user', null));
+        $home->assertRedirect('/dashboard');
     }
 
     public function test_callback_rejects_state_mismatch(): void

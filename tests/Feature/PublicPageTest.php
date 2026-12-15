@@ -47,6 +47,27 @@ class PublicPageTest extends TestCase
     }
 
     /**
+     * Regressionstest: "/" zeigte bislang auch mit bestehender Sitzung
+     * dauerhaft die oeffentliche Infoseite samt Login-Button in der
+     * Navigation, statt zur echten Startseite weiterzuleiten (siehe
+     * PublicPageController). Ein blosser `hasTokens()`-Blick in die
+     * Session reicht hier - `RequiresPortalSession` auf `/dashboard`
+     * prueft die Sitzung ohnehin serverseitig frisch nach.
+     */
+    public function test_home_redirects_to_dashboard_with_existing_session(): void
+    {
+        $response = $this->withSession([
+            'vereinsportal.tokens' => [
+                'access_token' => 'irrelevant-fuer-hasTokens',
+                'refresh_token' => null,
+                'expires_at' => now()->addHour()->timestamp,
+            ],
+        ])->get('/');
+
+        $response->assertRedirect('/dashboard');
+    }
+
+    /**
      * M08: ohne konfigurierte Datenschutz-URL (Standardzustand, bis der
      * Projektverantwortliche eine echte URL liefert) wird `null` geteilt,
      * statt auf eine nicht existierende Seite zu verweisen.
