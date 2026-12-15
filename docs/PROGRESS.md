@@ -1168,3 +1168,23 @@ einspielen (ZIP-Upload, Signaturprüfung, Dateiaustausch über den
 laufenden Webroot, Rückfallverfahren bei Fehlern) als eigener
 Unterschritt; danach manuelle Backups/Wiederherstellung, technische
 Systemübersicht (erweitert), Kurzhilfe/Doku.
+
+## Nach M08 – Verwaltungsbereich konsolidiert, Nutzereinstellungen | implementiert
+
+Auftrag des Projektverantwortlichen (siehe DECISIONS.md, 2026-12-15):
+"Der Prozess für das Anlegen von Methoden fehlt noch. Mache die
+Verwaltungsansichten zu einem großen Bereich, auch unter einem Link.
+Anpassungen von der Persönlichen Ansicht kommen zu den
+Nutzereinstellungen." Reine Navigations-/Seitenzuschnitt-Umstrukturierung
+bereits bestehender Funktionen, kein neuer fachlicher Funktionsumfang.
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| Anlegen-Prozess sichtbar gemacht | implementiert | 2026-12-15 | `MethodController::store()` existierte bereits seit M03 ("Neue Methode" auf `Methods/Index.jsx`), diese Seite war aber seit M05 (Ablösung durch `/suche`) aus der Hauptnavigation entfernt und nur noch über die Verwaltungsübersicht erreichbar. Ergänzt: direkte "+ Neue Methode"-Aktion auf `Management/Index.jsx` (ruft dieselbe `methods.store`-Route auf). |
+| Verwaltungsbereich konsolidiert | implementiert | 2026-12-15 | Drei getrennte Hauptnavigationspunkte für Verwaltungsrollen ("Verwaltung"/"Referenzdaten verwalten"/"Import") zu einem Link ("Verwaltung") zusammengefasst; neue gemeinsame Reiterleiste `resources/js/Components/AdminTabs.jsx` (Übersicht/Methoden/Entwürfe/Archiv/Referenzdaten/Import) auf `Management/Index.jsx`, `Management/Archived.jsx`, `ReferenceData/Index.jsx`, `Import/Index.jsx`, `Methods/Index.jsx` (nur `canManage`), `Methods/Drafts.jsx`. „Workshop-Reihen" (für jede Person lesbar) und der secret-geschützte Update-Assistent bleiben bewusst außerhalb. |
+| Nutzereinstellungen eingeführt | implementiert | 2026-12-15 | Neue Seite `/nutzereinstellungen` (`UserSettingsController`, Komponente `Account/Settings.jsx`) bündelt Phasenreihenfolge (vormals `/meine-phasenreihenfolge` als eigener Navigationspunkt, M04) und Startseiten-Personalisierung (vormals inline im Dashboard als "Startseite anpassen"-Umschalter, M05); erreichbar über das Konto-Menü. Bestehende Schreib-Endpunkte unverändert; `PhasePreferenceController::edit()`/`ReferenceData/PhasePreferences.jsx` entfernt, Prop `phases` zu `phaseOrder` umbenannt (Namenskollision mit den neuen Props vermeiden). `DashboardController` liefert nur noch die sichtbare Teilmenge, nicht mehr die vollständigen Listen. |
+| Tests | implementiert, **Ausführung ausstehend** | 2026-12-15 | `tests/Feature/ReferenceData/PhasePreferenceTest.php` auf `/nutzereinstellungen`/`Account/Settings`/`phaseOrder` umgestellt, neuer Test `test_settings_page_also_exposes_homepage_personalization()` ergänzt. `tests/Feature/ReferenceData/HomepagePreferenceTest.php` unverändert (prüft weiterhin `/dashboard`, davon unberührt). **Wichtig (AGENTS.md "keine erfundenen Testergebnisse"):** Composer-Installation weiterhin in der Agent-Sandbox blockiert (Packagist-403) - `php -l` für alle geänderten PHP-Dateien fehlerfrei, `npm run lint` und `npm run build` liefen lokal erfolgreich durch. Pint/Larastan/PHPUnit nicht lokal ausführbar; realer Status folgt nach dem nächsten CI-Lauf. |
+
+**Nächster Schritt:** PR öffnen, CI-Lauf abwarten, nach grünem Lauf
+Squash-Merge nach ausdrücklicher Freigabe des Projektverantwortlichen
+(siehe AGENTS.md/CONTRIBUTING.md-Workflow).

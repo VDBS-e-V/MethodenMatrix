@@ -18,6 +18,13 @@ use Inertia\Response;
  * Komponente (`Dashboard`) bewusst **unverändert**, nur um die
  * eigentlichen Startseiteninhalte ergänzt, statt eine neue Route
  * einzuführen (vermeidet Bruch der bestehenden Login-Redirect-Tests).
+ *
+ * Liefert nur noch die aktuell sichtbare, ggf. persönlich angepasste
+ * Teilmenge an Phasen/Workshop-Reihen. Die vollständigen Listen für die
+ * Ein-/Ausblend- und Sortier-Oberfläche selbst liefert seit Einführung
+ * der Nutzereinstellungen `UserSettingsController` (`/nutzereinstellungen`)
+ * - das Dashboard verlinkt dorthin, statt die Bearbeitung weiterhin
+ * inline einzubetten (siehe docs/DECISIONS.md).
  */
 class DashboardController extends Controller
 {
@@ -55,8 +62,6 @@ class DashboardController extends Controller
             'contentAccess' => RoleAuthorizer::contentAccess($roles),
             'phases' => $phases,
             'workshopSeries' => $workshopSeries,
-            'allPhases' => Phase::query()->orderBy('sort_order')->get(['id', 'name']),
-            'allWorkshopSeries' => WorkshopSeries::query()->orderBy('name')->get(['id', 'name']),
         ]);
     }
 }

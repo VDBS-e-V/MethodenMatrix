@@ -1,4 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
+import AdminTabs from '@/Components/AdminTabs';
 import PublicLayout from '@/Layouts/PublicLayout';
 
 /**
@@ -22,6 +23,7 @@ export default function MethodsDrafts({ drafts }) {
     return (
         <PublicLayout>
             <Head title="Entwuerfe" />
+            <AdminTabs />
             <h1 className="text-2xl font-semibold text-gray-900">Entwuerfe</h1>
 
             {drafts.length === 0 ? (

@@ -1,4 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
+import AdminTabs from '@/Components/AdminTabs';
 import PublicLayout from '@/Layouts/PublicLayout';
 
 /**
@@ -22,6 +23,7 @@ export default function MethodsIndex({ methods, canManage }) {
     return (
         <PublicLayout>
             <Head title="Methoden" />
+            {canManage && <AdminTabs />}
             <div className="flex items-center justify-between">
                 <h1 className="text-2xl font-semibold text-gray-900">Methoden</h1>
                 {canManage && (

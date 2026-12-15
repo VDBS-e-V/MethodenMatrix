@@ -31,16 +31,27 @@ import { Link, router, usePage } from '@inertiajs/react';
  * Zeigt je nach geteiltem `auth.user`-Prop (HandleInertiaRequests, gesetzt
  * von RequiresPortalSession für Anfragen im geschützten Bereich) entweder
  * den Login-Button oder die Seitenlinks samt Nutzermenü. Seit M04 zudem
- * „Workshop-Reihen" und „Meine Phasenreihenfolge" (jede angemeldete
- * Person) sowie „Verwaltung" und „Referenzdaten verwalten" (nur
- * `auth.user.canManage` – „Verwaltung" verlinkt auf die zentrale
- * Übersicht aus app/Modules/Management, die wiederum auf alle
- * Unterseiten inkl. Referenzdaten verweist). Seit M05 zudem „Suche"
- * (jede angemeldete Person mit mindestens Lese-Inhaltsrecht; der
- * Controller selbst verweigert `ACCESS_NONE`, kein zusaetzlicher
- * Sichtbarkeits-Check hier - ein sichtbarer, aber 403-fuehrender Link
- * waere kein funktionsloser Menuepunkt). Seit M07 zudem „Import" (nur
- * `auth.user.canManage`, siehe app/Modules/Import).
+ * „Workshop-Reihen" (jede angemeldete Person) sowie „Verwaltung" (nur
+ * `auth.user.canManage`). Seit M05 zudem „Suche" (jede angemeldete Person
+ * mit mindestens Lese-Inhaltsrecht; der Controller selbst verweigert
+ * `ACCESS_NONE`, kein zusaetzlicher Sichtbarkeits-Check hier - ein
+ * sichtbarer, aber 403-fuehrender Link waere kein funktionsloser
+ * Menuepunkt).
+ *
+ * „Verwaltung" ist seit der Konsolidierung des Verwaltungsbereichs der
+ * **einzige** Navigationspunkt für Verwaltungsrollen (vormals drei
+ * getrennte Links „Verwaltung"/„Referenzdaten verwalten"/„Import"): er
+ * führt auf die zentrale Übersicht (app/Modules/Management), von der aus
+ * alle Unterbereiche (Methoden, Entwürfe, Archiv, Referenzdaten,
+ * Workshop-Reihen-Verwaltung, Import) über eine gemeinsame Reiterleiste
+ * (`AdminTabs.jsx`) erreichbar sind, siehe docs/DECISIONS.md.
+ *
+ * „Meine Phasenreihenfolge" ist als eigener Navigationspunkt entfallen:
+ * persönliche Anzeige-Präferenzen (Phasenreihenfolge, Startseiten-
+ * Personalisierung) sind als „Nutzereinstellungen" ins Konto-Menü
+ * gewandert (siehe AccountMenu unten), statt über die Hauptnavigation
+ * bzw. einen inline im Dashboard eingebetteten Umschalter verstreut zu
+ * sein.
  */
 export default function Navigation() {
     const [mobileOpen, setMobileOpen] = useState(false);
@@ -99,14 +110,7 @@ function PageLinks({ user, currentUrl }) {
     const links = [
         { href: '/suche', label: 'Suche' },
         { href: '/workshop-reihen', label: 'Workshop-Reihen' },
-        { href: '/meine-phasenreihenfolge', label: 'Meine Phasenreihenfolge' },
-        ...(user.canManage
-            ? [
-                  { href: '/verwaltung', label: 'Verwaltung' },
-                  { href: '/referenzdaten', label: 'Referenzdaten verwalten' },
-                  { href: '/import', label: 'Import' },
-              ]
-            : []),
+        ...(user.canManage ? [{ href: '/verwaltung', label: 'Verwaltung' }] : []),
     ];
 
     return (
@@ -144,14 +148,16 @@ function LoginButton() {
 /**
  * Nutzermenü (entspricht dem Avatar-Dropdown im Vereinsportal-Header,
  * `x-vdbs.navigation.dropdown` + `x-vdbs.data.avatar`): Avatar mit
- * Initialen + Name als Auslöser, Panel mit Rollen und dem
- * Abmelden-Eintrag. Der Abmelden-Eintrag ruft denselben `/logout`-Fluss
- * wie bisher auf (selektive Vereinsportal-Abmeldung über
- * `Inertia::location()`, siehe LogoutTest.php). Keine weiteren Einträge
- * (z. B. „Mein Konto") - MethodenMatrix hat laut AGENTS.md bewusst keine
- * eigene Benutzerverwaltung, Konto/Profil werden ausschließlich im
- * Vereinsportal gepflegt. Die Rollenzeile ist eine MethodenMatrix-eigene
- * Ergänzung ohne Entsprechung im Vereinsportal-Dropdown.
+ * Initialen + Name als Auslöser, Panel mit Rollen, „Nutzereinstellungen"
+ * und dem Abmelden-Eintrag. Der Abmelden-Eintrag ruft denselben
+ * `/logout`-Fluss wie bisher auf (selektive Vereinsportal-Abmeldung über
+ * `Inertia::location()`, siehe LogoutTest.php). „Nutzereinstellungen"
+ * führt zu den persönlichen Anzeige-Präferenzen
+ * (`/nutzereinstellungen`); kein „Mein Konto" o. Ä. - MethodenMatrix hat
+ * laut AGENTS.md bewusst keine eigene Benutzerverwaltung, Konto/Profil
+ * werden ausschließlich im Vereinsportal gepflegt. Die Rollenzeile ist
+ * eine MethodenMatrix-eigene Ergänzung ohne Entsprechung im
+ * Vereinsportal-Dropdown.
  */
 function AccountMenu({ user }) {
     const [open, setOpen] = useState(false);
@@ -181,6 +187,10 @@ function AccountMenu({ user }) {
                             {user.roles.join(', ')}
                         </p>
                     )}
+                    <Link href="/nutzereinstellungen" className="vdbs-dropdown__item">
+                        <IconSettings />
+                        Nutzereinstellungen
+                    </Link>
                     <button type="button" onClick={() => router.post('/logout')} className="vdbs-dropdown__item">
                         <IconLogOut />
                         Abmelden
@@ -245,6 +255,15 @@ function IconLogIn() {
             <path d="m10 17 5-5-5-5" />
             <path d="M15 12H3" />
             <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+        </svg>
+    );
+}
+
+function IconSettings() {
+    return (
+        <svg {...iconProps({ width: 18, height: 18 })}>
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
         </svg>
     );
 }
