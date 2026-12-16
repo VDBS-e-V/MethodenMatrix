@@ -55,19 +55,27 @@ import { Link, router, usePage } from '@inertiajs/react';
  */
 export default function Navigation() {
     const [mobileOpen, setMobileOpen] = useState(false);
-    const { auth } = usePage().props;
+    const { auth, vereinsportalUrl } = usePage().props;
     const currentUrl = usePage().url;
     const user = auth?.user ?? null;
 
     return (
         <header className="vdbs-header">
             {/* Zeile 1: nur die Bildmarke (wie im Vereinsportal - dort zusätzlich
-                die Bereichs-/Systemumschaltung, die MethodenMatrix nicht kennt). */}
+                die Bereichs-/Systemumschaltung, die MethodenMatrix nicht kennt).
+                Die Bildmarke führt - anders als im Vereinsportal selbst, wo sie
+                auf dessen eigene Startseite zeigt - zurück zum Vereinsportal:
+                MethodenMatrix ist aus dessen Sicht ein angebundenes System, kein
+                eigenständiger Ausgangspunkt. Bewusst ein normales <a> statt
+                Inertias <Link>: Ziel ist eine andere Anwendung/Domain, kein
+                clientseitiger Inertia-Visit innerhalb dieser SPA. Ohne
+                konfigurierte Portal-URL (lokale/unvollständige Installation)
+                Rückfall auf die eigene Startseite statt eines toten Links. */}
             <div className="vdbs-header__top">
                 <div className="vdbs-container vdbs-header__top-inner">
-                    <Link className="vdbs-header__logo" href="/" aria-label="MethodenMatrix – Startseite">
+                    <a className="vdbs-header__logo" href={vereinsportalUrl ?? '/'} aria-label="Zum VDBS-Vereinsportal">
                         <img src="/images/brand/vdbs-bildmarke-breit.png" alt="VDBS e. V." />
-                    </Link>
+                    </a>
 
                     {/* Mobil: Menü-Button statt horizontaler Leiste (React-State statt
                         der Vereinsportal-eigenen `.vdbs-js`-Vanilla-JS-Logik, siehe oben). */}
