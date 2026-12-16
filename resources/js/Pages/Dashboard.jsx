@@ -3,6 +3,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import SearchField from '@/Components/Forms/SearchField';
 import Button from '@/Components/Forms/Button';
+import { IconSlidersHorizontal } from '@/Components/Forms/icons';
 
 // VDBS-Gruppenfarben (Styleguide 9.2, resources/css/vdbs/tokens.css
 // "--color-group-1..6") statt eines frei gewählten Tailwind-Regenbogens
@@ -20,6 +21,29 @@ const CARD_COLORS = [
 
 function colorFor(index) {
     return CARD_COLORS[index % CARD_COLORS.length];
+}
+
+/**
+ * Leerer Zustand für "Workshop-Reihen"/"Phasen" (statt reinem Fließtext):
+ * gleiche gestrichelte Flächensprache wie `.vdbs-input-group--readonly`
+ * (resources/css/vdbs/components/forms/input-group.css) und derselbe
+ * Knopfstil (`vdbs-btn--tertiary vdbs-btn--form-outline`) wie der
+ * "Erweiterte Suche"-Knopf oben - bewusst dieselben zwei Klassen an
+ * beiden Stellen der Seite, statt für jede Stelle eigene Button-Optik zu
+ * erfinden.
+ */
+function EmptyState({ message, ctaLabel }) {
+    return (
+        <div className="mt-3 flex flex-col items-start gap-3 rounded border border-dashed border-gray-300 bg-gray-50 px-5 py-6 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-gray-500">{message}</p>
+            <Link
+                href="/nutzereinstellungen"
+                className="vdbs-btn vdbs-btn--tertiary vdbs-btn--form-outline vdbs-btn--size-m shrink-0"
+            >
+                {ctaLabel}
+            </Link>
+        </div>
+    );
 }
 
 /**
@@ -69,7 +93,7 @@ export default function Dashboard({ name, roles, qualifications, contentAccess, 
                         aria-label="Erweiterte Suche"
                         className="vdbs-btn vdbs-btn--tertiary vdbs-btn--form-outline vdbs-btn--size-l vdbs-btn--icon-only"
                     >
-                        ⚙
+                        <IconSlidersHorizontal />
                     </Link>
                 </form>
 
@@ -83,7 +107,10 @@ export default function Dashboard({ name, roles, qualifications, contentAccess, 
                         </div>
 
                         {workshopSeries.length === 0 ? (
-                            <p className="mt-3 text-sm text-gray-500">Keine Workshop-Reihen ausgewählt.</p>
+                            <EmptyState
+                                message="Noch keine Workshop-Reihen für die Startseite ausgewählt."
+                                ctaLabel="Workshop-Reihen auswählen"
+                            />
                         ) : (
                             <div className="mt-3 flex flex-wrap gap-3">
                                 {workshopSeries.map((series, index) => (
@@ -102,7 +129,10 @@ export default function Dashboard({ name, roles, qualifications, contentAccess, 
                         <h2 className="mt-10 text-lg font-semibold text-gray-900">Phasen</h2>
 
                         {phases.length === 0 ? (
-                            <p className="mt-3 text-sm text-gray-500">Keine Phasen ausgewählt.</p>
+                            <EmptyState
+                                message="Noch keine Phasen für die Startseite ausgewählt."
+                                ctaLabel="Phasen auswählen"
+                            />
                         ) : (
                             <div className="mt-3 flex flex-wrap gap-3">
                                 {phases.map((phase, index) => (

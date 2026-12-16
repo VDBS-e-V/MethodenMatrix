@@ -1354,5 +1354,21 @@ führen") - siehe docs/DECISIONS.md für die vollständige Begründung.
 | Bildmarke verlinkt | implementiert | 2026-12-17 | `Navigation.jsx`, `.vdbs-header__logo`: von Inertia-`<Link href="/">` auf normales `<a href={vereinsportalUrl ?? '/'}>` geändert (Ziel ist eine andere Anwendung, kein interner Inertia-Visit). Die zweite, textbasierte Verlinkung ("VDBS Portal"/"MethodenMatrix") bleibt bewusst auf `/`. |
 | Lokale Verifikation | implementiert | 2026-12-17 | `npm run lint` (0 Fehler/Warnungen), `npm run test` (42/42, unverändert), `npm run build` fehlerfrei, `php -l` für die geänderte PHP-Datei. Keine bestehenden PHP-/JS-Tests betroffen (kein Test referenziert die geänderten Klassen/Texte). |
 
+**Status:** umgesetzt in PR #54, nach grünem CI und ausdrücklicher
+Freigabe des Projektverantwortlichen ("Ja, jetzt squash-mergen") als
+`478ba98` gemergt.
+
+## Startseite: einheitlicher Suchzeilen-Knopf und Leerzustände mit CTA | implementiert
+
+Auf Hinweis des Projektverantwortlichen (Screenshot der Startseite) -
+siehe docs/DECISIONS.md für die vollständige Begründung.
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| Icon "Erweiterte Suche" vereinheitlicht | implementiert | 2026-12-17 | Rohes Unicode-Zeichen "⚙" durch neues `IconSlidersHorizontal` (`resources/js/Components/Forms/icons.jsx`, gleicher Lucide-Stil wie die übrigen Icons) ersetzt. |
+| Leerzustände mit CTA | implementiert | 2026-12-17 | Neue lokale `EmptyState`-Komponente in `Dashboard.jsx`: gestrichelte Fläche statt reinem Fließtext, Call-to-Action-Knopf zu `/nutzereinstellungen` ("Workshop-Reihen auswählen"/"Phasen auswählen"), gleicher Knopfstil wie der "Erweiterte Suche"-Knopf. |
+| Lokale Verifikation | implementiert | 2026-12-17 | `npm run lint` (0 Fehler/Warnungen), `npm run test` (42/42, unverändert), `npm run build` fehlerfrei. Keine PHP-Datei geändert. Keine eigene Bildschirmaufnahme der gerenderten Seite möglich (keine lauffähige Instanz mit Beispieldaten hier) - nicht als visuell geprüft bestätigt. |
+| Bewusst nicht mitgezogen | - | 2026-12-17 | Dasselbe reine Fließtext-Leerzustands-Muster in `WorkshopSeries/Index.jsx`/`Methods/Index.jsx` - nicht angefragt, daher nicht geändert. |
+
 **Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
 ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge.
