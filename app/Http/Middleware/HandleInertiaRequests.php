@@ -71,6 +71,17 @@ class HandleInertiaRequests extends Middleware
      * solange keine URL hinterlegt ist - PublicLayout blendet den Link in
      * diesem Fall aus, statt ins Leere zu verweisen.
      *
+     * `vereinsportalUrl`: Basis-URL des Vereinsportals (dieselbe
+     * `services.vereinsportal.base_url`-Konfiguration wie die SSO-
+     * Anbindung, siehe AuthServiceProvider/AuthController). Die Bildmarke
+     * oben links in der Navigation führt dorthin zurück (MethodenMatrix
+     * ist aus Sicht des Vereinsportals ein angebundenes System, nicht der
+     * Ausgangspunkt - Vorbild: `portal-header.blade.php` im
+     * Vereinsportal, dessen Bildmarke auf dessen eigene Startseite
+     * verweist). Leer, falls nicht konfiguriert; Navigation.jsx fällt
+     * dann auf die eigene Startseite zurück, statt ins Leere zu
+     * verweisen.
+     *
      * @return array<string, mixed>
      */
     public function share(Request $request): array
@@ -103,6 +114,7 @@ class HandleInertiaRequests extends Middleware
             'auth_error' => fn () => $request->session()->get('auth_error'),
             'import_result' => fn () => $request->session()->get('import_result'),
             'privacyPolicyUrl' => fn () => config('legal.privacy_policy_url'),
+            'vereinsportalUrl' => fn () => rtrim((string) config('services.vereinsportal.base_url'), '/') ?: null,
         ];
     }
 }

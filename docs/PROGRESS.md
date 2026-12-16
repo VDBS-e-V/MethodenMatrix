@@ -1339,5 +1339,20 @@ vollständige Begründung.
 | Lokale Verifikation | implementiert | 2026-12-15 | `npm run lint` (0 Fehler/Warnungen), `npm run build` fehlerfrei, `npm run test` (42/42 bestanden). `bash -n` für beide Release-Skripte, Lösch-Logik isoliert getestet. Keine PHP-Datei geändert. |
 | Bekannt: neue Dev-only-Sicherheitsfunde | - | 2026-12-15 | `npm audit` meldet 6 neue Funde, ausschließlich in Dev-Abhängigkeiten (`vitest`/`vite-node`/`tinypool`, transitiv über das bereits bekannte, zurückgestellte `vite`/`esbuild`); `npm audit --omit=dev` bestätigt 0 Funde in Produktionsabhängigkeiten. Behebbar nur über denselben, noch nicht beauftragten Vite-8-Mehrfach-Major-Sprung wie die bereits dokumentierte Vite-Migration (Paket D). |
 
+**Status:** umgesetzt in PR #52, nach grünem CI und ausdrücklicher
+Freigabe des Projektverantwortlichen ("Ja, jetzt squash-mergen") als
+`3ecf917` gemergt.
+
+## Navigation: Bildmarke verlinkt zum Vereinsportal | implementiert
+
+Auf Wunsch des Projektverantwortlichen ("Das Logo oben links soll zum VP
+führen") - siehe docs/DECISIONS.md für die vollständige Begründung.
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| Geteilter Prop `vereinsportalUrl` | implementiert | 2026-12-17 | `HandleInertiaRequests::share()`, liest `services.vereinsportal.base_url` (dieselbe Konfiguration wie SSO). Analog zu `privacyPolicyUrl`: leer möglich, Frontend fällt dann zurück. |
+| Bildmarke verlinkt | implementiert | 2026-12-17 | `Navigation.jsx`, `.vdbs-header__logo`: von Inertia-`<Link href="/">` auf normales `<a href={vereinsportalUrl ?? '/'}>` geändert (Ziel ist eine andere Anwendung, kein interner Inertia-Visit). Die zweite, textbasierte Verlinkung ("VDBS Portal"/"MethodenMatrix") bleibt bewusst auf `/`. |
+| Lokale Verifikation | implementiert | 2026-12-17 | `npm run lint` (0 Fehler/Warnungen), `npm run test` (42/42, unverändert), `npm run build` fehlerfrei, `php -l` für die geänderte PHP-Datei. Keine bestehenden PHP-/JS-Tests betroffen (kein Test referenziert die geänderten Klassen/Texte). |
+
 **Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
 ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge.
