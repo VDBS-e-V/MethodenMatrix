@@ -4,6 +4,7 @@ import AdminTabs from '@/Components/AdminTabs';
 import PublicLayout from '@/Layouts/PublicLayout';
 import Input from '@/Components/Forms/Input';
 import Button from '@/Components/Forms/Button';
+import Alert from '@/Components/Forms/Alert';
 
 /**
  * F-09 zentrale Verwaltung von Phasen und Sozialformen (M04,
@@ -31,9 +32,9 @@ export default function ReferenceDataIndex({ phases, socialForms }) {
             </p>
 
             {status && (
-                <div className="mt-4 rounded border border-success bg-success-soft px-4 py-3 text-sm text-success">
+                <Alert variant="success" className="mt-4">
                     {status}
-                </div>
+                </Alert>
             )}
 
             <div className="mt-8 grid gap-8 md:grid-cols-2">

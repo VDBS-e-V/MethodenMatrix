@@ -4,6 +4,7 @@ import PublicLayout from '@/Layouts/PublicLayout';
 import Input from '@/Components/Forms/Input';
 import Textarea from '@/Components/Forms/Textarea';
 import Button from '@/Components/Forms/Button';
+import Alert from '@/Components/Forms/Alert';
 
 /**
  * F-09 Workshop-Reihen-Übersicht (M04, PROJECT_SPEC.md Abschnitt 10):
@@ -41,9 +42,9 @@ export default function WorkshopSeriesIndex({ series }) {
             <h1 className="text-2xl font-semibold text-gray-900">Workshop-Reihen</h1>
 
             {status && (
-                <div className="mt-4 rounded border border-success bg-success-soft px-4 py-3 text-sm text-success">
+                <Alert variant="success" className="mt-4">
                     {status}
-                </div>
+                </Alert>
             )}
 
             {series.length === 0 ? (
