@@ -4,8 +4,11 @@ import PublicLayout from '@/Layouts/PublicLayout';
 import SearchField from '@/Components/Forms/SearchField';
 import Input from '@/Components/Forms/Input';
 import Select from '@/Components/Forms/Select';
-import Checkbox from '@/Components/Forms/Checkbox';
+import CheckboxGroup from '@/Components/Forms/CheckboxGroup';
 import Button from '@/Components/Forms/Button';
+import Teaser from '@/Components/Teaser';
+import EmptyState from '@/Components/EmptyState';
+import { IconSlidersHorizontal } from '@/Components/Forms/icons';
 
 function durationLabel(result) {
     if (!result.durationMinMinutes) return '–';
@@ -46,6 +49,15 @@ export default function SearchIndex({ filters, results, total, durationBudgets, 
     const [view, setView] = useState(preferredView);
     const [showFilters, setShowFilters] = useState(false);
 
+    const hasActiveFilters = Boolean(
+        form.q
+        || form.phaseIds.length > 0
+        || form.socialFormIds.length > 0
+        || form.workshopSeriesIds.length > 0
+        || form.durationBudget
+        || form.groupSize,
+    );
+
     function apply(event) {
         event?.preventDefault();
 
@@ -60,6 +72,15 @@ export default function SearchIndex({ filters, results, total, durationBudgets, 
         }, { preserveState: true, replace: true });
     }
 
+    // CTA im leeren Zustand (statt nur "keine Treffer"): setzt Suchbegriff
+    // und alle Filter zurück und fragt die ungefilterte Liste neu ab -
+    // naheliegendster nächster Schritt, wenn eine Suche/Filterkombination
+    // ins Leere läuft.
+    function resetFilters() {
+        setForm({ q: '', phaseIds: [], socialFormIds: [], workshopSeriesIds: [], durationBudget: '', groupSize: '', sort: '' });
+        router.get('/suche', {}, { preserveState: true, replace: true });
+    }
+
     function switchView(nextView) {
         setView(nextView);
         router.put('/suche/ansicht', { view: nextView }, { preserveState: true, preserveScroll: true });
@@ -69,7 +90,9 @@ export default function SearchIndex({ filters, results, total, durationBudgets, 
         <PublicLayout>
             <Head title="Suche" />
 
-            <form onSubmit={apply}>
+            <h1 className="text-2xl font-semibold text-gray-900">Suche</h1>
+
+            <form onSubmit={apply} className="mt-6">
                 <SearchField
                     id="field-search-query"
                     label="Suchbegriff"
@@ -82,90 +105,74 @@ export default function SearchIndex({ filters, results, total, durationBudgets, 
 
                 <div className="mt-3 flex items-center justify-between">
                     <Button variant="text" size="s" onClick={() => setShowFilters(!showFilters)}>
-                        {showFilters ? 'Filter ausblenden' : 'Erweiterte Suche / Filter'}
+                        <span className="inline-flex items-center gap-2">
+                            <IconSlidersHorizontal width={16} height={16} />
+                            {showFilters ? 'Filter ausblenden' : 'Erweiterte Suche / Filter'}
+                        </span>
                     </Button>
                 </div>
 
                 {showFilters && (
-                    <div className="mt-4 grid gap-6 rounded border border-gray-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
-                        <div>
-                            <p className="vdbs-fieldset__legend">Phase</p>
-                            <div className="mt-2 space-y-1">
-                                {phases.map((phase) => (
-                                    <Checkbox
-                                        key={phase.id}
-                                        id={`field-filter-phase-${phase.id}`}
-                                        label={phase.name}
-                                        checked={form.phaseIds.includes(phase.id)}
-                                        onChange={() => setForm({ ...form, phaseIds: toggleId(form.phaseIds, phase.id) })}
-                                    />
-                                ))}
-                            </div>
-                        </div>
+                    <div className="vdbs-card mt-4">
+                        <div className="vdbs-card__body grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                            <CheckboxGroup
+                                name="filter-phase"
+                                legend="Phase"
+                                options={phases.map((phase) => ({ value: phase.id, label: phase.name }))}
+                                selected={form.phaseIds}
+                                onToggle={(id) => setForm({ ...form, phaseIds: toggleId(form.phaseIds, id) })}
+                            />
 
-                        <div>
-                            <p className="vdbs-fieldset__legend">Sozialform</p>
-                            <div className="mt-2 space-y-1">
-                                {socialForms.map((socialForm) => (
-                                    <Checkbox
-                                        key={socialForm.id}
-                                        id={`field-filter-social-form-${socialForm.id}`}
-                                        label={socialForm.name}
-                                        checked={form.socialFormIds.includes(socialForm.id)}
-                                        onChange={() => setForm({ ...form, socialFormIds: toggleId(form.socialFormIds, socialForm.id) })}
-                                    />
-                                ))}
-                            </div>
-                        </div>
+                            <CheckboxGroup
+                                name="filter-social-form"
+                                legend="Sozialform"
+                                options={socialForms.map((socialForm) => ({ value: socialForm.id, label: socialForm.name }))}
+                                selected={form.socialFormIds}
+                                onToggle={(id) => setForm({ ...form, socialFormIds: toggleId(form.socialFormIds, id) })}
+                            />
 
-                        <div>
-                            <p className="vdbs-fieldset__legend">Workshop-Reihe</p>
-                            <div className="mt-2 space-y-1">
-                                {workshopSeries.map((series) => (
-                                    <Checkbox
-                                        key={series.id}
-                                        id={`field-filter-workshop-series-${series.id}`}
-                                        label={series.name}
-                                        checked={form.workshopSeriesIds.includes(series.id)}
-                                        onChange={() => setForm({ ...form, workshopSeriesIds: toggleId(form.workshopSeriesIds, series.id) })}
-                                    />
-                                ))}
-                            </div>
-                        </div>
+                            <CheckboxGroup
+                                name="filter-workshop-series"
+                                legend="Workshop-Reihe"
+                                options={workshopSeries.map((series) => ({ value: series.id, label: series.name }))}
+                                selected={form.workshopSeriesIds}
+                                onToggle={(id) => setForm({ ...form, workshopSeriesIds: toggleId(form.workshopSeriesIds, id) })}
+                            />
 
-                        <div>
-                            <p className="vdbs-fieldset__legend">Zeitbudget</p>
-                            <div className="vdbs-btn-group mt-2">
-                                <Button
-                                    variant={form.durationBudget === '' ? 'primary' : 'secondary'}
-                                    size="s"
-                                    onClick={() => setForm({ ...form, durationBudget: '' })}
-                                >
-                                    egal
-                                </Button>
-                                {durationBudgets.map((budget) => (
+                            <div>
+                                <p className="vdbs-fieldset__legend">Zeitbudget</p>
+                                <div className="vdbs-btn-group mt-2">
                                     <Button
-                                        key={budget}
-                                        variant={form.durationBudget === budget ? 'primary' : 'secondary'}
+                                        variant={form.durationBudget === '' ? 'primary' : 'secondary'}
                                         size="s"
-                                        onClick={() => setForm({ ...form, durationBudget: budget })}
+                                        onClick={() => setForm({ ...form, durationBudget: '' })}
                                     >
-                                        {budget} Min.
+                                        egal
                                     </Button>
-                                ))}
-                            </div>
+                                    {durationBudgets.map((budget) => (
+                                        <Button
+                                            key={budget}
+                                            variant={form.durationBudget === budget ? 'primary' : 'secondary'}
+                                            size="s"
+                                            onClick={() => setForm({ ...form, durationBudget: budget })}
+                                        >
+                                            {budget} Min.
+                                        </Button>
+                                    ))}
+                                </div>
 
-                            <div className="mt-4">
-                                <Input
-                                    name="group_size"
-                                    id="field-filter-group-size"
-                                    label="Gruppengröße"
-                                    type="number"
-                                    min="1"
-                                    value={form.groupSize}
-                                    onChange={(event) => setForm({ ...form, groupSize: event.target.value })}
-                                    placeholder="Personenzahl"
-                                />
+                                <div className="mt-4">
+                                    <Input
+                                        name="group_size"
+                                        id="field-filter-group-size"
+                                        label="Gruppengröße"
+                                        type="number"
+                                        min="1"
+                                        value={form.groupSize}
+                                        onChange={(event) => setForm({ ...form, groupSize: event.target.value })}
+                                        placeholder="Personenzahl"
+                                    />
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -213,62 +220,67 @@ export default function SearchIndex({ filters, results, total, durationBudgets, 
             </div>
 
             {results.length === 0 ? (
-                <p className="mt-8 text-sm text-gray-500">Keine Treffer für die aktuelle Suche/Filter.</p>
+                <EmptyState
+                    className="mt-8"
+                    message={
+                        hasActiveFilters
+                            ? 'Keine Treffer für diese Suche/Filter.'
+                            : 'Es sind noch keine veröffentlichten Methoden vorhanden.'
+                    }
+                    ctaLabel={hasActiveFilters ? 'Filter zurücksetzen' : undefined}
+                    onCtaClick={hasActiveFilters ? resetFilters : undefined}
+                />
             ) : view === 'cards' ? (
                 <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {results.map((result) => (
-                        <Link
+                        <Teaser
                             key={result.methodId}
                             href={`/methoden/${result.methodId}`}
-                            className="rounded border border-gray-200 bg-white p-4 hover:border-gray-300 hover:shadow-sm"
+                            title={result.title || '(ohne Titel)'}
+                            meta={`${durationLabel(result)} · ${groupSizeLabel(result)}`}
+                            text={result.durchfuehrungExcerpt}
+                            category={result.phase}
                         >
-                            <h2 className="font-semibold text-gray-900">{result.title || '(ohne Titel)'}</h2>
-                            {result.durchfuehrungExcerpt && (
-                                <p className="mt-1 text-sm text-gray-600">{result.durchfuehrungExcerpt}</p>
-                            )}
-                            <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500">
-                                <div>{result.phase}</div>
-                                <div>{durationLabel(result)}</div>
-                                <div>{groupSizeLabel(result)}</div>
-                            </dl>
                             {result.timeWarning && (
-                                <p className="mt-2 text-xs font-medium text-warning-text">
+                                <p className="text-xs font-medium text-warning-text">
                                     Höchstdauer liegt über dem gewählten Zeitbudget.
                                 </p>
                             )}
-                        </Link>
+                        </Teaser>
                     ))}
                 </div>
             ) : (
-                <table className="mt-6 w-full divide-y divide-gray-200 rounded border border-gray-200 bg-white text-sm">
-                    <thead>
-                        <tr className="text-left text-gray-500">
-                            <th className="px-4 py-2 font-medium">Titel</th>
-                            <th className="px-4 py-2 font-medium">Phase</th>
-                            <th className="px-4 py-2 font-medium">Dauer</th>
-                            <th className="px-4 py-2 font-medium">Gruppengröße</th>
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-200">
-                        {results.map((result) => (
-                            <tr key={result.methodId}>
-                                <td className="px-4 py-3">
-                                    <Link href={`/methoden/${result.methodId}`} className="font-medium text-gray-900 hover:underline">
-                                        {result.title || '(ohne Titel)'}
-                                    </Link>
-                                </td>
-                                <td className="px-4 py-3 text-gray-700">{result.phase}</td>
-                                <td className="px-4 py-3 text-gray-700">
-                                    {durationLabel(result)}
-                                    {result.timeWarning && (
-                                        <span className="ml-2 text-xs font-medium text-warning-text">über Zeitbudget</span>
-                                    )}
-                                </td>
-                                <td className="px-4 py-3 text-gray-700">{groupSizeLabel(result)}</td>
+                <div className="vdbs-table-wrap mt-6">
+                    <table className="vdbs-table vdbs-table--zebra">
+                        <thead>
+                            <tr>
+                                <th>Titel</th>
+                                <th>Phase</th>
+                                <th>Dauer</th>
+                                <th>Gruppengröße</th>
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            {results.map((result) => (
+                                <tr key={result.methodId} className="vdbs-table__row--link">
+                                    <td>
+                                        <Link href={`/methoden/${result.methodId}`} className="vdbs-table__row-link">
+                                            {result.title || '(ohne Titel)'}
+                                        </Link>
+                                    </td>
+                                    <td>{result.phase}</td>
+                                    <td>
+                                        {durationLabel(result)}
+                                        {result.timeWarning && (
+                                            <span className="ml-2 text-xs font-medium text-warning-text">über Zeitbudget</span>
+                                        )}
+                                    </td>
+                                    <td>{groupSizeLabel(result)}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             )}
         </PublicLayout>
     );
