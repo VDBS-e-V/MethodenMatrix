@@ -1442,3 +1442,20 @@ vollständige Begründung.
 
 **Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
 ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge.
+
+## Muster-/Beispieldaten für lokale Entwicklung (DemoMethodsSeeder) | implementiert
+
+Auf Wunsch des Projektverantwortlichen ("Ergänze Muster/Beispieldaten") -
+siehe docs/DECISIONS.md für die Abgrenzung gegenüber dem Installer
+(AGENTS.md: keine Beispieldaten im ausgelieferten Installer).
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| Neuer Seeder `DemoMethodsSeeder` | implementiert | 2026-12-17 | Sechs veröffentlichte Beispielmethoden (je eine pro Standardphase), zwei Workshop-Reihen mit Zuordnung, ein offener Entwurf, eine archivierte Methode mit historischem Stand. Nutzt `Method`/`MethodVersion`-Factories für die technischen Pflichtfelder, Inhalte frei erfunden und von Hand formuliert (keine Faker-Lorem-Ipsum-Texte, damit UI-Tests mit plausiblen Inhalten möglich sind). |
+| Kein Installer-/Update-Zugriff | implementiert | 2026-12-17 | Weiterhin keine `DatabaseSeeder`-Klasse im Projekt; `InstallerController::runMigrate()` ruft unverändert nur `DefaultReferenceDataSeeder` auf. Aufruf des neuen Seeders ausschließlich manuell: `php artisan db:seed --class="Database\Seeders\DemoMethodsSeeder"`. |
+| Lokale Verifikation | implementiert | 2026-12-17 | `php -l` fehlerfrei. Ausführung gegen eine echte Datenbank (`db:seed`) in dieser Sandbox nicht möglich (`composer install` schlägt an fehlender GitHub-Authentifizierung für den Dist-Fallback fehl, kein `vendor/bin`, siehe PR #60) - bitte lokal/in einer Testumgebung verifizieren. |
+
+**Nächster Schritt:** Lokal gegen eine echte Datenbank ausführen und
+verifizieren (`php artisan db:seed --class="Database\Seeders\DemoMethodsSeeder"`),
+PR öffnen, CI abwarten, nach grünem Lauf und ausdrücklicher Freigabe des
+Projektverantwortlichen Squash-Merge.
