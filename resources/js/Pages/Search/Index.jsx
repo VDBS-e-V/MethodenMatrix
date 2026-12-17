@@ -72,6 +72,24 @@ export default function SearchIndex({ filters, results, total, durationBudgets, 
         }, { preserveState: true, replace: true });
     }
 
+    // Excel-/CSV-Export der aktuell angewendeten Filter (F-11, M09,
+    // EXPORT_CONTRACT.md Abschnitt 1) - bewusst ein normaler <a href>-Link
+    // statt router.get(), da ein Dateidownload vom Browser selbst
+    // behandelt werden muss (kein Inertia-Seitenwechsel).
+    function exportUrl(format) {
+        const params = new URLSearchParams();
+        params.set('format', format);
+        if (form.q) params.set('q', form.q);
+        form.phaseIds.forEach((id) => params.append('phase_ids[]', id));
+        form.socialFormIds.forEach((id) => params.append('social_form_ids[]', id));
+        form.workshopSeriesIds.forEach((id) => params.append('workshop_series_ids[]', id));
+        if (form.durationBudget) params.set('duration_budget', form.durationBudget);
+        if (form.groupSize) params.set('group_size', form.groupSize);
+        if (form.sort) params.set('sort', form.sort);
+
+        return `/export/methoden?${params.toString()}`;
+    }
+
     // CTA im leeren Zustand (statt nur "keine Treffer"): setzt Suchbegriff
     // und alle Filter zurück und fragt die ungefilterte Liste neu ab -
     // naheliegendster nächster Schritt, wenn eine Suche/Filterkombination
@@ -182,6 +200,14 @@ export default function SearchIndex({ filters, results, total, durationBudgets, 
             <div className="mt-6 flex items-center justify-between">
                 <p className="text-sm text-gray-600">{total} {total === 1 ? 'Treffer' : 'Treffer'}</p>
                 <div className="flex items-end gap-4">
+                    <div className="vdbs-btn-group">
+                        <a className="vdbs-btn vdbs-btn--tertiary vdbs-btn--form-outline vdbs-btn--size-s" href={exportUrl('xlsx')}>
+                            <span className="vdbs-btn__label">Als Excel exportieren</span>
+                        </a>
+                        <a className="vdbs-btn vdbs-btn--tertiary vdbs-btn--form-outline vdbs-btn--size-s" href={exportUrl('csv')}>
+                            <span className="vdbs-btn__label">Als CSV exportieren</span>
+                        </a>
+                    </div>
                     <Select
                         name="sort"
                         id="field-sort"

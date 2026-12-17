@@ -1515,3 +1515,23 @@ MVP-Leitplanken.
 **Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
 ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge. Danach
 Baustein 2 (Excel-/CSV-Export der Methodenliste) umsetzen.
+
+## M09 – Baustein 2: Excel-/CSV-Export der Methodenliste | implementiert
+
+F-11 Export (docs/EXPORT_CONTRACT.md Abschnitt 1). Export-Aktion auf der
+Such-/Ergebnisseite (`/suche`, Ziel: `/export/methoden?format=xlsx|csv`),
+nicht auf der schlichten Methodenübersicht (`/methoden`) - Begründung
+siehe docs/DECISIONS.md.
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| `MethodSearchService::filteredQuery()` | implementiert | 2026-12-17 | Filter-/Sichtbarkeitslogik aus `search()` in eine wiederverwendbare, ungeladene Query extrahiert (reines Refactoring, keine Verhaltensänderung) - Grundlage für den Export, damit Suche und Export nie auseinanderlaufen. |
+| `MethodFilterRequest` | implementiert | 2026-12-17 | Query-Parameter-Auslesen aus `SearchController::index()` in eine gemeinsame Hilfsklasse ausgelagert, jetzt auch von `ExportController` genutzt. |
+| `App\Modules\Export` (neues Modul) | implementiert | 2026-12-17 | `MethodExportService` (xlsx/csv, Spaltenschema identisch zu `ImportTemplateService::COLUMNS` plus `status`/`zuletzt_geaendert`), `ExportController` (`GET /export/methoden`, Zugriffsschwelle `ACCESS_READ` wie die Suche, nicht Verwaltungsrolle wie Import). |
+| Frontend | implementiert | 2026-12-17 | Zwei Download-Links ("Als Excel exportieren"/"Als CSV exportieren") auf `Search/Index.jsx`, die dieselben, aktuell angewendeten Filter als Query-Parameter mitgeben. |
+| Tests | implementiert | 2026-12-17 | `tests/Feature/Export/MethodExportTest.php`: Rollenschranke, CSV-Format (BOM, Spaltenüberschriften), xlsx-Content-Type, Filterübernahme, Ausschluss von Entwürfen/archivierten Methoden. |
+| Lokale Verifikation | implementiert | 2026-12-17 | `npm run lint`, `npm run test` (42/42, unverändert), `npm run build` erfolgreich; alle geänderten/neuen PHP-Dateien per `php -l` geprüft. Volle `composer`-basierte Prüfung (Pint/Larastan/PHPUnit) laut bekannter Sandbox-Einschränkung (siehe frühere PROGRESS.md-Einträge) weiterhin nur in CI möglich. |
+
+**Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
+ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge. Danach
+Baustein 3 (Sammel-PDF) umsetzen.

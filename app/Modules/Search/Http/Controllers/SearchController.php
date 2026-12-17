@@ -10,6 +10,7 @@ use App\Modules\ReferenceData\Models\SocialForm;
 use App\Modules\ReferenceData\Models\WorkshopSeries;
 use App\Modules\Search\Services\MethodSearchService;
 use App\Modules\Search\Services\SearchPreferenceService;
+use App\Modules\Search\Support\MethodFilterRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -42,15 +43,7 @@ class SearchController extends Controller
             abort(403);
         }
 
-        $filters = [
-            'query' => $request->string('q')->toString() ?: null,
-            'phaseIds' => $this->intList($request, 'phase_ids'),
-            'socialFormIds' => $this->intList($request, 'social_form_ids'),
-            'workshopSeriesIds' => $this->intList($request, 'workshop_series_ids'),
-            'durationBudget' => $request->integer('duration_budget') ?: null,
-            'groupSize' => $request->integer('group_size') ?: null,
-            'sort' => $request->string('sort')->toString() ?: null,
-        ];
+        $filters = MethodFilterRequest::fromRequest($request);
 
         $result = $this->search->search($filters);
 
@@ -75,17 +68,5 @@ class SearchController extends Controller
         $this->preferences->setView($this->sub($request), $data['view']);
 
         return back();
-    }
-
-    /** @return list<int> */
-    private function intList(Request $request, string $key): array
-    {
-        $values = $request->input($key, []);
-
-        if (! is_array($values)) {
-            return [];
-        }
-
-        return array_values(array_filter(array_map('intval', $values)));
     }
 }
