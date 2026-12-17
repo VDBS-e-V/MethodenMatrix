@@ -189,10 +189,10 @@ class MethodController extends Controller
         try {
             $this->lifecycle->publish($draft, $sub);
         } catch (ValidationException $e) {
-            return back()->withErrors($e->errors())->with('status', 'Veroeffentlichung unvollstaendig.');
+            return back()->withErrors($e->errors())->with('status', 'Veröffentlichung unvollständig.');
         }
 
-        return redirect()->route('methods.show', $method)->with('status', 'Veroeffentlicht.');
+        return redirect()->route('methods.show', $method)->with('status', 'Veröffentlicht.');
     }
 
     public function discard(Request $request, Method $method): RedirectResponse
@@ -245,7 +245,7 @@ class MethodController extends Controller
             return back()->withErrors(['method' => $e->getMessage()]);
         }
 
-        return redirect()->route('methods.index')->with('status', 'Endgueltig geloescht.');
+        return redirect()->route('methods.index')->with('status', 'Endgültig gelöscht.');
     }
 
     public function restoreHistorical(Request $request, Method $method, MethodVersion $version): RedirectResponse
@@ -263,7 +263,7 @@ class MethodController extends Controller
             return back()->withErrors(['version' => $e->getMessage()]);
         }
 
-        return redirect()->route('methods.show', $method)->with('status', 'Als neue Veroeffentlichung wiederhergestellt.');
+        return redirect()->route('methods.show', $method)->with('status', 'Als neue Veröffentlichung wiederhergestellt.');
     }
 
     /**

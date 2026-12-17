@@ -1440,5 +1440,27 @@ vollständige Begründung.
 | Leerzustand mit CTA | implementiert | 2026-12-17 | `EmptyState` mit "Filter zurücksetzen" (nur wenn eine Suche/ein Filter aktiv ist), sonst neutrale Nachricht ohne Knopf. |
 | Lokale Verifikation | implementiert | 2026-12-17 | `npm run lint` (0 Fehler/Warnungen), `npm run test` (42/42, unverändert), `npm run build` fehlerfrei. Vorab per Playwright/Chromium an einer eigenständigen HTML-Nachbildung geprüft (Filterbereich, Karten mit Warnhinweis, klickbare Tabellenzeilen, beide Leerzustands-Varianten), Datei nicht Teil des Commits. Keine PHP-Datei geändert. |
 
+**Status:** umgesetzt in PR #59, nach grünem CI und ausdrücklicher
+Freigabe des Projektverantwortlichen ("Ja, jetzt squash-mergen") als
+`a0138a7` gemergt.
+
+## Umlaute in öffentlichen Ansichten und Statusmeldungen | implementiert
+
+Auf Wunsch des Projektverantwortlichen ("Nutze überall bitte auch
+deutsche Umlaute in der Ansicht, in Datenbanken und Variablen gerne
+darauf verzichten, aber in der öffentlichen Ansicht nutzen") - siehe
+docs/DECISIONS.md für die Abgrenzung (Ansicht vs. Datenbank-/Variablen-
+/Routennamen).
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| React-Seiten (Methoden) | implementiert | 2026-12-17 | `Methods/Show.jsx`, `Methods/Edit.jsx`, `Methods/Index.jsx`: "Gruppengroesse"→"Gruppengröße", "Durchfuehrung"→"Durchführung", "– auswaehlen –"→"– auswählen –", "Veroeffentlichen"→"Veröffentlichen" (Button/Bestätigungsdialog/Leertext). |
+| Validierungsmeldungen (Methoden) | implementiert | 2026-12-17 | `MethodLifecycleService.php`: vier Pflichtfeld-/Vergleichsmeldungen korrigiert; zusätzlich eine interne `LogicException`-Meldung. |
+| Statusmeldungen (Flash/`with('status', ...)`) | implementiert | 2026-12-17 | `MethodController.php` (4 Stellen: veröffentlicht/unvollständig/endgültig gelöscht/wiederhergestellt), `ManagementController.php` (Status-Spalte "Veröffentlicht"). |
+| Import-Modul | implementiert | 2026-12-17 | `ImportRowValidator.php`: Label-Texte in Fehlermeldungen ("Gruppengröße (Minimum/Maximum)", "gültige positive Ganzzahl"); `ImportBatchService.php`: "übersprungen"/"Ungültige Duplikatentscheidung". **Bewusst unverändert:** die eigentlichen Spalten-/Array-Schlüssel (`gruppengroesse_min` usw.) aus `docs/IMPORT_CONTRACT.md` sowie `ImportTemplateService.php`/`ImportDocumentationService.php` (externer Vertrag, siehe docs/DECISIONS.md). |
+| `LockConflictException` | implementiert | 2026-12-17 | Sperrkonflikt-Meldung ("... von einer anderen Sitzung übernommen.") - erscheint als `errors.lock`-Hinweis beim Bearbeiten. |
+| Installer | implementiert | 2026-12-17 | `EnvironmentBootstrapper.php`: Kommentare/Meldung in der generierten `install-secret.txt`. |
+| Lokale Verifikation | implementiert | 2026-12-17 | `php -l` auf allen geänderten PHP-Dateien fehlerfrei. `npm run lint` (0 Fehler/Warnungen), `npm run test` (42/42, unverändert), `npm run build` fehlerfrei. Composer-seitige Prüfungen (Pint/Larastan/PHPUnit) in dieser Sandbox nicht ausführbar (siehe docs/DECISIONS.md) - CI übernimmt das beim Push. |
+
 **Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
 ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge.

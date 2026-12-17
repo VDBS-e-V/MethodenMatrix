@@ -69,7 +69,7 @@ export default function MethodsShow({ method, canManage }) {
                     <dd>{durationLabel(method)}</dd>
                 </div>
                 <div>
-                    <dt className="font-medium text-gray-900">Gruppengroesse</dt>
+                    <dt className="font-medium text-gray-900">Gruppengröße</dt>
                     <dd>{groupSizeLabel(method)}</dd>
                 </div>
                 <div>
@@ -95,7 +95,7 @@ export default function MethodsShow({ method, canManage }) {
             </div>
 
             <div className="mt-8">
-                <h2 className="text-lg font-semibold text-gray-900">Durchfuehrung</h2>
+                <h2 className="text-lg font-semibold text-gray-900">Durchführung</h2>
                 <div
                     className="richtext mt-2 text-sm text-gray-800"
                     dangerouslySetInnerHTML={{ __html: method.durchfuehrungHtml }}

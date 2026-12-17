@@ -10,7 +10,7 @@ namespace App\Modules\Methods\Exceptions;
  */
 final class LockConflictException extends \RuntimeException
 {
-    public function __construct(string $message = 'Der Entwurf wurde zwischenzeitlich von einer anderen Sitzung uebernommen.')
+    public function __construct(string $message = 'Der Entwurf wurde zwischenzeitlich von einer anderen Sitzung übernommen.')
     {
         parent::__construct($message);
     }

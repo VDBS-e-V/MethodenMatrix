@@ -46,7 +46,7 @@ export default function MethodsIndex({ methods, canManage }) {
             </div>
 
             {methods.length === 0 ? (
-                <p className="mt-8 text-sm text-gray-500">Noch keine veroeffentlichten Methoden.</p>
+                <p className="mt-8 text-sm text-gray-500">Noch keine veröffentlichten Methoden.</p>
             ) : (
                 <ul className="mt-6 divide-y divide-gray-200 rounded border border-gray-200 bg-white">
                     {methods.map((method) => (
