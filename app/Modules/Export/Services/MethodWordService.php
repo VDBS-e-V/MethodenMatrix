@@ -1,0 +1,97 @@
+<?php
+
+namespace App\Modules\Export\Services;
+
+use App\Modules\Methods\Models\Method;
+use App\Modules\Methods\Models\MethodVersion;
+use App\Modules\Methods\Services\EditorImageInlinerService;
+use App\Modules\Methods\Support\MethodLabels;
+use LogicException;
+use PhpOffice\PhpWord\IOFactory;
+use PhpOffice\PhpWord\PhpWord;
+use PhpOffice\PhpWord\Shared\Html;
+
+/**
+ * F-11 Export, Baustein 4 (M09, EXPORT_CONTRACT.md Abschnitt 3):
+ * Word-Export (.docx) einer Einzelmethode, inhaltlich deckungsgleich zum
+ * Einzel-PDF (F-06, {@see \App\Modules\Methods\Services\MethodPdfService}):
+ * alle MVP-Felder und Phase, keine Workshop-Reihen, Bilder/Tabellen/
+ * Formatierungen übernommen, Entwurf deutlich markiert. Bewusst **kein**
+ * QR-Code (ergibt in einem bearbeitbaren Format keinen Sinn) und **kein**
+ * automatisches Einbetten von PDF-Anhängen als Seiten - Anhänge bleiben
+ * separat herunterladbar.
+ */
+final class MethodWordService
+{
+    public function __construct(private readonly EditorImageInlinerService $images = new EditorImageInlinerService) {}
+
+    public function generateForPublished(Method $method): string
+    {
+        $published = $method->published;
+
+        if ($published === null) {
+            throw new LogicException('Methode hat keinen veröffentlichten Stand.');
+        }
+
+        return $this->generate($published, isDraftPreview: false);
+    }
+
+    public function generateDraftPreview(MethodVersion $draft): string
+    {
+        return $this->generate($draft, isDraftPreview: true);
+    }
+
+    private function generate(MethodVersion $version, bool $isDraftPreview): string
+    {
+        $phpWord = new PhpWord;
+        $section = $phpWord->addSection();
+
+        if ($isDraftPreview) {
+            $section->addText('ENTWURF – nicht veröffentlicht', ['bold' => true, 'color' => '92400E']);
+            $section->addTextBreak();
+        }
+
+        $title = $version->title ?: '(ohne Titel)';
+        $section->addTitle($title, 1);
+
+        $table = $section->addTable(['borderSize' => 6, 'borderColor' => '9CA3AF', 'cellMargin' => 80]);
+
+        $table->addRow();
+        $table->addCell(2500)->addText('Phase', ['bold' => true]);
+        $table->addCell(6500)->addText($version->phase?->name ?: '–');
+        $table->addRow();
+        $table->addCell(2500)->addText('Dauer', ['bold' => true]);
+        $table->addCell(6500)->addText(MethodLabels::duration($version));
+        $table->addRow();
+        $table->addCell(2500)->addText('Gruppengröße', ['bold' => true]);
+        $table->addCell(6500)->addText(MethodLabels::groupSize($version));
+        $table->addRow();
+        $table->addCell(2500)->addText('Sozialform', ['bold' => true]);
+        $table->addCell(6500)->addText($version->socialForms->pluck('name')->implode(', ') ?: '–');
+
+        $section->addTitle('Material', 2);
+
+        if ($version->material_not_required) {
+            $section->addText('Kein Material erforderlich.');
+        } else {
+            Html::addHtml($section, $this->images->inline((string) $version->material_html), false, false);
+        }
+
+        $section->addTitle('Durchführung', 2);
+        Html::addHtml($section, $this->images->inline((string) $version->durchfuehrung_html), false, false);
+
+        $tempPath = tempnam(sys_get_temp_dir(), 'methodenmatrix-word-');
+
+        if ($tempPath === false) {
+            throw new LogicException('Konnte temporäre Datei für Word-Export nicht anlegen.');
+        }
+
+        try {
+            IOFactory::createWriter($phpWord, 'Word2007')->save($tempPath);
+
+            return (string) file_get_contents($tempPath);
+        } finally {
+            @unlink($tempPath);
+        }
+    }
+}

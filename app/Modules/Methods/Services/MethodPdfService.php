@@ -4,6 +4,7 @@ namespace App\Modules\Methods\Services;
 
 use App\Modules\Methods\Models\Method;
 use App\Modules\Methods\Models\MethodVersion;
+use App\Modules\Methods\Support\MethodLabels;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
@@ -34,6 +35,8 @@ use setasign\Fpdi\Fpdi;
  */
 final class MethodPdfService
 {
+    public function __construct(private readonly EditorImageInlinerService $images = new EditorImageInlinerService) {}
+
     public function generateForPublished(Method $method): string
     {
         $published = $method->published;
@@ -75,12 +78,12 @@ final class MethodPdfService
         $html = view('pdf.method', [
             'title' => $title,
             'phase' => $version->phase?->name,
-            'durationLabel' => $this->durationLabel($version),
-            'groupSizeLabel' => $this->groupSizeLabel($version),
+            'durationLabel' => MethodLabels::duration($version),
+            'groupSizeLabel' => MethodLabels::groupSize($version),
             'socialFormNames' => $version->socialForms->pluck('name')->implode(', ') ?: '–',
             'materialNotRequired' => $version->material_not_required,
-            'materialHtml' => $this->inlineEditorImages((string) $version->material_html),
-            'durchfuehrungHtml' => $this->inlineEditorImages((string) $version->durchfuehrung_html),
+            'materialHtml' => $this->images->inline((string) $version->material_html),
+            'durchfuehrungHtml' => $this->images->inline((string) $version->durchfuehrung_html),
             'isDraftPreview' => $isDraftPreview,
             'qrDataUri' => $this->qrCodeDataUri(route('methods.show', $method)),
         ])->render();
@@ -95,40 +98,6 @@ final class MethodPdfService
         $dompdf->render();
 
         return $dompdf->output();
-    }
-
-    /**
-     * Eingebettete Editor-Bilder (F-04) werden ausschließlich über eine
-     * durch RequiresPortalSession geschützte Route ausgeliefert (siehe
-     * MethodController::showImage()) - ein serverseitiger PDF-Renderer
-     * hat keine Sitzung und könnte sie so nicht laden. Ersetzt die
-     * Bild-URLs daher durch Base64-Data-URIs direkt aus dem
-     * `protected`-Disk, anhand der in der URL selbst enthaltenen
-     * Methoden-/Stand-/Dateinamen-Angaben (nicht zwingend der aktuell
-     * gerenderte Stand - kopierte Entwürfe verweisen auf die
-     * Bild-Dateien ihres Ursprungsstandes, siehe
-     * MethodLifecycleService::copyableAttributes()).
-     */
-    private function inlineEditorImages(string $html): string
-    {
-        return preg_replace_callback(
-            '#src="[^"]*/methoden/(\d+)/bilder/(\d+)/([^"]+)"#',
-            function (array $matches): string {
-                [, $methodId, $versionId, $filename] = $matches;
-                $path = "methoden/{$methodId}/{$versionId}/{$filename}";
-
-                if (! Storage::disk('protected')->exists($path)) {
-                    return $matches[0];
-                }
-
-                $contents = Storage::disk('protected')->get($path);
-                $mimeType = Storage::disk('protected')->mimeType($path) ?: 'image/png';
-                $base64 = base64_encode((string) $contents);
-
-                return 'src="data:'.$mimeType.';base64,'.$base64.'"';
-            },
-            $html
-        ) ?? $html;
     }
 
     private function qrCodeDataUri(string $url): string
@@ -186,31 +155,5 @@ final class MethodPdfService
             $pdf->AddPage($size['orientation'], [$size['width'], $size['height']]);
             $pdf->useTemplate($templateId);
         }
-    }
-
-    private function durationLabel(MethodVersion $version): string
-    {
-        if ($version->duration_min_minutes === null) {
-            return '–';
-        }
-
-        if ($version->duration_min_minutes === $version->duration_max_minutes) {
-            return "{$version->duration_min_minutes} Minuten";
-        }
-
-        return "{$version->duration_min_minutes}–{$version->duration_max_minutes} Minuten";
-    }
-
-    private function groupSizeLabel(MethodVersion $version): string
-    {
-        if ($version->group_size_min === null) {
-            return '–';
-        }
-
-        if ($version->group_size_no_max) {
-            return "ab {$version->group_size_min} Personen";
-        }
-
-        return "{$version->group_size_min}–{$version->group_size_max} Personen";
     }
 }

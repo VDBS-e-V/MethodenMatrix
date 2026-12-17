@@ -202,14 +202,22 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
             <Head title={method.title || 'Neue Methode'} />
             <div className="flex items-center justify-between gap-4">
                 <h1 className="text-2xl font-semibold text-gray-900">Methode bearbeiten</h1>
-                <a
-                    href={`/methoden/${method.methodId}/entwurf/pdf-vorschau`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="shrink-0 rounded border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                >
-                    PDF-Vorschau
-                </a>
+                <div className="flex shrink-0 gap-3">
+                    <a
+                        href={`/methoden/${method.methodId}/entwurf/pdf-vorschau`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                    >
+                        PDF-Vorschau
+                    </a>
+                    <a
+                        href={`/export/methoden/${method.methodId}/entwurf/word-vorschau`}
+                        className="rounded border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                    >
+                        Word-Vorschau
+                    </a>
+                </div>
             </div>
 
             {status === 'conflict' && errors?.lock && (

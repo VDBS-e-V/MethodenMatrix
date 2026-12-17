@@ -1556,3 +1556,25 @@ Frage zur Entwurfsauswahl siehe docs/DECISIONS.md.
 ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge. Danach
 Baustein 4 (Word-Export) umsetzen; Entwurfsauswahl für das Sammel-PDF
 bleibt als offene Frage bestehen.
+
+## M09 – Baustein 4: Word-Export (.docx) | implementiert (CI blockiert)
+
+F-11 Export (docs/EXPORT_CONTRACT.md Abschnitt 3). Word-Export einer
+Einzelmethode, inhaltlich deckungsgleich zum Einzel-PDF (F-06), ohne
+QR-Code und ohne automatisches Einbetten von PDF-Anhängen.
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| `EditorImageInlinerService` (neu, Methods-Modul) | implementiert | 2026-12-17 | Aus `MethodPdfService` extrahiert (reines Refactoring), jetzt von PDF- und Word-Export gemeinsam genutzt. |
+| `MethodLabels` (neu, Methods-Modul) | implementiert | 2026-12-17 | Dauer-/Gruppengrößen-Formatierung aus `MethodPdfService` extrahiert, aus demselben Grund. |
+| `MethodWordService` (neu, Export-Modul) | implementiert | 2026-12-17 | `phpoffice/phpword`, `Html::addHtml()` für Material/Durchführung (inkl. eingebetteter Editor-Bilder als Base64-Data-URIs). |
+| `ExportController::methodWord()`/`methodWordDraftPreview()` | implementiert | 2026-12-17 | `GET /export/methoden/{method}/word` (Sichtbarkeit wie Einzel-PDF), `GET /export/methoden/{method}/entwurf/word-vorschau` (Eigentums-/Verwaltungsprüfung wie `MethodPdfController::draftPreview()`). |
+| Frontend | implementiert | 2026-12-17 | "Als Word"-Link neben "Als PDF" auf `Methods/Show.jsx`, "Word-Vorschau" neben "PDF-Vorschau" auf `Methods/Edit.jsx`. |
+| Tests | implementiert | 2026-12-17 | `tests/Feature/Export/MethodWordTest.php`: Sichtbarkeit veröffentlichter Stand, Rollenschranke, kein Export ohne veröffentlichten Stand, Entwurfsvorschau nur für Eigentümer*in/Verwaltung. |
+| `composer.json`: `phpoffice/phpword` (^1.0) | implementiert | 2026-12-17 | **composer.lock noch nicht aktualisiert** - dieses Sandbox kann `repo.packagist.org` nicht erreichen (Proxy-Richtlinie, 403), daher kein `composer update` möglich. Der Projektverantwortliche hat zugesagt, `composer update phpoffice/phpword --no-install` lokal auszuführen und das aktualisierte `composer.lock` zu pushen (siehe docs/DECISIONS.md). **CI wird bis dahin im PHP-Job an `composer install` scheitern.** |
+| Lokale Verifikation | implementiert | 2026-12-17 | `npm run lint`, `npm run test` (42/42, unverändert), `npm run build` erfolgreich; `php -l` auf allen neuen/geänderten PHP-Dateien. `composer.lock`-Aktualisierung und volle PHP-CI-Prüfung ausstehend (siehe oben). |
+
+**Nächster Schritt:** Auf das aktualisierte `composer.lock` vom
+Projektverantwortlichen warten, dann PR öffnen/CI abwarten/Squash-Merge
+wie gewohnt. Baustein 5 (Import: bessere Fehlerbehandlung/Vorschau)
+kann parallel begonnen werden, da er keine neue Abhängigkeit braucht.

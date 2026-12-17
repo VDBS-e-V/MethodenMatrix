@@ -43,6 +43,12 @@ export default function MethodsShow({ method, canManage }) {
                     >
                         Als PDF
                     </a>
+                    <a
+                        href={`/export/methoden/${method.methodId}/word`}
+                        className="rounded border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
+                    >
+                        Als Word
+                    </a>
                     {canManage && (
                         <>
                             <Link
