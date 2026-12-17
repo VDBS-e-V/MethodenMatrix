@@ -64,10 +64,10 @@ final class EnvironmentBootstrapper
             .'# MethodenMatrix Setup-Geheimnis (einmalig).'.PHP_EOL
             .'# Wird im Browser-Installer unter /install abgefragt, um eine'.PHP_EOL
             .'# unbefugte Initialisierung zu verhindern (AGENTS.md,'.PHP_EOL
-            .'# docs/ACCEPTANCE_TESTS.md M01-A03). Diese Datei liegt ausserhalb'.PHP_EOL
-            .'# des oeffentlichen Webroots (public/) und ist per Browser nicht'.PHP_EOL
+            .'# docs/ACCEPTANCE_TESTS.md M01-A03). Diese Datei liegt außerhalb'.PHP_EOL
+            .'# des öffentlichen Webroots (public/) und ist per Browser nicht'.PHP_EOL
             .'# erreichbar. Nach Abschluss der Installation wird der Inhalt'.PHP_EOL
-            .'# automatisch ungueltig gemacht.'.PHP_EOL;
+            .'# automatisch ungültig gemacht.'.PHP_EOL;
 
         file_put_contents($secretPath, $contents, LOCK_EX);
         @chmod($secretPath, 0600);
@@ -85,7 +85,7 @@ final class EnvironmentBootstrapper
 
         file_put_contents(
             $secretPath,
-            'Installation abgeschlossen - dieses Geheimnis ist nicht mehr gueltig.'.PHP_EOL,
+            'Installation abgeschlossen - dieses Geheimnis ist nicht mehr gültig.'.PHP_EOL,
             LOCK_EX
         );
     }

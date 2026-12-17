@@ -48,19 +48,19 @@ final class ImportRowValidator
         [$fields['group_size_no_max'], $groupSizeNoMaxError] = $this->parseYesNo($raw['gruppengroesse_unbegrenzt'] ?? null);
         $this->addIfPresent($errors, 'gruppengroesse_unbegrenzt', $groupSizeNoMaxError);
 
-        [$fields['group_size_min'], $groupSizeMinError] = $this->parsePositiveInteger($raw['gruppengroesse_min'] ?? null, 'Gruppengroesse (Minimum)');
+        [$fields['group_size_min'], $groupSizeMinError] = $this->parsePositiveInteger($raw['gruppengroesse_min'] ?? null, 'Gruppengröße (Minimum)');
         $this->addIfPresent($errors, 'gruppengroesse_min', $groupSizeMinError);
 
         if ($fields['group_size_no_max']) {
             $fields['group_size_max'] = null;
         } else {
-            [$fields['group_size_max'], $groupSizeMaxError] = $this->parsePositiveInteger($raw['gruppengroesse_max'] ?? null, 'Gruppengroesse (Maximum)');
+            [$fields['group_size_max'], $groupSizeMaxError] = $this->parsePositiveInteger($raw['gruppengroesse_max'] ?? null, 'Gruppengröße (Maximum)');
             $this->addIfPresent($errors, 'gruppengroesse_max', $groupSizeMaxError);
 
             if ($groupSizeMinError === null && $groupSizeMaxError === null
                 && $fields['group_size_min'] !== null && $fields['group_size_max'] !== null
                 && $fields['group_size_max'] < $fields['group_size_min']) {
-                $errors['gruppengroesse_max'] = 'Maximale Gruppengroesse muss mindestens der minimalen Gruppengroesse entsprechen.';
+                $errors['gruppengroesse_max'] = 'Maximale Gruppengröße muss mindestens der minimalen Gruppengröße entsprechen.';
             }
         }
 
@@ -92,7 +92,7 @@ final class ImportRowValidator
         }
 
         if (! ctype_digit($value) || (int) $value < 1) {
-            return [null, "{$label}: \"{$value}\" ist keine gueltige positive Ganzzahl."];
+            return [null, "{$label}: \"{$value}\" ist keine gültige positive Ganzzahl."];
         }
 
         return [(int) $value, null];
