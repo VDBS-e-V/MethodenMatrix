@@ -46,16 +46,16 @@ final class MethodExportService
     public function rows(array $filters): Collection
     {
         return $this->search->filteredQuery($filters)->get()->map(fn (MethodVersion $version) => [
-            'titel' => $version->title ?? '',
-            'material' => $version->material_html ?? '',
-            'durchfuehrung' => $version->durchfuehrung_html ?? '',
+            'titel' => $version->title,
+            'material' => $version->material_html,
+            'durchfuehrung' => $version->durchfuehrung_html,
             'dauer_min' => $version->duration_min_minutes,
             'dauer_max' => $version->duration_max_minutes,
             'gruppengroesse_min' => $version->group_size_min,
             'gruppengroesse_max' => $version->group_size_no_max ? null : $version->group_size_max,
             'gruppengroesse_unbegrenzt' => $version->group_size_no_max ? 'ja' : 'nein',
             'sozialformen' => $version->socialForms->pluck('name')->implode(';'),
-            'phase' => $version->phase?->name ?? '',
+            'phase' => $version->phase?->name,
             'workshop_reihen' => $version->method->workshopSeries->pluck('name')->implode(';'),
             // Nur im Export (EXPORT_CONTRACT.md Abschnitt 1): filteredQuery()
             // liefert ausschliesslich veroeffentlichte Staende (gleiche
@@ -64,7 +64,7 @@ final class MethodExportService
             // selbsterklaerend und ist zukunftsoffen, falls Export spaeter
             // auch Entwuerfe umfassen sollte.
             'status' => 'Veröffentlicht',
-            'zuletzt_geaendert' => $version->updated_at?->toIso8601String() ?? '',
+            'zuletzt_geaendert' => $version->updated_at?->toIso8601String(),
         ]);
     }
 
