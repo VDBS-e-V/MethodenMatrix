@@ -1535,3 +1535,24 @@ siehe docs/DECISIONS.md.
 **Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
 ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge. Danach
 Baustein 3 (Sammel-PDF) umsetzen.
+
+## M09 – Baustein 3: Sammel-PDF | implementiert (Teilumfang)
+
+F-11 Export (docs/EXPORT_CONTRACT.md Abschnitt 2). Mehrfachauswahl auf
+der Methodenübersicht (`Methods/Index.jsx`), `GET /export/methoden/pdf`.
+Bewusst auf veröffentlichte Methoden begrenzt - Begründung und offene
+Frage zur Entwurfsauswahl siehe docs/DECISIONS.md.
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| `MethodPdfService::mergeDocuments()` | implementiert | 2026-12-17 | Neue öffentliche Methode, nutzt dieselbe private FPDI-Seitenübernahme wie der bestehende PDF-Anhang-Merge (`mergePdfs()`/`appendAllPages()`). |
+| `MethodBatchPdfService` (neu, Export-Modul) | implementiert | 2026-12-17 | Lädt nur nicht-archivierte, veröffentlichte Methoden aus der Auswahl, generiert je Methode ein PDF (`MethodPdfService::generateForPublished()`), fängt einzelne Fehlschläge ab und vermerkt sie statt den gesamten Vorgang abzubrechen (konsistent zum zeilenweisen Teilimport bei F-08). |
+| `ExportController::methodsPdf()` | implementiert | 2026-12-17 | `GET /export/methoden/pdf?ids[]=...`, Zugriffsschwelle `ACCESS_READ` wie Einzel-PDF/Suche. Liefert bei leerem Ergebnis 422 mit Fehlertext, sonst das PDF plus `X-Export-Skipped-Count`-Header. |
+| Frontend | implementiert | 2026-12-17 | `Methods/Index.jsx`: Checkbox je Zeile, Button "Als Sammel-PDF exportieren" (per `fetch()` statt einfachem Link, damit der Skipped-Count-Header ausgewertet und als Hinweis angezeigt werden kann). |
+| Tests | implementiert | 2026-12-17 | `tests/Feature/Export/MethodBatchPdfTest.php`: Rollenschranke, erfolgreicher Merge (Seitenzahl via FPDI nachgezählt), Überspringen von Entwurf/archivierter Methode statt Abbruch, Fehlerfall ohne Treffer, Pflichtfeld `ids`. |
+| Lokale Verifikation | implementiert | 2026-12-17 | `npm run lint`, `npm run test` (42/42, unverändert), `npm run build` erfolgreich; `php -l` auf allen neuen/geänderten PHP-Dateien. Volle `composer`-basierte Prüfung weiterhin nur in CI möglich. |
+
+**Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
+ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge. Danach
+Baustein 4 (Word-Export) umsetzen; Entwurfsauswahl für das Sammel-PDF
+bleibt als offene Frage bestehen.

@@ -17,4 +17,5 @@ use Illuminate\Support\Facades\Route;
 */
 Route::middleware(['web', RequiresPortalSession::class])->name('export.')->group(function () {
     Route::get('/export/methoden', [ExportController::class, 'methods'])->name('methods');
+    Route::get('/export/methoden/pdf', [ExportController::class, 'methodsPdf'])->name('methods.pdf');
 });
