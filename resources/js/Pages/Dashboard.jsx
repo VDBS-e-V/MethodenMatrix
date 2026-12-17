@@ -63,6 +63,17 @@ export default function Dashboard({ name, roles, qualifications, contentAccess, 
                             value={query}
                             onChange={(event) => setQuery(event.target.value)}
                             placeholder="Methoden durchsuchen…"
+                            // `.vdbs-search` bringt serienmäßig einen unteren
+                            // Rand mit (für den Normalfall: Suchfeld allein
+                            // über Inhalt). Hier steht daneben zusätzlich der
+                            // "Erweiterte Suche"-Knopf in dergleichen
+                            // Flex-Zeile (`items-center`) - der Rand zählt
+                            // dort bei der Kreuzachsen-Ausrichtung mit und
+                            // schiebt das Suchfeld sichtbar nach oben aus der
+                            // Reihe. className überschreibt ihn hier auf 0;
+                            // der Abstand nach unten kommt stattdessen vom
+                            // `<form>` selbst.
+                            className="mb-0"
                         />
                     </div>
                     <Link

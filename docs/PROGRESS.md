@@ -1389,5 +1389,21 @@ docs/DECISIONS.md für die vollständige Begründung.
 | Lokale Verifikation | implementiert | 2026-12-17 | `npm run lint` (0 Fehler/Warnungen), `npm run test` (42/42, unverändert), `npm run build` fehlerfrei. Zusätzlich: kompiliertes CSS-Bundle in einer eigenständigen HTML-Nachbildung der drei Zustände (Liste/leer+verwaltungsberechtigt/leer+ohne Berechtigung) mit Playwright/Chromium fotografiert und visuell geprüft (Datei nicht Teil des Commits) - bestätigt Layout/Abstände, nicht das echte Inertia-/Routing-Verhalten. Keine PHP-Datei geändert. |
 | Bewusst nicht mitgezogen | - | 2026-12-17 | `Methods/Index.jsx` nutzt weiterhin dasselbe ältere Fließtext-/Rahmen-Muster - nicht angefragt, daher nicht geändert. |
 
+**Status:** umgesetzt in PR #56, nach grünem CI und ausdrücklicher
+Freigabe des Projektverantwortlichen ("Ja, jetzt squash-mergen") als
+`a459318` gemergt.
+
+## Startseite: Ausrichtung der Suchzeile korrigiert | implementiert
+
+Auf Hinweis des Projektverantwortlichen (Screenshot: "Erweiterte
+Suche"-Knopf nicht in einer Linie mit Suchfeld/"Suchen") - siehe
+docs/DECISIONS.md für die vollständige Begründung.
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| Ursache gefunden | implementiert | 2026-12-17 | `.vdbs-search` bringt einen unteren Rand mit, der in der Flex-Zeile neben dem Knopf die Kreuzachsen-Ausrichtung verschiebt (per Bounding-Box-Messung bestätigt: 9 px Versatz). |
+| Behoben | implementiert | 2026-12-17 | `className="mb-0"` an `SearchField` in `Dashboard.jsx`, überschreibt den Rand gezielt für diesen Fall; `SearchField`-Komponente selbst unverändert. |
+| Lokale Verifikation | implementiert | 2026-12-17 | `npm run lint` (0 Fehler/Warnungen), `npm run test` (42/42, unverändert), `npm run build` fehlerfrei. Vorher/Nachher per Playwright/Chromium-Bounding-Box an einer eigenständigen HTML-Nachbildung gemessen (9 px → 1 px Rundungsdifferenz), Datei nicht Teil des Commits. Keine PHP-Datei geändert. |
+
 **Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
 ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge.
