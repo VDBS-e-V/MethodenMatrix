@@ -140,6 +140,27 @@ final class MethodPdfService
         return 'data:image/svg+xml;base64,'.base64_encode($svg);
     }
 
+    /**
+     * Fasst mehrere bereits erzeugte PDF-Binärdateien zu einem
+     * gemeinsamen Dokument zusammen, in der übergebenen Reihenfolge -
+     * Grundlage für das Sammel-PDF (F-11, M09, EXPORT_CONTRACT.md
+     * Abschnitt 2). Nutzt dieselbe FPDI-Zusammenführung wie
+     * {@see mergePdfs()} (dort: ein Methodenstand plus seine
+     * PDF-Anhänge), hier: mehrere bereits vollständige Methoden-PDFs.
+     *
+     * @param  list<string>  $pdfs
+     */
+    public function mergeDocuments(array $pdfs): string
+    {
+        $pdf = new Fpdi;
+
+        foreach ($pdfs as $document) {
+            $this->appendAllPages($pdf, 'data://application/pdf;base64,'.base64_encode($document));
+        }
+
+        return (string) $pdf->Output('S');
+    }
+
     /** @param  list<string>  $pdfAttachmentPaths */
     private function mergePdfs(string $basePdf, array $pdfAttachmentPaths): string
     {
