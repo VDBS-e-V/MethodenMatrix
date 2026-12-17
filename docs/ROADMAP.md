@@ -194,11 +194,39 @@ dann Version 1.0.0. Keine Beispieldaten in Produktivinstallation.
 **Abhängigkeit:** M01–M07, VP-Integrationsabnahme, technische
 Betriebsfragen geklärt.
 
+## M09 – Erweitertes Import-/Export-System (vorgezogen, siehe docs/DECISIONS.md 2026-12-17)
+
+Auf ausdrückliche Beauftragung des Projektverantwortlichen vorgezogen aus
+"Nach 1.0.0" bzw. aus den MVP-Leitplanken herausgelöst (Excel-/CSV-Export
+war dort als "nicht im MVP" gelistet). Läuft parallel zu M08
+(Betriebsbereitschaft), da M08 auf reale STRATO-Tests durch den
+Projektverantwortlichen wartet. Einzeln lieferbare Bausteine, jeweils
+eigener PR:
+
+1. Diese Scope-Dokumentation (PROJECT_SPEC.md F-11, EXPORT_CONTRACT.md).
+2. Excel-/CSV-Export der Methodenliste.
+3. Sammel-PDF (Mehrfachauswahl auf der Methodenübersicht).
+4. Word-Export (.docx) einer Einzelmethode.
+5. Import: bessere Fehlerbehandlung/Vorschau (ohne Vertragsänderung).
+6. Import: Historie/Protokoll (neue, rein additive Tabelle(n)).
+7. Import: zusätzliche Felder/Spalten - **noch offen, welche konkret**
+   (die in Abschnitt 18 von PROJECT_SPEC.md gelisteten Zusatzfelder
+   existieren im Datenmodell bisher gar nicht; das müsste zuerst als
+   eigene, größere Entscheidung geklärt werden, bevor IMPORT_CONTRACT.md
+   geändert wird).
+8. Import: Anhänge/Bilder - bricht die bisher bewusste Entscheidung
+   "keine Bilder/Anhänge importieren" aus IMPORT_CONTRACT.md; eigener,
+   größerer Entwurf (Datei-Referenzierung, ZIP-Handling, Größenlimit)
+   nötig, noch nicht begonnen.
+
+**Abnahme je Baustein:** wie gewohnt eigener Testbericht, PR, CI grün,
+persönliche Freigabe vor Merge.
+
 ## Nach 1.0.0
 
 Fest geplante Erweiterungen ohne festes Releasedatum: weitere
 Metadaten/Filter, Suchverbesserungen und Mehrfachaktionen; Einreichung und
 fachliche Freigabe; differenzierte Inhaltsrechte und schrittweise Öffnung.
-Kann-Features: Word-Export, Materialbibliothek, externe Ablaufplanlinks,
+Kann-Features: Materialbibliothek, externe Ablaufplanlinks,
 Fehlerberichte, Favoriten (Vorschlag). Keine dieser Funktionen ohne neue
 Freigabe entwickeln.

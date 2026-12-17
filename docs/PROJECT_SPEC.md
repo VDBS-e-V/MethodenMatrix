@@ -17,8 +17,13 @@ beeinflussen Empfehlungen, **niemals** Zugriffsrechte.
 MVP kompakt halten; langfristige Felder dokumentieren, nicht vorzeitig
 implementieren. **Nicht im MVP:** KI im Produkt, kostenpflichtige APIs,
 eigene Benutzerverwaltung, Ablaufplanung, automatischer Word-/PDF-Import,
-Excel-/CSV-Export, Dark Mode. Externe KI-Agenten dürfen außerhalb des
-Produkts Importdateien vorbereiten.
+Dark Mode. Externe KI-Agenten dürfen außerhalb des Produkts Importdateien
+vorbereiten.
+
+**Erweiterung Import/Export (M09, siehe docs/ROADMAP.md und
+docs/DECISIONS.md, 2026-12-17):** Excel-/CSV-Export war ursprünglich als
+MVP-Leitplanke ausgeschlossen; auf ausdrückliche Beauftragung des
+Projektverantwortlichen wird dies vorgezogen umgesetzt, siehe F-11.
 
 ## 2. F-01 Startseite und Navigation
 
@@ -148,11 +153,12 @@ Aktuell veröffentlichter Stand als Datenquelle. PDF-Vorschau für Entwürfe
 deutlich als Entwurf markieren, nur Ersteller\*in mit Verwaltungsrecht und
 Administration. PDF-Anhänge als zusätzliche Seiten in das Gesamt-PDF
 integrieren; andere Dateiformate separat herunterladbar, keine automatische
-Konvertierung. Keine Sammel-PDFs mehrerer Methoden.
+Konvertierung. Sammel-PDFs mehrerer Methoden (Mehrfachauswahl) und
+Word-Export (.docx) einer Einzelmethode: siehe F-11 (M09, vorgezogenes
+Kann-Feature auf ausdrückliche Beauftragung).
 
-Word-Export ausschließlich Kann-Feature. Geschützte/defekte oder nicht
-unterstützte PDFs mit verständlicher Fehlermeldung behandeln; keine
-stillschweigende Auslassung.
+Geschützte/defekte oder nicht unterstützte PDFs mit verständlicher
+Fehlermeldung behandeln; keine stillschweigende Auslassung.
 
 ## 8. F-07 Anhänge
 
@@ -231,7 +237,26 @@ anfrageübergreifender Rechte-Cache. Ausfall Portal: geschützten Zugriff
 sperren (fail closed). Abmeldung über zentrale Auswahlseite,
 MethodenMatrix vorausgewählt. Kein lokaler Login oder Passwort.
 
-## 12. Design
+## 12. F-11 Export (M09, vorgezogen auf ausdrückliche Beauftragung)
+
+Spiegelbild zu F-08 Import, siehe [EXPORT_CONTRACT.md](EXPORT_CONTRACT.md)
+für den vollständigen technischen Vertrag. Drei unabhängige Bausteine:
+
+- **Excel-/CSV-Export:** Methodenliste (aktuell sichtbare/gefilterte
+  Methoden) als `.xlsx` oder `.csv`, Spaltenschema kompatibel zu
+  IMPORT_CONTRACT.md (Rückimport-fähig). Nur Felder, die auch im MVP
+  existieren - keine Vorwegnahme der unter Abschnitt 18 dokumentierten,
+  noch nicht implementierten Metadatenfelder.
+- **Sammel-PDF:** Mehrfachauswahl auf der Methodenübersicht, ein PDF je
+  ausgewählter Methode zu einem Gesamtdokument zusammengeführt (gleiche
+  Vereinsdesign-Vorlage wie F-06 Einzel-PDF).
+- **Word-Export:** Einzelmethode als `.docx`, inhaltlich deckungsgleich
+  zum Einzel-PDF (F-06), ohne QR-Code.
+
+Nur Methoden, auf die die anfragende Person laut Rollenmodell (F-10)
+ohnehin Lesezugriff hat; keine Umgehung von Freigaben über den Export.
+
+## 13. Design
 
 Horizontale Navigation oben, farbenfroh und pädagogisch, responsiv,
 Vereinslogo mit Schriftzug MethodenMatrix. Kein Dark Mode. Farben/
@@ -243,7 +268,7 @@ abgeschlossen, siehe docs/DECISIONS.md.
 Barrierearme Kontraste, Tastaturbedienung, verständliche Labels, mobile
 Karten, Bearbeitung primär am Desktop. Kurze integrierte Hilfe.
 
-## 13. Architektur und Hosting
+## 14. Architektur und Hosting
 
 STRATO Shared Webspace ohne Konsole. Laravel + React, Inertia.js als
 Architekturvorschlag; modularer Monolith. MySQL/MariaDB, PDO über
@@ -266,7 +291,7 @@ Volltextsuche, keine Embeddings.
 konsistent sein; konkrete Migrationen erst nach Review. Kein lokales
 Kontenregister.
 
-## 14. Installation und Betrieb
+## 15. Installation und Betrieb
 
 Fertiges ZIP entpacken und per SFTP hochladen, Browser-Installer prüft
 Umgebung, Datenbankverbindung, SSO-Konfiguration, URL und Grunddaten;
@@ -289,7 +314,7 @@ Softwareversionierung.
 
 **Keine automatischen Updates oder Backups.**
 
-## 15. Sicherheit und Datenschutz
+## 16. Sicherheit und Datenschutz
 
 HTTPS; serverseitige Autorisierung, CSRF, XSS/HTML-Sanitizing,
 parametrisierte DB-Abfragen, sichere Cookies/Sitzungen, keine Secrets in
@@ -306,7 +331,7 @@ Impressum und Datenschutz auf zentrale Vereinsseiten verlinken,
 anwendungsspezifische Informationen ergänzen. Vor externer Öffnung
 Nutzungsrechte und Datenschutz prüfen.
 
-## 16. Qualität und Entwicklung
+## 17. Qualität und Entwicklung
 
 Automatisierte Tests aller zentralen Funktionen, separate
 STRATO-Testumgebung, kleiner Praxistest; alle MVP-Funktionen erfolgreich
@@ -322,7 +347,7 @@ Open Source vorgesehen, konkrete Lizenz offen (MIT vorgeschlagen, siehe
 O04). Details zur Arbeitsweise in [AGENTS.md](../AGENTS.md), zu
 Meilensteinen in [ROADMAP.md](ROADMAP.md).
 
-## 17. Langfristige Erweiterungen (nicht im MVP)
+## 18. Langfristige Erweiterungen (nicht im MVP)
 
 Zusätzliche Metadaten: Kurz-/ausführliche Beschreibung soweit ergänzend
 zur Durchführung, Lernziele, Methodentyp, Altersgruppe, Durchführungsort,
@@ -339,6 +364,7 @@ Zielgruppenbezogene Freigaben von Methoden, Phasen und Reihen,
 Schulen/Schüler\*innen, später öffentliche Inhalte. Keine feste
 Terminierung.
 
-**Kann-Features** (nur nach expliziter Beauftragung): Word-Export,
-zentrale Materialbibliothek, Link zu externem Ablaufplan, Fehlerberichte,
-Favoriten.
+**Kann-Features** (nur nach expliziter Beauftragung): zentrale
+Materialbibliothek, Link zu externem Ablaufplan, Fehlerberichte,
+Favoriten. Word-Export: beauftragt, siehe Abschnitt 12 (F-11) und M09
+(docs/ROADMAP.md).
