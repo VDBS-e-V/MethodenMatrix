@@ -1556,3 +1556,30 @@ Frage zur Entwurfsauswahl siehe docs/DECISIONS.md.
 ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge. Danach
 Baustein 4 (Word-Export) umsetzen; Entwurfsauswahl für das Sammel-PDF
 bleibt als offene Frage bestehen.
+
+## Technisch – PHP-8.5-Kompatibilität (Inertia v1 → v2) | implementiert (composer.lock blockiert)
+
+Auf Wunsch des Projektverantwortlichen ("Mach B, dann ist das Projekt
+auch länger haltbar"), nachdem seine lokale Entwicklungsumgebung (PHP 8.5)
+an `inertiajs/inertia-laravel` v1.3.4s enger PHP-Versionsliste
+gescheitert war. Ausführliche Begründung der Versionswahl (v2 statt v3,
+um ein React-19-Upgrade zu vermeiden) siehe docs/DECISIONS.md.
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| `composer.json`: `inertiajs/inertia-laravel` → `^2.0` | implementiert | 2026-12-18 | Einzige inhaltliche Änderung; `"php": "^8.2"` im eigenen composer.json musste nicht angepasst werden (ließ 8.5 bereits zu). |
+| `package.json`/`package-lock.json`: `@inertiajs/react` → `^2.3` | implementiert | 2026-12-18 | `npm install` im Sandbox erfolgreich (nur Packagist/GitHub-Hosts sind blockiert, nicht die npm-Registry). React bleibt `^18.3` (Peer-Dependency von `@inertiajs/react` v2 erlaubt 16–19). |
+| Code-Review auf v1→v2-Breaking-Changes | implementiert | 2026-12-18 | Projektweit geprüft: kein `router.replace()`-Aufruf, kein `Inertia::lazy()`/`LazyProp`, kein `future`-Block in `resources/js/app.jsx`. Keine Codeänderung nötig. |
+| `.github/workflows/ci.yml` | implementiert | 2026-12-18 | `php-tests`-Job auf eine Matrix `['8.3', '8.5']` umgestellt (Pint/Larastan/Tests müssen auf beiden grün sein); `composer.lock`-Artefakt-Upload bleibt auf den 8.3-Lauf begrenzt. `generate-lockfile.yml`/`release.yml` bewusst unverändert bei PHP 8.3 (STRATO-Zielsystem, erzeugt das Deploy-Artefakt). |
+| Lokale Verifikation | implementiert | 2026-12-18 | `npm run lint`, `npm run test` (42/42, unverändert), `npm run build` erfolgreich. `php -l` entfällt (keine PHP-Dateien geändert). Volle `composer`-basierte Prüfung weiterhin nur nach Aktualisierung von `composer.lock` möglich (siehe unten). |
+
+**composer.lock noch nicht aktualisiert** – dieses Sandbox kann
+`repo.packagist.org` nicht erreichen (Proxy-Richtlinie, 403), daher kein
+`composer update` möglich (identischer Befund wie bei M09 Baustein 4,
+siehe dortiger PROGRESS.md-Eintrag). Der Projektverantwortliche hat
+bereits zugesagt, `composer.lock` lokal zu aktualisieren; sobald das für
+diesen Branch vorliegt, wird PR geöffnet, CI (inkl. neuer 8.3/8.5-Matrix)
+abgewartet und nach Freigabe gemergt.
+
+**Nächster Schritt:** Warten auf aktualisiertes `composer.lock` auf
+`chore/php85-inertia-v3-upgrade`, dann PR öffnen.
