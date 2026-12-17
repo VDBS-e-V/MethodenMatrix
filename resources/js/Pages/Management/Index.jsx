@@ -4,16 +4,31 @@ import AdminTabs from '@/Components/AdminTabs';
 import PublicLayout from '@/Layouts/PublicLayout';
 import Input from '@/Components/Forms/Input';
 import Button from '@/Components/Forms/Button';
+import EmptyState from '@/Components/EmptyState';
+import {
+    IconBookOpen,
+    IconPencil,
+    IconSquareKanban,
+    IconClock,
+    IconFolder,
+} from '@/Components/Forms/icons';
 
-function CountCard({ label, value, href }) {
+/**
+ * Kennzahl-Kachel (VDBS-Styleguide "Daten": `.vdbs-stat`, 1:1 aus dem
+ * Vereinsportal übernommen, siehe resources/views/components/vdbs/data/stat.blade.php
+ * dort). Ersetzt die vorherige, nur mit rohem Tailwind nachgebaute Karte.
+ */
+function StatTile({ label, value, href, icon: Icon }) {
     return (
-        <Link
-            href={href}
-            className="rounded border border-gray-200 bg-white p-4 hover:border-gray-300 hover:shadow-sm"
-        >
-            <p className="text-2xl font-semibold text-gray-900">{value}</p>
-            <p className="mt-1 text-sm text-gray-600">{label}</p>
-        </Link>
+        <div className="vdbs-stat vdbs-stat--link">
+            <dl className="vdbs-stat__body">
+                <dt className="vdbs-stat__label">
+                    {Icon && <Icon width={18} height={18} />}
+                    <Link className="vdbs-stat__link" href={href}>{label}</Link>
+                </dt>
+                <dd className="vdbs-stat__value">{value}</dd>
+            </dl>
+        </div>
     );
 }
 
@@ -33,7 +48,7 @@ export default function ManagementIndex({ counts, recentlyEdited, attachmentMaxS
     }
 
     return (
-        <PublicLayout>
+        <PublicLayout wide>
             <Head title="Verwaltung" />
             <AdminTabs />
 
@@ -45,11 +60,11 @@ export default function ManagementIndex({ counts, recentlyEdited, attachmentMaxS
             </div>
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-                <CountCard label="Methoden" value={counts.methods} href="/methoden" />
-                <CountCard label="Entwürfe" value={counts.drafts} href="/methoden/entwuerfe" />
-                <CountCard label="Workshop-Reihen" value={counts.workshopSeries} href="/workshop-reihen" />
-                <CountCard label="Phasen" value={counts.phases} href="/referenzdaten" />
-                <CountCard label="Archivierte Methoden" value={counts.archivedMethods} href="/verwaltung/archiv" />
+                <StatTile label="Methoden" value={counts.methods} href="/methoden" icon={IconBookOpen} />
+                <StatTile label="Entwürfe" value={counts.drafts} href="/methoden/entwuerfe" icon={IconPencil} />
+                <StatTile label="Workshop-Reihen" value={counts.workshopSeries} href="/workshop-reihen" icon={IconSquareKanban} />
+                <StatTile label="Phasen" value={counts.phases} href="/referenzdaten" icon={IconClock} />
+                <StatTile label="Archivierte Methoden" value={counts.archivedMethods} href="/verwaltung/archiv" icon={IconFolder} />
             </div>
 
             <div className="vdbs-btn-group mt-8">
@@ -67,48 +82,66 @@ export default function ManagementIndex({ counts, recentlyEdited, attachmentMaxS
                 </Link>
             </div>
 
-            <div className="mt-10">
-                <h2 className="text-lg font-semibold text-gray-900">Anhänge: Größenlimit</h2>
-                <p className="mt-1 text-sm text-gray-600">
-                    Maximale Dateigröße je Anhang (PDF/Word/Excel/PowerPoint/Bilder), begrenzt durch das Hosting.
-                </p>
-                <form onSubmit={saveAttachmentLimit} className="mt-2 flex items-end gap-2">
-                    <Input
-                        name="max_size_mb"
-                        id="field-attachment-max-size"
-                        label="Maximale Dateigröße je Anhang"
-                        labelHidden
-                        type="number"
-                        min="0.1"
-                        max="50"
-                        step="0.1"
-                        widthChars="5"
-                        suffix="MB"
-                        className="mb-0"
-                        value={maxSizeMb}
-                        onChange={(e) => setMaxSizeMb(e.target.value)}
-                    />
-                    <Button type="submit" variant="secondary">
-                        Speichern
-                    </Button>
-                </form>
+            <div className="vdbs-card mt-10 max-w-xl">
+                <div className="vdbs-card__body">
+                    <h2 className="vdbs-card__title text-lg font-semibold text-gray-900">Anhänge: Größenlimit</h2>
+                    <p className="mt-1 text-sm text-gray-600">
+                        Maximale Dateigröße je Anhang (PDF/Word/Excel/PowerPoint/Bilder), begrenzt durch das Hosting.
+                    </p>
+                    <form onSubmit={saveAttachmentLimit} className="mt-3 flex items-end gap-2">
+                        <Input
+                            name="max_size_mb"
+                            id="field-attachment-max-size"
+                            label="Maximale Dateigröße je Anhang"
+                            labelHidden
+                            type="number"
+                            min="0.1"
+                            max="50"
+                            step="0.1"
+                            widthChars="5"
+                            suffix="MB"
+                            className="mb-0"
+                            value={maxSizeMb}
+                            onChange={(e) => setMaxSizeMb(e.target.value)}
+                        />
+                        <Button type="submit" variant="secondary">
+                            Speichern
+                        </Button>
+                    </form>
+                </div>
             </div>
 
             <div className="mt-10">
                 <h2 className="text-lg font-semibold text-gray-900">Zuletzt bearbeitet</h2>
                 {recentlyEdited.length === 0 ? (
-                    <p className="mt-2 text-sm text-gray-500">Noch keine Methoden vorhanden.</p>
+                    <EmptyState className="mt-3" message="Noch keine Methoden vorhanden." />
                 ) : (
-                    <ul className="mt-3 divide-y divide-gray-200 rounded border border-gray-200 bg-white">
-                        {recentlyEdited.map((method) => (
-                            <li key={method.id} className="flex items-center justify-between gap-3 px-4 py-3">
-                                <Link href={`/methoden/${method.id}`} className="font-medium text-gray-900 hover:underline">
-                                    {method.title}
-                                </Link>
-                                <span className="text-xs text-gray-500">{method.status}</span>
-                            </li>
-                        ))}
-                    </ul>
+                    <div className="vdbs-table-wrap mt-3">
+                        <table className="vdbs-table vdbs-table--zebra">
+                            <thead>
+                                <tr>
+                                    <th>Titel</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {recentlyEdited.map((method) => {
+                                    const href = method.status === 'Entwurf'
+                                        ? `/methoden/${method.id}/bearbeiten`
+                                        : `/methoden/${method.id}`;
+
+                                    return (
+                                        <tr key={method.id} className="vdbs-table__row--link">
+                                            <td>
+                                                <Link href={href} className="vdbs-table__row-link">{method.title}</Link>
+                                            </td>
+                                            <td>{method.status}</td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
                 )}
             </div>
         </PublicLayout>
