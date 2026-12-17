@@ -1421,5 +1421,24 @@ Begründung.
 | Sozialform nebeneinander | implementiert | 2026-12-17 | `CheckboxGroup` in `Methods/Edit.jsx` mit `layout="inline"` (bereits vorhandene Option, bislang ungenutzt) statt starrer Spalte. |
 | Lokale Verifikation | implementiert | 2026-12-17 | `npm run lint` (0 Fehler/Warnungen), `npm run test` (42/42, unverändert), `npm run build` fehlerfrei. Vorab per Playwright/Chromium an einer eigenständigen HTML-Nachbildung geprüft (Containerbreite 1440px bestätigt, Sozialform-Umbruch sichtbar), Datei nicht Teil des Commits. Keine PHP-Datei geändert. |
 
+**Status:** umgesetzt in PR #58, nach grünem CI und ausdrücklicher
+Freigabe des Projektverantwortlichen ("Ja, jetzt squash-mergen") als
+`1a3a79e` gemergt.
+
+## Suchmaske: VDBS-Design, Leerzustand mit CTA | implementiert
+
+Auf Wunsch des Projektverantwortlichen ("Suchmaske anpassen, Ansicht
+für leere Suche mit CTA, VDBS UI/UX") - siehe docs/DECISIONS.md für die
+vollständige Begründung.
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| Überschrift ergänzt | implementiert | 2026-12-17 | `<h1>Suche</h1>` - fehlte bislang komplett. |
+| Filterbereich als echte VDBS-Karte | implementiert | 2026-12-17 | `.vdbs-card` statt rohem Rahmen; drei Checkbox-Spalten jetzt über `CheckboxGroup` (korrekte Fieldset-/Legend-Semantik). |
+| Kartenansicht mit `Teaser` | implementiert | 2026-12-17 | `Teaser.jsx` um `meta` und `children` erweitert (beide rückwärtskompatibel), für Dauer/Gruppengröße bzw. Zeitbudget-Warnhinweis. |
+| Tabellenansicht mit VDBS-Klassen | implementiert | 2026-12-17 | `.vdbs-table`/`.vdbs-table--zebra`/`.vdbs-table-wrap` statt rohem `<table>`; ganze Zeile klickbar (`.vdbs-table__row--link`). |
+| Leerzustand mit CTA | implementiert | 2026-12-17 | `EmptyState` mit "Filter zurücksetzen" (nur wenn eine Suche/ein Filter aktiv ist), sonst neutrale Nachricht ohne Knopf. |
+| Lokale Verifikation | implementiert | 2026-12-17 | `npm run lint` (0 Fehler/Warnungen), `npm run test` (42/42, unverändert), `npm run build` fehlerfrei. Vorab per Playwright/Chromium an einer eigenständigen HTML-Nachbildung geprüft (Filterbereich, Karten mit Warnhinweis, klickbare Tabellenzeilen, beide Leerzustands-Varianten), Datei nicht Teil des Commits. Keine PHP-Datei geändert. |
+
 **Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
 ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge.
