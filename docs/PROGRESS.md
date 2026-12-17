@@ -1370,5 +1370,24 @@ siehe docs/DECISIONS.md für die vollständige Begründung.
 | Lokale Verifikation | implementiert | 2026-12-17 | `npm run lint` (0 Fehler/Warnungen), `npm run test` (42/42, unverändert), `npm run build` fehlerfrei. Keine PHP-Datei geändert. Keine eigene Bildschirmaufnahme der gerenderten Seite möglich (keine lauffähige Instanz mit Beispieldaten hier) - nicht als visuell geprüft bestätigt. |
 | Bewusst nicht mitgezogen | - | 2026-12-17 | Dasselbe reine Fließtext-Leerzustands-Muster in `WorkshopSeries/Index.jsx`/`Methods/Index.jsx` - nicht angefragt, daher nicht geändert. |
 
+**Status:** umgesetzt in PR #55, nach grünem CI und ausdrücklicher
+Freigabe des Projektverantwortlichen ("Ja, jetzt squash-mergen") als
+`d9118ac` gemergt.
+
+## Workshop-Reihen-Übersicht: VDBS-Karten, nutzerorientierte Überarbeitung | implementiert
+
+Auf Wunsch des Projektverantwortlichen ("VDBS-Design, UI/UX mehr am
+Nutzer orientiert", Screenshot der leeren Übersicht) - siehe
+docs/DECISIONS.md für die vollständige Begründung.
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| Echte VDBS-Karten | implementiert | 2026-12-17 | Neue Komponente `Teaser.jsx` (`vdbs-teaser`, 1:1 aus dem Vereinsportal), ersetzt rohe Tailwind-Rahmen-Divs. Ganze Karte klickbar, Methodenanzahl als Kategorie-Label. |
+| Geteilte `EmptyState`-Komponente | implementiert | 2026-12-17 | Aus `Dashboard.jsx` herausgezogen nach `resources/js/Components/EmptyState.jsx` (jetzt mit `ctaHref`/`onCtaClick`-Unterscheidung); beide Seiten nutzen jetzt dieselbe Komponente. |
+| Formular ein-/ausblendbar | implementiert | 2026-12-17 | "Neue Workshop-Reihe" nicht mehr dauerhaft unter der Liste, sondern per Knopf aufklappbar (progressive disclosure); automatisch offen, wenn die Liste leer und die Person verwaltungsberechtigt ist. Formularkarte jetzt echte `.vdbs-card`. |
+| Validierungsrückmeldung | implementiert | 2026-12-17 | Leeres Pflichtfeld zeigt jetzt eine Inline-Fehlermeldung statt stillem Abbruch; serverseitige Validierungsfehler (`errors.name`) werden jetzt angezeigt (vorher ignoriert). |
+| Lokale Verifikation | implementiert | 2026-12-17 | `npm run lint` (0 Fehler/Warnungen), `npm run test` (42/42, unverändert), `npm run build` fehlerfrei. Zusätzlich: kompiliertes CSS-Bundle in einer eigenständigen HTML-Nachbildung der drei Zustände (Liste/leer+verwaltungsberechtigt/leer+ohne Berechtigung) mit Playwright/Chromium fotografiert und visuell geprüft (Datei nicht Teil des Commits) - bestätigt Layout/Abstände, nicht das echte Inertia-/Routing-Verhalten. Keine PHP-Datei geändert. |
+| Bewusst nicht mitgezogen | - | 2026-12-17 | `Methods/Index.jsx` nutzt weiterhin dasselbe ältere Fließtext-/Rahmen-Muster - nicht angefragt, daher nicht geändert. |
+
 **Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
 ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge.

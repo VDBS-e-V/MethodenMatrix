@@ -96,6 +96,24 @@ export function IconTriangleAlert(props) {
     );
 }
 
+export function IconArrowRight(props) {
+    return (
+        <svg {...iconProps(props)}>
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+        </svg>
+    );
+}
+
+export function IconPlus(props) {
+    return (
+        <svg {...iconProps(props)}>
+            <path d="M5 12h14" />
+            <path d="M12 5v14" />
+        </svg>
+    );
+}
+
 export function IconSlidersHorizontal(props) {
     return (
         <svg {...iconProps(props)}>
