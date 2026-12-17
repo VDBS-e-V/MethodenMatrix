@@ -163,8 +163,8 @@ class ImportUploadTest extends TestCase
 
         $this->get($location)->assertInertia(fn ($page) => $page
             ->component('Import/Preview')
-            ->where('rows.0.errors.dauer_min', 'Dauer (Minimum): "zwanzig" ist keine gueltige positive Ganzzahl.')
-            ->where('rows.0.errors.gruppengroesse_max', 'Maximale Gruppengroesse muss mindestens der minimalen Gruppengroesse entsprechen.')
+            ->where('rows.0.errors.dauer_min', 'Dauer (Minimum): "zwanzig" ist keine gültige positive Ganzzahl.')
+            ->where('rows.0.errors.gruppengroesse_max', 'Maximale Gruppengröße muss mindestens der minimalen Gruppengröße entsprechen.')
         );
     }
 
