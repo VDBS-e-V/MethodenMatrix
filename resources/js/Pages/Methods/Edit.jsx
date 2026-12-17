@@ -198,7 +198,7 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
     }
 
     return (
-        <PublicLayout>
+        <PublicLayout wide>
             <Head title={method.title || 'Neue Methode'} />
             <div className="flex items-center justify-between gap-4">
                 <h1 className="text-2xl font-semibold text-gray-900">Methode bearbeiten</h1>
@@ -347,6 +347,7 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
                     <CheckboxGroup
                         name="social-form"
                         legend="Sozialform"
+                        layout="inline"
                         options={socialForms.map((form) => ({ value: form.id, label: form.name }))}
                         selected={data.social_form_ids}
                         onToggle={toggleSocialForm}

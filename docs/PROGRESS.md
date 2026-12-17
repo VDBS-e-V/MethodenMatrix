@@ -1405,5 +1405,21 @@ docs/DECISIONS.md für die vollständige Begründung.
 | Behoben | implementiert | 2026-12-17 | `className="mb-0"` an `SearchField` in `Dashboard.jsx`, überschreibt den Rand gezielt für diesen Fall; `SearchField`-Komponente selbst unverändert. |
 | Lokale Verifikation | implementiert | 2026-12-17 | `npm run lint` (0 Fehler/Warnungen), `npm run test` (42/42, unverändert), `npm run build` fehlerfrei. Vorher/Nachher per Playwright/Chromium-Bounding-Box an einer eigenständigen HTML-Nachbildung gemessen (9 px → 1 px Rundungsdifferenz), Datei nicht Teil des Commits. Keine PHP-Datei geändert. |
 
+**Status:** umgesetzt in PR #57, nach grünem CI und ausdrücklicher
+Freigabe des Projektverantwortlichen ("Ja, jetzt squash-mergen") als
+`4f945d6` gemergt.
+
+## Methoden-Bearbeitungsmaske: breiter, Sozialform nebeneinander | implementiert
+
+Auf Wunsch des Projektverantwortlichen (Screenshot der
+Bearbeitungsmaske) - siehe docs/DECISIONS.md für die vollständige
+Begründung.
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| Breiteres Seitenformat | implementiert | 2026-12-17 | `PublicLayout.jsx` neuer Prop `wide` (`vdbs-container--wide`, 1440px, bereits vorhandener VDBS-Baustein); nur `Methods/Edit.jsx` betroffen. |
+| Sozialform nebeneinander | implementiert | 2026-12-17 | `CheckboxGroup` in `Methods/Edit.jsx` mit `layout="inline"` (bereits vorhandene Option, bislang ungenutzt) statt starrer Spalte. |
+| Lokale Verifikation | implementiert | 2026-12-17 | `npm run lint` (0 Fehler/Warnungen), `npm run test` (42/42, unverändert), `npm run build` fehlerfrei. Vorab per Playwright/Chromium an einer eigenständigen HTML-Nachbildung geprüft (Containerbreite 1440px bestätigt, Sozialform-Umbruch sichtbar), Datei nicht Teil des Commits. Keine PHP-Datei geändert. |
+
 **Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
 ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge.

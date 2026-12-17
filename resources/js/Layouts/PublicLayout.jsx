@@ -24,9 +24,20 @@ import Navigation from '@/Components/Navigation';
  * HandleInertiaRequests aus config/legal.php geteilt. Der Link erscheint
  * nur, wenn dort eine echte URL hinterlegt ist - ohne Konfiguration lieber
  * gar kein Link als einer ins Leere (siehe config/legal.php).
+ *
+ * `wide`: Seiteninhalt nutzt `--container-wide` (1440px, VDBS
+ * "Tabellen, Verwaltung") statt `--container-default` (1152px,
+ * "Standardseiten", siehe tokens.css) - für Verwaltungsseiten mit viel
+ * nebeneinander angeordnetem Inhalt (z. B. die Methoden-Bearbeitungs-
+ * maske mit zweispaltigem Formular, 2026-12-17). Betrifft nur den
+ * Hauptinhalt, nicht Kopf-/Fußzeile, die weiterhin die Standardbreite
+ * behalten - diese sind auf allen Seiten gleich hoch/schmal.
  */
-export default function PublicLayout({ children }) {
+export default function PublicLayout({ children, wide = false }) {
     const { auth_error: authError, privacyPolicyUrl } = usePage().props;
+    const mainContainerClasses = ['vdbs-container', wide && 'vdbs-container--wide', 'flex-1 py-8']
+        .filter(Boolean)
+        .join(' ');
 
     return (
         <div className="flex min-h-screen flex-col bg-gray-50">
@@ -38,7 +49,7 @@ export default function PublicLayout({ children }) {
                     </div>
                 </div>
             )}
-            <main className="vdbs-container flex-1 py-8">{children}</main>
+            <main className={mainContainerClasses}>{children}</main>
             {privacyPolicyUrl && (
                 <footer className="border-t border-gray-200 py-4">
                     <div className="vdbs-container">
