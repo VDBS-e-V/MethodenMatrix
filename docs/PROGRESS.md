@@ -1481,3 +1481,20 @@ siehe docs/DECISIONS.md für die Abgrenzung gegenüber dem Installer
 verifizieren (`php artisan db:seed --class="Database\Seeders\DemoMethodsSeeder"`),
 PR öffnen, CI abwarten, nach grünem Lauf und ausdrücklicher Freigabe des
 Projektverantwortlichen Squash-Merge.
+
+## Verwaltungsübersicht im VDBS-Design (Management/Index.jsx) | implementiert
+
+Auf Wunsch des Projektverantwortlichen ("Bringe das in das VDBS UI/UX
+und mache es Nutzerfreundlicher") - siehe docs/DECISIONS.md.
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| Kennzahl-Kacheln | implementiert | 2026-12-17 | `.vdbs-stat` statt rohem Tailwind, mit Icon je Kachel (Methoden/Entwürfe/Workshop-Reihen/Phasen/Archivierte Methoden). |
+| Größenlimit-Formular | implementiert | 2026-12-17 | In `.vdbs-card` verpackt. |
+| "Zuletzt bearbeitet" | implementiert | 2026-12-17 | Echte `.vdbs-table--zebra` mit klickbarer Zeile statt Liste; Leerzustand über `EmptyState`. |
+| Bugfix: 404 bei Entwurfs-Links | implementiert | 2026-12-17 | Links auf Entwürfe zeigten auf `/methoden/{id}` (Show-Route, 404 ohne veröffentlichten Stand) - zeigen jetzt auf `/methoden/{id}/bearbeiten`. |
+| Seitenbreite | implementiert | 2026-12-17 | `<PublicLayout wide>` (Verwaltungsseite). |
+| Lokale Verifikation | implementiert | 2026-12-17 | `npm run lint`, `npm run test` (42/42), `npm run build` erfolgreich; visuell per Playwright/Chromium an statischer HTML-Nachbildung der echten CSS-Klassen geprüft (nicht Teil des Commits). Keine PHP-Datei geändert. |
+
+**Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
+ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge.

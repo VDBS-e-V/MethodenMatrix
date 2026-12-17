@@ -129,3 +129,49 @@ export function IconSlidersHorizontal(props) {
         </svg>
     );
 }
+
+export function IconBookOpen(props) {
+    return (
+        <svg {...iconProps(props)}>
+            <path d="M12 5v16" />
+            <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" />
+        </svg>
+    );
+}
+
+export function IconPencil(props) {
+    return (
+        <svg {...iconProps(props)}>
+            <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+            <path d="m15 5 4 4" />
+        </svg>
+    );
+}
+
+export function IconSquareKanban(props) {
+    return (
+        <svg {...iconProps(props)}>
+            <rect width="18" height="18" x="3" y="3" rx="2" />
+            <path d="M8 7v7" />
+            <path d="M12 7v4" />
+            <path d="M16 7v9" />
+        </svg>
+    );
+}
+
+export function IconClock(props) {
+    return (
+        <svg {...iconProps(props)}>
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 6v6l4 2" />
+        </svg>
+    );
+}
+
+export function IconFolder(props) {
+    return (
+        <svg {...iconProps(props)}>
+            <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+        </svg>
+    );
+}
