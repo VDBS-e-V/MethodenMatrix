@@ -57,6 +57,52 @@ final class MethodSearchService
      */
     public function search(array $filters): array
     {
+        $query = $this->filteredQuery($filters);
+
+        $versions = $query->get();
+
+        $results = $versions->map(fn (MethodVersion $version) => [
+            'methodId' => $version->method_id,
+            'title' => $version->title,
+            'durchfuehrungExcerpt' => $this->excerpt($version->durchfuehrung_html),
+            'durationMinMinutes' => $version->duration_min_minutes,
+            'durationMaxMinutes' => $version->duration_max_minutes,
+            'groupSizeMin' => $version->group_size_min,
+            'groupSizeMax' => $version->group_size_max,
+            'groupSizeNoMax' => $version->group_size_no_max,
+            'phase' => $version->phase?->name,
+            'socialFormNames' => $version->socialForms->pluck('name')->values()->all(),
+            'workshopSeriesNames' => $version->method->workshopSeries->pluck('name')->values()->all(),
+            'timeWarning' => ($filters['durationBudget'] ?? null) !== null
+                && $version->duration_max_minutes !== null
+                && $version->duration_max_minutes > $filters['durationBudget'],
+            'updatedAt' => $version->updated_at?->toIso8601String(),
+        ]);
+
+        return ['results' => $results->values()->all(), 'total' => $results->count()];
+    }
+
+    /**
+     * Gleiche Filter-/Sortierlogik wie {@see search()}, aber als
+     * ungeladene Query statt formatierter Trefferliste - Grundlage für
+     * den Excel-/CSV-Export (F-11, M09), der dieselbe Sichtbarkeit/
+     * Filterung braucht, aber andere (vollständige statt gekürzte)
+     * Felder liefert. Bewusst keine Vervielfältigung der Filterlogik in
+     * einem zweiten Service.
+     *
+     * @param  array{
+     *     query?: ?string,
+     *     phaseIds?: list<int>,
+     *     socialFormIds?: list<int>,
+     *     workshopSeriesIds?: list<int>,
+     *     durationBudget?: ?int,
+     *     groupSize?: ?int,
+     *     sort?: ?string,
+     * }  $filters
+     * @return Builder<MethodVersion>
+     */
+    public function filteredQuery(array $filters): Builder
+    {
         $query = MethodVersion::query()
             ->where('status', MethodVersion::STATUS_PUBLISHED)
             ->whereHas('method', fn ($q) => $q->notArchived())
@@ -102,27 +148,7 @@ final class MethodSearchService
             $query->where('duration_min_minutes', '<=', $budget);
         }
 
-        $query = $this->applySort($query, $text, $filters['sort'] ?? null);
-
-        $versions = $query->get();
-
-        $results = $versions->map(fn (MethodVersion $version) => [
-            'methodId' => $version->method_id,
-            'title' => $version->title,
-            'durchfuehrungExcerpt' => $this->excerpt($version->durchfuehrung_html),
-            'durationMinMinutes' => $version->duration_min_minutes,
-            'durationMaxMinutes' => $version->duration_max_minutes,
-            'groupSizeMin' => $version->group_size_min,
-            'groupSizeMax' => $version->group_size_max,
-            'groupSizeNoMax' => $version->group_size_no_max,
-            'phase' => $version->phase?->name,
-            'socialFormNames' => $version->socialForms->pluck('name')->values()->all(),
-            'workshopSeriesNames' => $version->method->workshopSeries->pluck('name')->values()->all(),
-            'timeWarning' => $budget !== null && $version->duration_max_minutes !== null && $version->duration_max_minutes > $budget,
-            'updatedAt' => $version->updated_at?->toIso8601String(),
-        ]);
-
-        return ['results' => $results->values()->all(), 'total' => $results->count()];
+        return $this->applySort($query, $text, $filters['sort'] ?? null);
     }
 
     /**
