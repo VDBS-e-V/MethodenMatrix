@@ -1,0 +1,90 @@
+# EXPORT_CONTRACT.md – Exportschema (F-11, M09)
+
+Relevant für M09. Auf ausdrückliche Beauftragung des
+Projektverantwortlichen vorgezogen (siehe docs/DECISIONS.md, 2026-12-17,
+"M09 (Import-/Export-Erweiterung)"); externer Vertrag im Sinne von
+AGENTS.md - Änderungen bedürfen erneuter Zustimmung des
+Projektverantwortlichen.
+
+## Grundsätze
+
+Drei unabhängige Export-Bausteine, siehe PROJECT_SPEC.md Abschnitt 12
+(F-11):
+
+1. Excel-/CSV-Export einer Methodenliste.
+2. Sammel-PDF mehrerer ausgewählter Methoden.
+3. Word-Export (.docx) einer Einzelmethode.
+
+Alle drei respektieren das bestehende Rollenmodell (F-10): exportiert
+wird ausschließlich, worauf die anfragende Person ohnehin lesend Zugriff
+hat (veröffentlichte Methoden für alle Rollen mit Inhaltszugriff, eigene
+bzw. bei entsprechender Rolle fremde Entwürfe zusätzlich für
+Verwaltungsrollen - identisch zur bestehenden Sichtbarkeitslogik von
+Suche/Übersicht). Kein Export über eine Rolle hinaus, die der
+Anfragenden nicht ohnehin zusteht.
+
+## 1. Excel-/CSV-Export (Methodenliste)
+
+Exportiert die aktuell sichtbare/gefilterte Methodenliste (gleiche
+Filterlogik wie Suche bzw. Methodenübersicht) als `.xlsx` oder `.csv`,
+wählbar durch die exportierende Person.
+
+**Schema (identisch zu IMPORT_CONTRACT.md, damit rückimportierbar):**
+`titel`, `material`, `durchfuehrung`, `dauer_min`, `dauer_max`,
+`gruppengroesse_min`, `gruppengroesse_max`, `gruppengroesse_unbegrenzt`,
+`sozialformen`, `phase`, `workshop_reihen`. Formatversion `1`, gleiche
+Konvention wie beim Import (Infoblatt/Kommentarzelle in XLSX,
+auskommentierte erste Zeile in CSV). CSV: UTF-8 mit BOM, Komma als
+Feldtrennzeichen, Mehrfachwerte mit Semikolon (siehe
+IMPORT_CONTRACT.md).
+
+Zusätzlich, nur im Export (nicht Teil des Importschemas, da rein
+informativ und beim Reimport ignoriert): `status` (`Entwurf` /
+`Veröffentlicht`), `zuletzt_geaendert` (ISO-8601).
+
+**Keine** Zusatzfelder vorwegnehmen, die laut PROJECT_SPEC.md Abschnitt
+18 ("Langfristige Erweiterungen") im Datenmodell noch gar nicht existieren
+(Schlagwörter, Autor/Quelle, Lizenz, Schwierigkeitsgrad, ...) - erst nach
+eigener, separater Entscheidung zur Einführung dieser Felder.
+
+HTML-Felder (`material`, `durchfuehrung`) werden als bereinigtes HTML
+(gleiche Allowlist wie Editor/Import) in die Zelle geschrieben, nicht als
+Klartext ohne Formatierung - symmetrisch zum Import.
+
+## 2. Sammel-PDF
+
+Mehrfachauswahl auf der Methodenübersicht (Checkboxen je Zeile).
+Erzeugt ein PDF je ausgewählter Methode über den bestehenden
+`MethodPdfService` (F-06) und fügt die Einzel-PDFs mit `setasign/fpdi`
+(bereits Abhängigkeit) zu einem Gesamtdokument zusammen, in der
+Reihenfolge der Auswahl. Entwürfe werden wie beim bestehenden
+Einzel-PDF deutlich als Entwurf markiert; eine Mischung aus
+veröffentlichten und Entwurfs-Ständen in einem Sammel-PDF ist zulässig.
+Bricht eine einzelne Methode beim Rendern ab, wird das für diese Methode
+im Ergebnis vermerkt statt den gesamten Sammel-PDF-Vorgang abzubrechen
+(konsistent zum zeilenweisen Teilimport bei F-08).
+
+## 3. Word-Export (.docx)
+
+Einzelmethode als `.docx`, inhaltlich deckungsgleich zum Einzel-PDF
+(F-06): alle MVP-Felder und Phase, keine Workshop-Reihen, Bilder/
+Tabellen/Formatierungen übernehmen, Entwurf deutlich markiert. **Kein**
+QR-Code (ergibt in einem bearbeitbaren Format keinen Sinn) und **kein**
+automatisches Einbetten von PDF-Anhängen als Seiten (anders als beim
+PDF-Export) - Anhänge bleiben separat herunterladbar.
+
+## Technische Umsetzung
+
+- Excel/CSV: `phpoffice/phpspreadsheet` (bereits Abhängigkeit, auch für
+  F-08 Import genutzt).
+- Sammel-PDF: `setasign/fpdi` + `setasign/fpdi-fpdf` (bereits
+  Abhängigkeit, auch für F-07 PDF-Anhang-Integration genutzt).
+- Word-Export: `phpoffice/phpword` (MIT-Lizenz) - **neue** Abhängigkeit,
+  wird mit dem jeweiligen PR ergänzt.
+
+## Nicht Teil dieses Vertrags
+
+- Export von Anhängen/Bildern als eigene Dateien (nur die drei oben
+  genannten Formate).
+- Export archivierter Methoden.
+- Geplante/terminierte bzw. automatisierte Exporte (kein Scheduling).

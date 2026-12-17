@@ -1498,3 +1498,20 @@ und mache es Nutzerfreundlicher") - siehe docs/DECISIONS.md.
 
 **Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
 ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge.
+
+## M09 – Scope-Dokumentation Import-/Export-Erweiterung | implementiert
+
+Auf Wunsch des Projektverantwortlichen ("Lass uns nun ein umfangreiches
+Import und Export System bauen") - siehe docs/DECISIONS.md für die
+vollständige Begründung inkl. der damit bewusst aufgehobenen
+MVP-Leitplanken.
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| PROJECT_SPEC.md | implementiert | 2026-12-17 | Neue Sektion "F-11 Export" (Abschnitt 12), Leitplanken-/Kann-Feature-Text angepasst, Abschnittsnummerierung ab "Design" um eins verschoben. |
+| ROADMAP.md | implementiert | 2026-12-17 | Neuer Abschnitt "M09" mit acht einzeln lieferbaren Bausteinen (Export-Trio, vier Import-Verbesserungen). |
+| EXPORT_CONTRACT.md | implementiert | 2026-12-17 | Neuer externer Vertrag, gespiegelt an IMPORT_CONTRACT.md: Excel/CSV-Schema (kompatibel zum Import), Sammel-PDF-Verhalten, Word-Export-Umfang. |
+
+**Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
+ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge. Danach
+Baustein 2 (Excel-/CSV-Export der Methodenliste) umsetzen.
