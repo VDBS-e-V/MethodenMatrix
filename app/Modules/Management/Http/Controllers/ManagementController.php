@@ -53,7 +53,7 @@ class ManagementController extends Controller
             ->map(fn (Method $method) => [
                 'id' => $method->id,
                 'title' => $this->titleFor($method),
-                'status' => $method->draft !== null ? 'Entwurf' : 'Veroeffentlicht',
+                'status' => $method->draft !== null ? 'Entwurf' : 'Veröffentlicht',
                 'updatedAt' => $method->updated_at?->toIso8601String(),
             ]);
 

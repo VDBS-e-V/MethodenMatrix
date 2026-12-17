@@ -110,7 +110,7 @@ final class ImportBatchService
     public function decideRow(string $batchId, string $ownerSub, int $rowIndex, string $decision): ?array
     {
         if (! in_array($decision, [self::DECISION_IMPORT_ANYWAY, self::DECISION_SKIP], true)) {
-            throw new InvalidArgumentException('Ungueltige Duplikatentscheidung.');
+            throw new InvalidArgumentException('Ungültige Duplikatentscheidung.');
         }
 
         $batch = $this->find($batchId, $ownerSub);
@@ -245,7 +245,7 @@ final class ImportBatchService
 
         if ($row['duplicate'] !== null && $row['decision'] !== self::DECISION_IMPORT_ANYWAY) {
             return $row['decision'] === self::DECISION_SKIP
-                ? 'Bewusst uebersprungen (Duplikatwarnung).'
+                ? 'Bewusst übersprungen (Duplikatwarnung).'
                 : 'Duplikatwarnung - Entscheidung noch ausstehend.';
         }
 

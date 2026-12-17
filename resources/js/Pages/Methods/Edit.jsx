@@ -192,7 +192,7 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
     }
 
     function restoreHistorical(versionId) {
-        if (window.confirm('Diesen Stand als neue Veroeffentlichung wiederherstellen?')) {
+        if (window.confirm('Diesen Stand als neue Veröffentlichung wiederherstellen?')) {
             router.post(`/methoden/${method.methodId}/historie/${versionId}/wiederherstellen`);
         }
     }
@@ -255,7 +255,7 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
                     </div>
 
                     <div>
-                        <span className="vdbs-field__label">Durchfuehrung</span>
+                        <span className="vdbs-field__label">Durchführung</span>
                         <RichTextEditor
                             value={data.durchfuehrung_html}
                             onChange={(html) => setData('durchfuehrung_html', html)}
@@ -298,7 +298,7 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
 
                     <Field
                         id="field-group-size-min"
-                        label="Gruppengroesse"
+                        label="Gruppengröße"
                         error={errors?.group_size_min || errors?.group_size_max}
                     >
                         <div className="flex gap-2">
@@ -307,7 +307,7 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
                                 type="number"
                                 min="1"
                                 placeholder="min"
-                                aria-label="Minimale Gruppengroesse"
+                                aria-label="Minimale Gruppengröße"
                                 value={data.group_size_min}
                                 onChange={(e) => setData('group_size_min', e.target.value)}
                                 className="vdbs-control"
@@ -317,7 +317,7 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
                                 min="1"
                                 placeholder="max"
                                 disabled={data.group_size_no_max}
-                                aria-label="Maximale Gruppengroesse"
+                                aria-label="Maximale Gruppengröße"
                                 value={data.group_size_max}
                                 onChange={(e) => setData('group_size_max', e.target.value)}
                                 className="vdbs-control"
@@ -337,7 +337,7 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
                         name="phase_id"
                         id="field-phase"
                         label="Phase"
-                        placeholder="– auswaehlen –"
+                        placeholder="– auswählen –"
                         options={phases.map((phase) => ({ value: phase.id, label: phase.name }))}
                         value={data.phase_id}
                         onChange={(e) => setData('phase_id', e.target.value)}
@@ -379,7 +379,7 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
                     Entwurf speichern
                 </Button>
                 <Button variant="primary" disabled={processing} onClick={publish}>
-                    Veroeffentlichen
+                    Veröffentlichen
                 </Button>
                 <Button variant="danger-text" onClick={discard}>
                     Entwurf verwerfen

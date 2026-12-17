@@ -210,7 +210,7 @@ final class MethodLifecycleService
     public function delete(Method $method): void
     {
         if (! $method->isArchived()) {
-            throw new LogicException('Methode muss vor dem endgueltigen Loeschen archiviert werden.');
+            throw new LogicException('Methode muss vor dem endgültigen Löschen archiviert werden.');
         }
 
         $methodId = $method->id;
@@ -315,13 +315,13 @@ final class MethodLifecycleService
             [
                 'title.required' => 'Titel ist Pflicht.',
                 'material_html.required_if' => 'Material ist Pflicht, sofern nicht "kein Material erforderlich" angegeben ist.',
-                'durchfuehrung_html.required' => 'Durchfuehrung ist Pflicht.',
+                'durchfuehrung_html.required' => 'Durchführung ist Pflicht.',
                 'duration_min_minutes.required' => 'Dauer (Minimum) ist Pflicht.',
                 'duration_max_minutes.required' => 'Dauer (Maximum) ist Pflicht.',
                 'duration_max_minutes.gte' => 'Maximale Dauer muss mindestens der minimalen Dauer entsprechen.',
-                'group_size_min.required' => 'Gruppengroesse (Minimum) ist Pflicht.',
-                'group_size_max.required_if' => 'Gruppengroesse (Maximum) ist Pflicht, sofern nicht "keine Obergrenze" angegeben ist.',
-                'group_size_max.gte' => 'Maximale Gruppengroesse muss mindestens der minimalen Gruppengroesse entsprechen.',
+                'group_size_min.required' => 'Gruppengröße (Minimum) ist Pflicht.',
+                'group_size_max.required_if' => 'Gruppengröße (Maximum) ist Pflicht, sofern nicht "keine Obergrenze" angegeben ist.',
+                'group_size_max.gte' => 'Maximale Gruppengröße muss mindestens der minimalen Gruppengröße entsprechen.',
                 'phase_id.required' => 'Phase ist Pflicht.',
                 'social_form_ids.required' => 'Mindestens eine Sozialform ist Pflicht.',
             ]

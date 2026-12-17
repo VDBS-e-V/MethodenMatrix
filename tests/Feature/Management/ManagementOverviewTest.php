@@ -109,7 +109,7 @@ class ManagementOverviewTest extends TestCase
                 'Entwurfsmethode', 'Veroeffentlichte Methode',
             ])
             ->where('recentlyEdited', fn ($entries) => collect($entries)->firstWhere('title', 'Entwurfsmethode')['status'] === 'Entwurf')
-            ->where('recentlyEdited', fn ($entries) => collect($entries)->firstWhere('title', 'Veroeffentlichte Methode')['status'] === 'Veroeffentlicht')
+            ->where('recentlyEdited', fn ($entries) => collect($entries)->firstWhere('title', 'Veroeffentlichte Methode')['status'] === 'Veröffentlicht')
         );
     }
 
