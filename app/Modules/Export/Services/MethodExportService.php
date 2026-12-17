@@ -23,8 +23,7 @@ use RuntimeException;
  * (Rückimport-Fähigkeit, EXPORT_CONTRACT.md), ergänzt um die beiden
  * reinen Exportspalten `status`/`zuletzt_geaendert`, die beim Reimport
  * ignoriert werden (siehe IMPORT_CONTRACT.md Schema - unbekannte Spalten
- * werden dort schon heute übersprungen, {@see
- * \App\Modules\Import\Services\ImportParsingService}).
+ * werden dort schon heute von ImportParsingService übersprungen).
  */
 final class MethodExportService
 {

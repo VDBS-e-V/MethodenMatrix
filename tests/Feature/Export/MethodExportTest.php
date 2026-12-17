@@ -14,8 +14,8 @@ use Tests\TestCase;
 /**
  * F-11 Export, Baustein 1 (M09, EXPORT_CONTRACT.md Abschnitt 1). Gleiche
  * Zugriffsschwelle wie die Suche (ACCESS_READ, nicht Verwaltungsrolle wie
- * Import) und dieselbe Filter-/Sichtbarkeitslogik
- * ({@see \App\Modules\Search\Services\MethodSearchService::filteredQuery()}).
+ * Import) und dieselbe Filter-/Sichtbarkeitslogik wie
+ * MethodSearchService::filteredQuery().
  */
 class MethodExportTest extends TestCase
 {

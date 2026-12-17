@@ -6,8 +6,8 @@ use Illuminate\Http\Request;
 
 /**
  * Extrahiert die Suchfilter aus einer Request in die von
- * {@see \App\Modules\Search\Services\MethodSearchService} erwartete
- * Form. Ursprünglich nur in `SearchController::index()` dupliziert,
+ * MethodSearchService erwartete Form. Ursprünglich nur in
+ * `SearchController::index()` dupliziert,
  * jetzt gemeinsam mit `ExportController` genutzt (F-11, M09), damit beide
  * exakt dieselben Query-Parameter gleich interpretieren.
  */
