@@ -34,6 +34,8 @@ use setasign\Fpdi\Fpdi;
  */
 final class MethodPdfService
 {
+    public function __construct(private readonly PdfTemplateService $template = new PdfTemplateService) {}
+
     public function generateForPublished(Method $method): string
     {
         $published = $method->published;
@@ -138,6 +140,28 @@ final class MethodPdfService
         $svg = $writer->writeString($url);
 
         return 'data:image/svg+xml;base64,'.base64_encode($svg);
+    }
+
+    /**
+     * Stellt dem übergebenen, bereits vollständig erzeugten Export (Einzel-
+     * oder Sammel-PDF) die von der Verwaltung hochgeladene Deckblatt-Vorlage
+     * voran, falls eine hinterlegt ist (M09, siehe PdfTemplateService).
+     * Bewusst keine eigene Methode in {@see generate()} selbst, da
+     * {@see MethodBatchPdfService} intern {@see generateForPublished()} je
+     * Methode aufruft - ein Einbau dort würde im Sammel-PDF ein Deckblatt
+     * pro Methode statt einmal für das Gesamtdokument erzeugen. Aufrufer
+     * (MethodPdfController, MethodBatchPdfService) entscheiden daher
+     * jeweils selbst, an welcher Stelle genau einmal angewandt wird.
+     */
+    public function withCoverTemplate(string $pdf): string
+    {
+        $templateBytes = $this->template->bytes();
+
+        if ($templateBytes === null) {
+            return $pdf;
+        }
+
+        return $this->mergeDocuments([$templateBytes, $pdf]);
     }
 
     /**

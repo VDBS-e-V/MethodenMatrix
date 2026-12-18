@@ -1583,3 +1583,39 @@ abgewartet und nach Freigabe gemergt.
 
 **Nächster Schritt:** Warten auf aktualisiertes `composer.lock` auf
 `chore/php85-inertia-v3-upgrade`, dann PR öffnen.
+
+## M09 – PDF-Deckblatt-Vorlage | implementiert
+
+Auf ausdrücklichen Wunsch des Projektverantwortlichen im Chat ("Ergänze,
+dass man eine PDF Vorlage hochladen kann", konkretisiert per Rückfrage
+auf "Briefkopf/Deckblatt für den PDF-Export"). Nicht Teil von
+EXPORT_CONTRACT.md (dort bislang nicht vorgesehen) - Begründung/Entscheidung
+siehe docs/DECISIONS.md.
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| `pdf_templates`-Tabelle + `PdfTemplate`-Model | implementiert | 2026-12-18 | Einzeilige Einstellungstabelle (`id=1`), analog zu `attachment_settings`/`AttachmentSetting` (M06). |
+| `PdfTemplateService` | implementiert | 2026-12-18 | Upload (nur `application/pdf`, 10 MiB Obergrenze), Ersetzen (alte Datei wird gelöscht), Entfernen. Datei auf `protected`-Disk wie Anhänge/Editor-Bilder. |
+| `MethodPdfService::withCoverTemplate()` | implementiert | 2026-12-18 | Stellt die Vorlage einem bereits fertigen Export voran (FPDI, wie `mergeDocuments()`). Bewusst **nicht** in `generate()` selbst eingebaut, sonst bekäme das Sammel-PDF ein Deckblatt je Methode statt einmal insgesamt - Aufrufer (`MethodPdfController`, `MethodBatchPdfService`) wenden sie gezielt je einmal an. |
+| `ManagementController`: Upload/Entfernen | implementiert | 2026-12-18 | `POST`/`DELETE /verwaltung/pdf-vorlage`, manager-gated wie das bestehende Größenlimit. |
+| Frontend | implementiert | 2026-12-18 | Neue Karte auf `Management/Index.jsx` (Upload/Ersetzen/Entfernen, Dateigröße angezeigt). |
+| Tests | implementiert | 2026-12-18 | `tests/Feature/Management/PdfTemplateTest.php`: Rollenschranke, Formatprüfung, Ersetzen löscht alte Datei, Entfernen, Seitenzahl-Zuwachs bei Einzel-PDF, genau eine zusätzliche Seite (nicht je Methode) bei Sammel-PDF. |
+| Lokale Verifikation | implementiert | 2026-12-18 | `npm run lint`/`test`/`build` erfolgreich; `php -l` auf allen neuen/geänderten PHP-Dateien. Volle `composer`-basierte Prüfung (Pint/Larastan/PHPUnit) wie üblich nur in CI. |
+
+## UI/UX – Methoden-Ansichtsseite im VDBS-Design | implementiert
+
+Auf Wunsch des Projektverantwortlichen ("Passe zudem das UI/UX der
+Methodenansichtseite an", konkretisiert auf "An das VDBS-Design
+angleichen"). `Methods/Show.jsx` nutzte bislang noch rohes
+Tailwind-Markup (einziger verbliebener Fall dieser Art, Suche/Verwaltung
+waren bereits umgestellt).
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| Seitenkopf | implementiert | 2026-12-18 | `vdbs-page-header` (Titel + Aktionen) statt `<div className="flex ...">`. |
+| Kennzahlen (Dauer/Gruppengröße/Sozialform/Phase) | implementiert | 2026-12-18 | `vdbs-detail-list vdbs-detail-list--inline` statt `<dl className="grid ...">`. |
+| Anhänge | implementiert | 2026-12-18 | `vdbs-download`-Karten (Icon/Titel/Größe/Pfeil) statt schlichter `<ul>`-Liste; zwei neue Icons (`IconFileText`, `IconDownload`) im bestehenden Lucide-Stil ergänzt. |
+| Lokale Verifikation | implementiert | 2026-12-18 | `npm run lint`/`test`/`build` erfolgreich. Keine PHP-Änderung, kein `php -l` nötig. |
+
+**Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
+ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge.

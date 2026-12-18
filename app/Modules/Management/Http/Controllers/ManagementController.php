@@ -8,10 +8,12 @@ use App\Modules\Auth\Support\RoleAuthorizer;
 use App\Modules\Methods\Models\Method;
 use App\Modules\Methods\Models\MethodVersion;
 use App\Modules\Methods\Services\AttachmentSettingsService;
+use App\Modules\Methods\Services\PdfTemplateService;
 use App\Modules\ReferenceData\Models\Phase;
 use App\Modules\ReferenceData\Models\WorkshopSeries;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use InvalidArgumentException;
@@ -24,13 +26,19 @@ use InvalidArgumentException;
  * `methods.destroy`) statt hier dupliziert zu werden. Seit M06 zusaetzlich
  * das einzige administrierbare F-07-Groessenlimit (PROJECT_SPEC.md
  * Abschnitt 8) - keine vollwertige "technische Einstellungen"-Oberflaeche
- * (die ist laut ROADMAP.md erst M08), sondern genau dieser eine Wert.
+ * (die ist laut ROADMAP.md erst M08), sondern genau dieser eine Wert. Seit
+ * M09 zusaetzlich die hochladbare PDF-Deckblatt-Vorlage fuer Exporte
+ * (siehe PdfTemplateService), aus demselben Grund hier statt in einer
+ * eigenen Oberflaeche angesiedelt.
  */
 class ManagementController extends Controller
 {
     use InteractsWithPortalUser;
 
-    public function __construct(private readonly AttachmentSettingsService $attachmentSettings) {}
+    public function __construct(
+        private readonly AttachmentSettingsService $attachmentSettings,
+        private readonly PdfTemplateService $pdfTemplate,
+    ) {}
 
     public function index(Request $request): Response
     {
@@ -67,6 +75,10 @@ class ManagementController extends Controller
             ],
             'recentlyEdited' => $recentlyEdited,
             'attachmentMaxSizeMb' => round($this->attachmentSettings->maxSizeBytes() / (1024 * 1024), 1),
+            'pdfTemplate' => $this->pdfTemplate->hasTemplate() ? [
+                'originalFilename' => $this->pdfTemplate->originalFilename(),
+                'sizeBytes' => $this->pdfTemplate->sizeBytes(),
+            ] : null,
         ]);
     }
 
@@ -85,6 +97,30 @@ class ManagementController extends Controller
         }
 
         return back()->with('status', 'Größenlimit gespeichert.');
+    }
+
+    public function uploadPdfTemplate(Request $request): RedirectResponse
+    {
+        $this->ensureManager($this->roles($request));
+
+        $data = $request->validate(['file' => ['required', 'file']]);
+
+        try {
+            $this->pdfTemplate->store($data['file'], $this->sub($request));
+        } catch (ValidationException $e) {
+            return back()->withErrors($e->errors());
+        }
+
+        return back()->with('status', 'PDF-Vorlage gespeichert.');
+    }
+
+    public function deletePdfTemplate(Request $request): RedirectResponse
+    {
+        $this->ensureManager($this->roles($request));
+
+        $this->pdfTemplate->delete();
+
+        return back()->with('status', 'PDF-Vorlage entfernt.');
     }
 
     public function archivedMethods(Request $request): Response

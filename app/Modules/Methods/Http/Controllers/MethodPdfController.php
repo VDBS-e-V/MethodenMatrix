@@ -38,7 +38,7 @@ class MethodPdfController extends Controller
             abort(404);
         }
 
-        $pdf = $this->pdf->generateForPublished($method);
+        $pdf = $this->pdf->withCoverTemplate($this->pdf->generateForPublished($method));
 
         return $this->pdfResponse($pdf, $method->published->title ?: 'methode');
     }
@@ -52,7 +52,7 @@ class MethodPdfController extends Controller
         $draft = $this->ownedDraftOrAbort($method, $sub, $roles);
         $draft->loadMissing('phase', 'socialForms', 'attachments');
 
-        $pdf = $this->pdf->generateDraftPreview($draft, $method);
+        $pdf = $this->pdf->withCoverTemplate($this->pdf->generateDraftPreview($draft, $method));
 
         return $this->pdfResponse($pdf, ($draft->title ?: 'entwurf').'-vorschau');
     }
