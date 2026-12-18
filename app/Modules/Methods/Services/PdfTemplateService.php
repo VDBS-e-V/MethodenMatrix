@@ -12,9 +12,8 @@ use Illuminate\Validation\ValidationException;
  * F-11 Export, Deckblatt-Vorlage (M09, auf ausdrücklichen Wunsch des
  * Projektverantwortlichen im Chat ergänzt, siehe docs/DECISIONS.md): eine
  * von der Verwaltung hochladbare, einzelne PDF-Datei, die
- * {@see \App\Modules\Methods\Services\MethodPdfService::withCoverTemplate()}
- * jedem erzeugten Export (Einzel-PDF und Sammel-PDF) als Deckblatt
- * voranstellt. Genau ein globaler Stand (kein Verlauf, keine
+ * `MethodPdfService::withCoverTemplate()` jedem erzeugten Export
+ * (Einzel-PDF und Sammel-PDF) als Deckblatt voranstellt. Genau ein globaler Stand (kein Verlauf, keine
  * Versionierung) - ein neuer Upload ersetzt den vorherigen, analog zum
  * Größenlimit in {@see AttachmentSettingsService}. Datei liegt auf dem
  * `protected`-Disk (wie Anhänge/Editor-Bilder), da sie keinen eigenen

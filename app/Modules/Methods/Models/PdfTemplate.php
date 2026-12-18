@@ -7,8 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * F-11 Export, Deckblatt-Vorlage (M09): einzeilige Einstellungstabelle
  * (immer `id=1`, siehe Migration 2026_12_18_000001) - Zugriff
- * ausschließlich über {@see \App\Modules\Methods\Services\PdfTemplateService},
- * nicht direkt über dieses Model.
+ * ausschließlich über PdfTemplateService, nicht direkt über dieses Model.
  */
 class PdfTemplate extends Model
 {
