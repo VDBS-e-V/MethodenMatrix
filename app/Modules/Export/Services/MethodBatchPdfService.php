@@ -78,8 +78,12 @@ final class MethodBatchPdfService
             return ['pdf' => null, 'included' => $included, 'skipped' => $skipped];
         }
 
+        // withCoverTemplate() hier genau einmal auf das bereits fertig
+        // zusammengefuehrte Gesamtdokument angewandt (nicht in der
+        // generateForPublished()-Schleife oben), sonst bekaeme das
+        // Sammel-PDF ein Deckblatt je Methode statt einmal insgesamt.
         return [
-            'pdf' => $this->pdf->mergeDocuments($documents),
+            'pdf' => $this->pdf->withCoverTemplate($this->pdf->mergeDocuments($documents)),
             'included' => $included,
             'skipped' => $skipped,
         ];

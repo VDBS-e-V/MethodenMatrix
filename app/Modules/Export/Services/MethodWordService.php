@@ -14,7 +14,7 @@ use PhpOffice\PhpWord\Shared\Html;
 /**
  * F-11 Export, Baustein 4 (M09, EXPORT_CONTRACT.md Abschnitt 3):
  * Word-Export (.docx) einer Einzelmethode, inhaltlich deckungsgleich zum
- * Einzel-PDF (F-06, {@see \App\Modules\Methods\Services\MethodPdfService}):
+ * Einzel-PDF (F-06, `MethodPdfService`):
  * alle MVP-Felder und Phase, keine Workshop-Reihen, Bilder/Tabellen/
  * Formatierungen übernommen, Entwurf deutlich markiert. Bewusst **kein**
  * QR-Code (ergibt in einem bearbeitbaren Format keinen Sinn) und **kein**

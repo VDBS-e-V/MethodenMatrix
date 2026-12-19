@@ -1,5 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
+import Button from '@/Components/Forms/Button';
+import { IconFileText, IconDownload } from '@/Components/Forms/icons';
 
 function durationLabel(method) {
     if (!method.durationMinMinutes) return '–';
@@ -22,6 +24,44 @@ function formatBytes(bytes) {
 }
 
 /**
+ * VDBS-Kartendesign (docs/DECISIONS.md, 2026-12-18): Seitenkopf
+ * (`vdbs-page-header`), Kennzahlen als Inline-Detailliste
+ * (`vdbs-detail-list--inline`) und Anhänge als Download-Karten
+ * (`vdbs-download`) statt der vorherigen, rohen Tailwind-Auszeichnung -
+ * analog zur bereits umgestellten Suche/Verwaltung. Rein optisch, keine
+ * Verhaltensänderung.
+ */
+function DetailItem({ label, value }) {
+    return (
+        <div className="vdbs-detail-item">
+            <p className="vdbs-detail-item__label">{label}</p>
+            <p className="vdbs-detail-item__value">{value}</p>
+        </div>
+    );
+}
+
+function AttachmentDownload({ attachment }) {
+    return (
+        <article className="vdbs-download">
+            <span className="vdbs-download__icon" aria-hidden="true">
+                <IconFileText width={28} height={28} />
+            </span>
+            <div className="vdbs-download__body">
+                <h3 className="vdbs-download__title">
+                    <a className="vdbs-download__link" href={attachment.downloadUrl} download>
+                        {attachment.displayName}
+                    </a>
+                </h3>
+                <p className="vdbs-download__meta" aria-hidden="true">{formatBytes(attachment.sizeBytes)}</p>
+            </div>
+            <span className="vdbs-download__arrow" aria-hidden="true">
+                <IconDownload width={20} height={20} />
+            </span>
+        </article>
+    );
+}
+
+/**
  * F-03 Detailseite (M03), seit M06 ergaenzt um F-06 (PDF-Download,
  * prominent neben dem Titel, PROJECT_SPEC.md Abschnitt 4: "Titel oben,
  * PDF-Download prominent daneben") und F-07 (Anhaenge, nur Download).
@@ -32,61 +72,53 @@ export default function MethodsShow({ method, canManage }) {
     return (
         <PublicLayout>
             <Head title={method.title || 'Methode'} />
-            <div className="flex items-start justify-between gap-4">
-                <h1 className="text-2xl font-semibold text-gray-900">{method.title}</h1>
-                <div className="flex shrink-0 gap-3">
-                    <a
-                        href={`/methoden/${method.methodId}/pdf`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700"
-                    >
-                        Als PDF
-                    </a>
-                    <a
-                        href={`/export/methoden/${method.methodId}/word`}
-                        className="rounded border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
-                    >
-                        Als Word
-                    </a>
-                    {canManage && (
-                        <>
-                            <Link
-                                href={`/methoden/${method.methodId}/bearbeiten`}
-                                className="rounded bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300"
-                            >
-                                Bearbeiten
-                            </Link>
-                            <button
-                                type="button"
-                                onClick={() => router.post(`/methoden/${method.methodId}/duplizieren`)}
-                                className="rounded bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300"
-                            >
-                                Duplizieren
-                            </button>
-                        </>
-                    )}
+            <header className="vdbs-page-header">
+                <div className="vdbs-page-header__main">
+                    <div className="vdbs-page-header__text">
+                        <h1 className="vdbs-page-header__title">{method.title}</h1>
+                    </div>
+                    <div className="vdbs-page-header__actions">
+                        <a
+                            href={`/methoden/${method.methodId}/pdf`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="vdbs-btn vdbs-btn--primary vdbs-btn--form-solid vdbs-btn--size-m"
+                        >
+                            <span className="vdbs-btn__label">Als PDF</span>
+                        </a>
+                        <a
+                            href={`/export/methoden/${method.methodId}/word`}
+                            className="vdbs-btn vdbs-btn--secondary vdbs-btn--form-solid vdbs-btn--size-m"
+                        >
+                            <span className="vdbs-btn__label">Als Word</span>
+                        </a>
+                        {canManage && (
+                            <>
+                                <Link
+                                    href={`/methoden/${method.methodId}/bearbeiten`}
+                                    className="vdbs-btn vdbs-btn--secondary vdbs-btn--form-solid vdbs-btn--size-m"
+                                >
+                                    <span className="vdbs-btn__label">Bearbeiten</span>
+                                </Link>
+                                <Button
+                                    variant="secondary"
+                                    type="button"
+                                    onClick={() => router.post(`/methoden/${method.methodId}/duplizieren`)}
+                                >
+                                    Duplizieren
+                                </Button>
+                            </>
+                        )}
+                    </div>
                 </div>
-            </div>
+            </header>
 
-            <dl className="mt-6 grid grid-cols-2 gap-4 text-sm text-gray-700 sm:grid-cols-4">
-                <div>
-                    <dt className="font-medium text-gray-900">Dauer</dt>
-                    <dd>{durationLabel(method)}</dd>
-                </div>
-                <div>
-                    <dt className="font-medium text-gray-900">Gruppengröße</dt>
-                    <dd>{groupSizeLabel(method)}</dd>
-                </div>
-                <div>
-                    <dt className="font-medium text-gray-900">Sozialform</dt>
-                    <dd>{method.socialFormNames.join(', ') || '–'}</dd>
-                </div>
-                <div>
-                    <dt className="font-medium text-gray-900">Phase</dt>
-                    <dd>{method.phase || '–'}</dd>
-                </div>
-            </dl>
+            <div className="vdbs-detail-list vdbs-detail-list--inline mt-6">
+                <DetailItem label="Dauer" value={durationLabel(method)} />
+                <DetailItem label="Gruppengröße" value={groupSizeLabel(method)} />
+                <DetailItem label="Sozialform" value={method.socialFormNames.join(', ') || '–'} />
+                <DetailItem label="Phase" value={method.phase || '–'} />
+            </div>
 
             <div className="mt-8">
                 <h2 className="text-lg font-semibold text-gray-900">Material</h2>
@@ -110,17 +142,12 @@ export default function MethodsShow({ method, canManage }) {
 
             {method.attachments?.length > 0 && (
                 <div className="mt-8">
-                    <h2 className="text-lg font-semibold text-gray-900">Anhaenge</h2>
-                    <ul className="mt-2 space-y-1 text-sm">
+                    <h2 className="text-lg font-semibold text-gray-900">Anhänge</h2>
+                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
                         {method.attachments.map((attachment) => (
-                            <li key={attachment.id}>
-                                <a href={attachment.downloadUrl} className="text-brand-dark hover:underline">
-                                    {attachment.displayName}
-                                </a>
-                                <span className="ml-2 text-xs text-gray-500">{formatBytes(attachment.sizeBytes)}</span>
-                            </li>
+                            <AttachmentDownload key={attachment.id} attachment={attachment} />
                         ))}
-                    </ul>
+                    </div>
                 </div>
             )}
         </PublicLayout>

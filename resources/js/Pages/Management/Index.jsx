@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import AdminTabs from '@/Components/AdminTabs';
 import PublicLayout from '@/Layouts/PublicLayout';
 import Input from '@/Components/Forms/Input';
 import Button from '@/Components/Forms/Button';
+import FileInput from '@/Components/Forms/FileInput';
 import EmptyState from '@/Components/EmptyState';
 import {
     IconBookOpen,
@@ -18,6 +19,12 @@ import {
  * Vereinsportal übernommen, siehe resources/views/components/vdbs/data/stat.blade.php
  * dort). Ersetzt die vorherige, nur mit rohem Tailwind nachgebaute Karte.
  */
+function formatBytes(bytes) {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
 function StatTile({ label, value, href, icon: Icon }) {
     return (
         <div className="vdbs-stat vdbs-stat--link">
@@ -39,12 +46,37 @@ function StatTile({ label, value, href, icon: Icon }) {
  * Betriebs-Unterseiten sind bewusst nicht Teil dieser Übersicht (siehe
  * app/Modules/Management/README.md).
  */
-export default function ManagementIndex({ counts, recentlyEdited, attachmentMaxSizeMb }) {
+export default function ManagementIndex({ counts, recentlyEdited, attachmentMaxSizeMb, pdfTemplate }) {
+    const { errors } = usePage().props;
     const [maxSizeMb, setMaxSizeMb] = useState(attachmentMaxSizeMb);
+    const [templateFile, setTemplateFile] = useState(null);
+    const [uploadingTemplate, setUploadingTemplate] = useState(false);
 
     function saveAttachmentLimit(event) {
         event.preventDefault();
         router.put('/verwaltung/anhang-groessenlimit', { max_size_mb: maxSizeMb }, { preserveScroll: true });
+    }
+
+    function uploadPdfTemplate(event) {
+        event.preventDefault();
+        if (!templateFile) return;
+
+        const formData = new FormData();
+        formData.append('file', templateFile);
+
+        setUploadingTemplate(true);
+        router.post('/verwaltung/pdf-vorlage', formData, {
+            forceFormData: true,
+            preserveScroll: true,
+            onFinish: () => {
+                setUploadingTemplate(false);
+                setTemplateFile(null);
+            },
+        });
+    }
+
+    function deletePdfTemplate() {
+        router.delete('/verwaltung/pdf-vorlage', { preserveScroll: true });
     }
 
     return (
@@ -106,6 +138,44 @@ export default function ManagementIndex({ counts, recentlyEdited, attachmentMaxS
                         />
                         <Button type="submit" variant="secondary">
                             Speichern
+                        </Button>
+                    </form>
+                </div>
+            </div>
+
+            <div className="vdbs-card mt-6 max-w-xl">
+                <div className="vdbs-card__body">
+                    <h2 className="vdbs-card__title text-lg font-semibold text-gray-900">PDF-Vorlage (Deckblatt für Exporte)</h2>
+                    <p className="mt-1 text-sm text-gray-600">
+                        Wird jedem Einzel- und Sammel-PDF-Export als erste Seite(n) vorangestellt (z. B. Briefkopf/Logo).
+                    </p>
+
+                    {pdfTemplate ? (
+                        <div className="mt-3 flex items-center justify-between gap-3 rounded border border-gray-200 bg-gray-50 p-3 text-sm">
+                            <span className="text-gray-800">
+                                {pdfTemplate.originalFilename}
+                                <span className="ml-2 text-xs text-gray-500">{formatBytes(pdfTemplate.sizeBytes)}</span>
+                            </span>
+                            <Button type="button" variant="tertiary" onClick={deletePdfTemplate}>
+                                Entfernen
+                            </Button>
+                        </div>
+                    ) : (
+                        <p className="mt-2 text-sm text-gray-500">Aktuell keine Vorlage hinterlegt.</p>
+                    )}
+
+                    <form onSubmit={uploadPdfTemplate} className="mt-3 flex items-end gap-2">
+                        <FileInput
+                            name="file"
+                            id="field-pdf-template"
+                            label="PDF-Vorlage hochladen"
+                            labelHidden
+                            accept="application/pdf"
+                            error={errors?.file}
+                            onChange={(e) => setTemplateFile(e.target.files?.[0] ?? null)}
+                        />
+                        <Button type="submit" variant="secondary" disabled={!templateFile || uploadingTemplate}>
+                            {pdfTemplate ? 'Ersetzen' : 'Hochladen'}
                         </Button>
                     </form>
                 </div>

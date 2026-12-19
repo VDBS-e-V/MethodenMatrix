@@ -7,8 +7,17 @@ on:
 
 jobs:
   php-tests:
-    name: PHP (Tests, Pint, Larastan)
+    name: PHP ${{ matrix.php-version }} (Tests, Pint, Larastan)
     runs-on: ubuntu-latest
+
+    # PHP-Matrix: 8.3 bildet das Zielsystem (STRATO Shared Webspace, siehe
+    # AGENTS.md "Technische Leitplanken") ab, 8.5 die lokalen
+    # Entwicklungsumgebungen (siehe docs/DECISIONS.md, PHP-8.5-/
+    # Inertia-v2-Upgrade). Pint/Larastan/Tests muessen auf beiden gruen sein.
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ['8.3', '8.5']
 
     # Echte MySQL-Instanz fuer den Installer-Verbindungstest (M01.4,
     # docs/ACCEPTANCE_TESTS.md M01-A02: "gueltigen und falschen DB-Daten").
@@ -34,7 +43,7 @@ jobs:
       - name: PHP einrichten
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          php-version: ${{ matrix.php-version }}
           extensions: mbstring, dom, fileinfo, mysql, pdo_mysql, zip, gd, xml, curl, openssl, sodium
           coverage: none
 
@@ -42,13 +51,14 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.composer/cache
-          key: composer-${{ hashFiles('composer.lock') }}
-          restore-keys: composer-
+          key: composer-${{ matrix.php-version }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ matrix.php-version }}-
 
       - name: Abhängigkeiten installieren
         run: composer install --prefer-dist --no-interaction --no-progress
 
       - name: "composer.lock als Artefakt bereitstellen (M01-A01: reproduzierbarer Build)"
+        if: matrix.php-version == '8.3'
         uses: actions/upload-artifact@v4
         with:
           name: composer-lock

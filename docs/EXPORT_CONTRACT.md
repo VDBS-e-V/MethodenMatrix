@@ -73,6 +73,17 @@ QR-Code (ergibt in einem bearbeitbaren Format keinen Sinn) und **kein**
 automatisches Einbetten von PDF-Anhängen als Seiten (anders als beim
 PDF-Export) - Anhänge bleiben separat herunterladbar.
 
+## 4. PDF-Deckblatt-Vorlage
+
+Nachträgliche Ergänzung (2026-12-18, siehe docs/DECISIONS.md): Die
+Verwaltung kann unter `/verwaltung` eine einzelne, global gültige PDF-Datei
+als Deckblatt hinterlegen (ersetzt bei erneutem Upload die vorherige, kein
+Verlauf). Ist eine Vorlage hinterlegt, wird sie **sowohl** dem
+Einzel-PDF (F-06, inkl. Entwurfsvorschau) **als auch** dem Sammel-PDF
+(Abschnitt 2) als erste Seite(n) vorangestellt - im Sammel-PDF genau
+einmal für das Gesamtdokument, nicht je enthaltener Methode. Betrifft nur
+PDF-Exporte, nicht den Word-Export (Abschnitt 3).
+
 ## Technische Umsetzung
 
 - Excel/CSV: `phpoffice/phpspreadsheet` (bereits Abhängigkeit, auch für

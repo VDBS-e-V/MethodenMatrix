@@ -1557,7 +1557,70 @@ ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge. Danach
 Baustein 4 (Word-Export) umsetzen; Entwurfsauswahl für das Sammel-PDF
 bleibt als offene Frage bestehen.
 
-## M09 – Baustein 4: Word-Export (.docx) | implementiert (CI blockiert)
+## Technisch – PHP-8.5-Kompatibilität (Inertia v1 → v2) | implementiert (composer.lock blockiert)
+
+Auf Wunsch des Projektverantwortlichen ("Mach B, dann ist das Projekt
+auch länger haltbar"), nachdem seine lokale Entwicklungsumgebung (PHP 8.5)
+an `inertiajs/inertia-laravel` v1.3.4s enger PHP-Versionsliste
+gescheitert war. Ausführliche Begründung der Versionswahl (v2 statt v3,
+um ein React-19-Upgrade zu vermeiden) siehe docs/DECISIONS.md.
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| `composer.json`: `inertiajs/inertia-laravel` → `^2.0` | implementiert | 2026-12-18 | Einzige inhaltliche Änderung; `"php": "^8.2"` im eigenen composer.json musste nicht angepasst werden (ließ 8.5 bereits zu). |
+| `package.json`/`package-lock.json`: `@inertiajs/react` → `^2.3` | implementiert | 2026-12-18 | `npm install` im Sandbox erfolgreich (nur Packagist/GitHub-Hosts sind blockiert, nicht die npm-Registry). React bleibt `^18.3` (Peer-Dependency von `@inertiajs/react` v2 erlaubt 16–19). |
+| Code-Review auf v1→v2-Breaking-Changes | implementiert | 2026-12-18 | Projektweit geprüft: kein `router.replace()`-Aufruf, kein `Inertia::lazy()`/`LazyProp`, kein `future`-Block in `resources/js/app.jsx`. Keine Codeänderung nötig. |
+| `.github/workflows/ci.yml` | implementiert | 2026-12-18 | `php-tests`-Job auf eine Matrix `['8.3', '8.5']` umgestellt (Pint/Larastan/Tests müssen auf beiden grün sein); `composer.lock`-Artefakt-Upload bleibt auf den 8.3-Lauf begrenzt. `generate-lockfile.yml`/`release.yml` bewusst unverändert bei PHP 8.3 (STRATO-Zielsystem, erzeugt das Deploy-Artefakt). |
+| Lokale Verifikation | implementiert | 2026-12-18 | `npm run lint`, `npm run test` (42/42, unverändert), `npm run build` erfolgreich. `php -l` entfällt (keine PHP-Dateien geändert). Volle `composer`-basierte Prüfung weiterhin nur nach Aktualisierung von `composer.lock` möglich (siehe unten). |
+
+**composer.lock noch nicht aktualisiert** – dieses Sandbox kann
+`repo.packagist.org` nicht erreichen (Proxy-Richtlinie, 403), daher kein
+`composer update` möglich (identischer Befund wie bei M09 Baustein 4,
+siehe dortiger PROGRESS.md-Eintrag). Der Projektverantwortliche hat
+bereits zugesagt, `composer.lock` lokal zu aktualisieren; sobald das für
+diesen Branch vorliegt, wird PR geöffnet, CI (inkl. neuer 8.3/8.5-Matrix)
+abgewartet und nach Freigabe gemergt.
+
+**Nächster Schritt:** Warten auf aktualisiertes `composer.lock` auf
+`chore/php85-inertia-v3-upgrade`, dann PR öffnen.
+
+## M09 – PDF-Deckblatt-Vorlage | implementiert
+
+Auf ausdrücklichen Wunsch des Projektverantwortlichen im Chat ("Ergänze,
+dass man eine PDF Vorlage hochladen kann", konkretisiert per Rückfrage
+auf "Briefkopf/Deckblatt für den PDF-Export"). Nicht Teil von
+EXPORT_CONTRACT.md (dort bislang nicht vorgesehen) - Begründung/Entscheidung
+siehe docs/DECISIONS.md.
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| `pdf_templates`-Tabelle + `PdfTemplate`-Model | implementiert | 2026-12-18 | Einzeilige Einstellungstabelle (`id=1`), analog zu `attachment_settings`/`AttachmentSetting` (M06). |
+| `PdfTemplateService` | implementiert | 2026-12-18 | Upload (nur `application/pdf`, 10 MiB Obergrenze), Ersetzen (alte Datei wird gelöscht), Entfernen. Datei auf `protected`-Disk wie Anhänge/Editor-Bilder. |
+| `MethodPdfService::withCoverTemplate()` | implementiert | 2026-12-18 | Stellt die Vorlage einem bereits fertigen Export voran (FPDI, wie `mergeDocuments()`). Bewusst **nicht** in `generate()` selbst eingebaut, sonst bekäme das Sammel-PDF ein Deckblatt je Methode statt einmal insgesamt - Aufrufer (`MethodPdfController`, `MethodBatchPdfService`) wenden sie gezielt je einmal an. |
+| `ManagementController`: Upload/Entfernen | implementiert | 2026-12-18 | `POST`/`DELETE /verwaltung/pdf-vorlage`, manager-gated wie das bestehende Größenlimit. |
+| Frontend | implementiert | 2026-12-18 | Neue Karte auf `Management/Index.jsx` (Upload/Ersetzen/Entfernen, Dateigröße angezeigt). |
+| Tests | implementiert | 2026-12-18 | `tests/Feature/Management/PdfTemplateTest.php`: Rollenschranke, Formatprüfung, Ersetzen löscht alte Datei, Entfernen, Seitenzahl-Zuwachs bei Einzel-PDF, genau eine zusätzliche Seite (nicht je Methode) bei Sammel-PDF. |
+| Lokale Verifikation | implementiert | 2026-12-18 | `npm run lint`/`test`/`build` erfolgreich; `php -l` auf allen neuen/geänderten PHP-Dateien. Volle `composer`-basierte Prüfung (Pint/Larastan/PHPUnit) wie üblich nur in CI. |
+
+## UI/UX – Methoden-Ansichtsseite im VDBS-Design | implementiert
+
+Auf Wunsch des Projektverantwortlichen ("Passe zudem das UI/UX der
+Methodenansichtseite an", konkretisiert auf "An das VDBS-Design
+angleichen"). `Methods/Show.jsx` nutzte bislang noch rohes
+Tailwind-Markup (einziger verbliebener Fall dieser Art, Suche/Verwaltung
+waren bereits umgestellt).
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| Seitenkopf | implementiert | 2026-12-18 | `vdbs-page-header` (Titel + Aktionen) statt `<div className="flex ...">`. |
+| Kennzahlen (Dauer/Gruppengröße/Sozialform/Phase) | implementiert | 2026-12-18 | `vdbs-detail-list vdbs-detail-list--inline` statt `<dl className="grid ...">`. |
+| Anhänge | implementiert | 2026-12-18 | `vdbs-download`-Karten (Icon/Titel/Größe/Pfeil) statt schlichter `<ul>`-Liste; zwei neue Icons (`IconFileText`, `IconDownload`) im bestehenden Lucide-Stil ergänzt. |
+| Lokale Verifikation | implementiert | 2026-12-18 | `npm run lint`/`test`/`build` erfolgreich. Keine PHP-Änderung, kein `php -l` nötig. |
+
+**Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
+ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge.
+
+## M09 – Baustein 4: Word-Export (.docx) | implementiert (composer.lock ausstehend)
 
 F-11 Export (docs/EXPORT_CONTRACT.md Abschnitt 3). Word-Export einer
 Einzelmethode, inhaltlich deckungsgleich zum Einzel-PDF (F-06), ohne
@@ -1565,16 +1628,16 @@ QR-Code und ohne automatisches Einbetten von PDF-Anhängen.
 
 | Aufgabe | Status | Datum | Notiz |
 |---|---|---|---|
-| `EditorImageInlinerService` (neu, Methods-Modul) | implementiert | 2026-12-17 | Aus `MethodPdfService` extrahiert (reines Refactoring), jetzt von PDF- und Word-Export gemeinsam genutzt. |
-| `MethodLabels` (neu, Methods-Modul) | implementiert | 2026-12-17 | Dauer-/Gruppengrößen-Formatierung aus `MethodPdfService` extrahiert, aus demselben Grund. |
-| `MethodWordService` (neu, Export-Modul) | implementiert | 2026-12-17 | `phpoffice/phpword`, `Html::addHtml()` für Material/Durchführung (inkl. eingebetteter Editor-Bilder als Base64-Data-URIs). |
-| `ExportController::methodWord()`/`methodWordDraftPreview()` | implementiert | 2026-12-17 | `GET /export/methoden/{method}/word` (Sichtbarkeit wie Einzel-PDF), `GET /export/methoden/{method}/entwurf/word-vorschau` (Eigentums-/Verwaltungsprüfung wie `MethodPdfController::draftPreview()`). |
-| Frontend | implementiert | 2026-12-17 | "Als Word"-Link neben "Als PDF" auf `Methods/Show.jsx`, "Word-Vorschau" neben "PDF-Vorschau" auf `Methods/Edit.jsx`. |
-| Tests | implementiert | 2026-12-17 | `tests/Feature/Export/MethodWordTest.php`: Sichtbarkeit veröffentlichter Stand, Rollenschranke, kein Export ohne veröffentlichten Stand, Entwurfsvorschau nur für Eigentümer*in/Verwaltung. |
-| `composer.json`: `phpoffice/phpword` (^1.0) | implementiert | 2026-12-17 | **composer.lock noch nicht aktualisiert** - dieses Sandbox kann `repo.packagist.org` nicht erreichen (Proxy-Richtlinie, 403), daher kein `composer update` möglich. Der Projektverantwortliche hat zugesagt, `composer update phpoffice/phpword --no-install` lokal auszuführen und das aktualisierte `composer.lock` zu pushen (siehe docs/DECISIONS.md). **CI wird bis dahin im PHP-Job an `composer install` scheitern.** |
-| Lokale Verifikation | implementiert | 2026-12-17 | `npm run lint`, `npm run test` (42/42, unverändert), `npm run build` erfolgreich; `php -l` auf allen neuen/geänderten PHP-Dateien. `composer.lock`-Aktualisierung und volle PHP-CI-Prüfung ausstehend (siehe oben). |
+| `EditorImageInlinerService` (neu, Methods-Modul) | implementiert | 2026-12-19 | Aus `MethodPdfService` extrahiert (reines Refactoring), jetzt von PDF- und Word-Export gemeinsam genutzt. |
+| `MethodLabels` (neu, Methods-Modul) | implementiert | 2026-12-19 | Dauer-/Gruppengrößen-Formatierung aus `MethodPdfService` extrahiert, aus demselben Grund. |
+| `MethodWordService` (neu, Export-Modul) | implementiert | 2026-12-19 | `phpoffice/phpword`, `Html::addHtml()` für Material/Durchführung (inkl. eingebetteter Editor-Bilder als Base64-Data-URIs). |
+| `ExportController::methodWord()`/`methodWordDraftPreview()` | implementiert | 2026-12-19 | `GET /export/methoden/{method}/word` (Sichtbarkeit wie Einzel-PDF), `GET /export/methoden/{method}/entwurf/word-vorschau` (Eigentums-/Verwaltungsprüfung wie `MethodPdfController::draftPreview()`). |
+| Frontend | implementiert | 2026-12-19 | "Als Word"-Link neben "Als PDF" auf `Methods/Show.jsx` (im neuen VDBS-Kartendesign, `vdbs-btn--secondary`), "Word-Vorschau" neben "PDF-Vorschau" auf `Methods/Edit.jsx`. |
+| Tests | implementiert | 2026-12-19 | `tests/Feature/Export/MethodWordTest.php`: Sichtbarkeit veröffentlichter Stand, Rollenschranke, kein Export ohne veröffentlichten Stand, Entwurfsvorschau nur für Eigentümer*in/Verwaltung. |
+| Rebase auf aktuellen `main`-Stand | implementiert | 2026-12-19 | Ursprünglich auf PR #66 (Branch-Stand vor PR #67/#68) umgesetzt; auf den inzwischen gemergten `main` (inkl. `MethodPdfService::withCoverTemplate()` aus der PDF-Deckblatt-Vorlage und dem VDBS-Redesign von `Methods/Show.jsx`) umbasiert. Konflikte in `MethodPdfService.php` (beide Konstruktor-Abhängigkeiten zusammengeführt: `PdfTemplateService` und `EditorImageInlinerService`) und `Methods/Show.jsx` (Word-Link in den neuen `vdbs-page-header__actions`-Block statt des alten Tailwind-Markups übernommen) manuell aufgelöst. |
+| `composer.json`: `phpoffice/phpword` (^1.0) | implementiert, **composer.lock ausstehend** | 2026-12-19 | Diese Sandbox kann `repo.packagist.org` weiterhin nicht erreichen (bekannte Einschränkung). `.github/workflows/composer-update.yml` wird dafür genutzt (echter Packagist-Zugriff im GitHub-Actions-Runner, schreibt das Ergebnis direkt auf diesen Branch zurück) statt auf eine lokale Aktualisierung durch den Projektverantwortlichen zu warten. |
+| Lokale Verifikation | implementiert | 2026-12-19 | `npm run lint`, `npm run test` (42/42, unverändert), `npm run build` erfolgreich; `php -l` auf allen neuen/geänderten PHP-Dateien. Volle `composer`-basierte Prüfung (Pint/Larastan/PHPUnit) erst nach aktualisiertem `composer.lock` in CI möglich. |
 
-**Nächster Schritt:** Auf das aktualisierte `composer.lock` vom
-Projektverantwortlichen warten, dann PR öffnen/CI abwarten/Squash-Merge
-wie gewohnt. Baustein 5 (Import: bessere Fehlerbehandlung/Vorschau)
-kann parallel begonnen werden, da er keine neue Abhängigkeit braucht.
+**Nächster Schritt:** `composer-update.yml` für `phpoffice/phpword` auf
+diesem Branch auslösen, danach PR öffnen, CI abwarten, nach grünem Lauf
+und ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge.

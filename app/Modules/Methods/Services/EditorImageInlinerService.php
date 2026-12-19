@@ -17,8 +17,8 @@ use Illuminate\Support\Facades\Storage;
  * MethodLifecycleService::copyableAttributes()).
  *
  * Ursprünglich nur in {@see MethodPdfService}, seit F-11/M09 (Word-Export)
- * gemeinsam mit {@see \App\Modules\Export\Services\MethodWordService}
- * genutzt - in einen eigenen Service ausgelagert statt dupliziert.
+ * gemeinsam mit `MethodWordService` genutzt - in einen eigenen Service
+ * ausgelagert statt dupliziert.
  */
 final class EditorImageInlinerService
 {

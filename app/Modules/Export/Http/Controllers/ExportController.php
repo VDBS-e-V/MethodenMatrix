@@ -100,7 +100,7 @@ class ExportController extends Controller
     /**
      * Word-Export (EXPORT_CONTRACT.md Abschnitt 3, Baustein 4) des
      * veröffentlichten Standes - identische Sichtbarkeit wie das
-     * Einzel-PDF ({@see \App\Modules\Methods\Http\Controllers\MethodPdfController::published()}).
+     * Einzel-PDF (`MethodPdfController::published()`).
      */
     public function methodWord(Request $request, Method $method): Response
     {
@@ -119,9 +119,9 @@ class ExportController extends Controller
 
     /**
      * Word-Vorschau eines Entwurfs - identische Eigentums-/
-     * Verwaltungsprüfung wie die PDF-Entwurfsvorschau ({@see
-     * \App\Modules\Methods\Http\Controllers\MethodPdfController::draftPreview()}),
-     * nicht nur die einfache Inhaltszugriffsschwelle.
+     * Verwaltungsprüfung wie die PDF-Entwurfsvorschau
+     * (`MethodPdfController::draftPreview()`), nicht nur die einfache
+     * Inhaltszugriffsschwelle.
      */
     public function methodWordDraftPreview(Request $request, Method $method): Response
     {

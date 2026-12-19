@@ -5,11 +5,9 @@ namespace App\Modules\Methods\Support;
 use App\Modules\Methods\Models\MethodVersion;
 
 /**
- * Menschlich lesbare Dauer-/Gruppengrößenangaben für einen
- * Methodenstand. Ursprünglich nur in {@see
- * \App\Modules\Methods\Services\MethodPdfService} (F-06), seit F-11/M09
- * (Word-Export) gemeinsam mit {@see
- * \App\Modules\Export\Services\MethodWordService} genutzt - in einen
+ * Menschlich lesbare Dauer-/Gruppengrößenangaben für einen Methodenstand.
+ * Ursprünglich nur in `MethodPdfService` (F-06), seit F-11/M09
+ * (Word-Export) gemeinsam mit `MethodWordService` genutzt - in einen
  * eigenen Helfer ausgelagert statt dupliziert.
  */
 final class MethodLabels
