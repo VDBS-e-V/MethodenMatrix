@@ -6,31 +6,17 @@ import Button from '@/Components/Forms/Button';
 import EmptyState from '@/Components/EmptyState';
 import { IconSlidersHorizontal } from '@/Components/Forms/icons';
 
-// VDBS-Gruppenfarben (Styleguide 9.2, resources/css/vdbs/tokens.css
-// "--color-group-1..6") statt eines frei gewählten Tailwind-Regenbogens
-// (O13-Abschluss, docs/DECISIONS.md). Text-on-group-dark für Gruppe 3
-// (Petrol) und 5 (Rot), sonst text-on-group-light - wie in der
-// VDBS-Komponente .vdbs-group-mark.
-const CARD_COLORS = [
-    'bg-group-1 text-on-group-light',
-    'bg-group-2 text-on-group-light',
-    'bg-group-3 text-on-group-dark',
-    'bg-group-4 text-on-group-light',
-    'bg-group-5 text-on-group-dark',
-    'bg-group-6 text-on-group-light',
-];
-
-function colorFor(index) {
-    return CARD_COLORS[index % CARD_COLORS.length];
-}
-
 /**
  * F-01 Startseite (M05, PROJECT_SPEC.md Abschnitt 2). Ursprünglich die
  * einfache authentifizierte Zwischenseite aus M02 - Props `name`,
  * `roles`, `qualifications`, `contentAccess` bleiben unverändert
  * (siehe `tests/Feature/Auth/LoginTest.php`), ergänzt um die
  * eigentlichen Startseiteninhalte: große Suche, Workshop-Reihen und
- * Phasen als kompakte farbige Elemente (`HomepagePreferenceService`).
+ * Phasen als Kacheln (`HomepagePreferenceService`). Die Kacheln nutzen
+ * die Komponenten `.vdbs-quick-links__list`/`.vdbs-quick-link__link`
+ * (einheitlicher Markenakzent statt einer Farbe je Eintrag - die
+ * frühere Gruppenfarben-Rotation gehört nicht zum neuen Corporate
+ * Design, siehe docs/DECISIONS.md, 2026-12-19).
  *
  * Die Ein-/Ausblend- und Sortiermöglichkeit war ursprünglich inline über
  * einen "Startseite anpassen"-Umschalter eingebettet; sie ist seither
@@ -103,18 +89,18 @@ export default function Dashboard({ name, roles, qualifications, contentAccess, 
                                 ctaHref="/nutzereinstellungen"
                             />
                         ) : (
-                            <div className="mt-3 flex flex-wrap gap-3">
-                                {workshopSeries.map((series, index) => (
-                                    <Link
-                                        key={series.id}
-                                        href={`/workshop-reihen/${series.id}`}
-                                        className={`rounded px-4 py-3 text-sm font-medium ${colorFor(index)} hover:opacity-80`}
-                                    >
-                                        {series.name}
-                                        {series.recommended && <span className="ml-2 text-xs opacity-75">★ empfohlen</span>}
-                                    </Link>
+                            <ul className="vdbs-quick-links__list mt-3">
+                                {workshopSeries.map((series) => (
+                                    <li key={series.id}>
+                                        <Link href={`/workshop-reihen/${series.id}`} className="vdbs-quick-link__link">
+                                            <span className="vdbs-quick-link__label">
+                                                {series.name}
+                                                {series.recommended && <span className="ml-2 text-xs opacity-75">★ empfohlen</span>}
+                                            </span>
+                                        </Link>
+                                    </li>
                                 ))}
-                            </div>
+                            </ul>
                         )}
 
                         <h2 className="mt-10 text-lg font-semibold text-gray-900">Phasen</h2>
@@ -127,17 +113,15 @@ export default function Dashboard({ name, roles, qualifications, contentAccess, 
                                 ctaHref="/nutzereinstellungen"
                             />
                         ) : (
-                            <div className="mt-3 flex flex-wrap gap-3">
-                                {phases.map((phase, index) => (
-                                    <Link
-                                        key={phase.id}
-                                        href={`/suche?phase_ids[]=${phase.id}`}
-                                        className={`rounded px-4 py-3 text-sm font-medium ${colorFor(index)} hover:opacity-80`}
-                                    >
-                                        {phase.name}
-                                    </Link>
+                            <ul className="vdbs-quick-links__list mt-3">
+                                {phases.map((phase) => (
+                                    <li key={phase.id}>
+                                        <Link href={`/suche?phase_ids[]=${phase.id}`} className="vdbs-quick-link__link">
+                                            <span className="vdbs-quick-link__label">{phase.name}</span>
+                                        </Link>
+                                    </li>
                                 ))}
-                            </div>
+                            </ul>
                         )}
                     </>
                 )}

@@ -1726,3 +1726,24 @@ normalen Seitenhintergrund zeigte.
 
 **Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
 ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge.
+
+## Startseite: Kacheln ohne Gruppenfarben | implementiert
+
+Rückmeldung zum Screenshot der Startseiten-Kacheln ("Phasen" in sechs
+unterschiedlichen Farben): "Für solche Buttons müssen wir ein neues Konzept
+entwickeln." Per Rückfrage konkretisiert: keine der bisherigen
+Gruppenfarben soll erhalten bleiben ("Die Farben sind nicht Teil des neuen
+CD's"), und das neue Konzept soll über die Startseite hinaus wiederverwendbar
+sein ("Startseite + Grundlage für spätere Stellen").
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| `Dashboard.jsx`: Farbrotation entfernt | implementiert | 2026-12-19 | `CARD_COLORS`/`colorFor()` (rotierte über die sechs Gruppenfarben `--color-group-1..6`) entfernt. Beide Listen (Workshop-Reihen, Phasen) nutzen jetzt die bereits vorbereitete, aber bis dahin nirgends tatsächlich verwendete Komponente `.vdbs-quick-links__list`/`.vdbs-quick-link__link` (echtes `<ul>`/`<li>`-Raster statt `flex flex-wrap`-Div mit Zufallsfarbe je Kachel). "Empfohlen" bleibt wie bisher textlich/per Stern markiert. |
+| `quick-link.css` bereinigt | implementiert | 2026-12-19 | Einheitlicher Markenakzent (`--bg-brand`, grüner oberer Rand) statt Farbe je Kachel. Die Farbvarianten `--tone-1..6` sowie die "solid"-Vollfarbvariante entfernt - beruhten auf denselben, nicht mehr zum CD gehörenden Gruppenfarben und waren ebenfalls nirgends im Code verwendet. |
+| `quick-links.css` ergänzt | implementiert | 2026-12-19 | Fehlendes `gap: var(--space-3)` zwischen den Rasterkacheln ergänzt (die Komponente lief zuvor noch nie produktiv). |
+| Bewusst nicht angefasst | dokumentiert | 2026-12-19 | `badge.css`/`chip.css`/`group-mark.css` sowie die Primitive `--color-group-1..6` selbst hängen an keiner Stelle im Code und beruhen ebenfalls auf den jetzt nicht mehr zum CD gehörenden Gruppenfarben - ihre Bereinigung war nicht Teil dieser Anfrage und wird hier als offener Punkt festgehalten, falls später gewünscht. |
+| Visuelle Verifikation | implementiert | 2026-12-19 | Kompiliertes CSS über eine lokale Testseite mit `google-chrome --headless --screenshot` gerendert: einheitliche Kacheln mit grünem Akzentstreifen statt Regenbogenfarben, skaliert jetzt auch bei mehr als 6 Einträgen ohne Farbwiederholung. Testseite nicht eingecheckt. |
+| Lokale Verifikation | implementiert | 2026-12-19 | `npm run build` erfolgreich. Keine PHP-Dateien geändert, keine Tests hängen an den entfernten Klassen (geprüft per Volltextsuche). |
+
+**Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
+ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge.
