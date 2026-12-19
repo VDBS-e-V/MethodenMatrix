@@ -1,4 +1,11 @@
-/* Hero (Paket media) */
+/* Hero (Paket media)
+ *
+ * Die vier Varianten, deren Titel auf --font-size-display springen
+ * (image/caption/overlay/split), nutzen dort zusätzlich
+ * --font-family-display (NeulandFont) - Corporate Design 2026-12:
+ * "Überschriften - Neulandfont" gilt nur für Hero-/Kampagnentitel,
+ * siehe resources/css/vdbs/tokens.css.
+ */
 
 .vdbs-hero {
     --hero-overlay: color-mix(in srgb, var(--bg-page) 90%, transparent);
@@ -88,7 +95,7 @@
     background: var(--hero-overlay);
 }
 
-.vdbs-hero--image .vdbs-hero__title { font-size: var(--font-size-display); }
+.vdbs-hero--image .vdbs-hero__title { font-size: var(--font-size-display); font-family: var(--font-family-display); }
 
 /* ---------- Variante caption: Titel, Bild, Unterschrift-Leiste ---------- */
 .vdbs-hero--caption .vdbs-hero__stage { display: flex; flex-direction: column; }
@@ -164,7 +171,7 @@
     .vdbs-hero__aside { grid-template-rows: repeat(2, 1fr); }
     .vdbs-hero--panel .vdbs-hero__content { padding: var(--space-8); }
     .vdbs-hero--image .vdbs-hero__content { padding: var(--space-6) var(--space-8); }
-    .vdbs-hero--caption .vdbs-hero__title { font-size: var(--font-size-display); }
+    .vdbs-hero--caption .vdbs-hero__title { font-size: var(--font-size-display); font-family: var(--font-family-display); }
 }
 
 /* Streifen unter dem Hero */
@@ -194,7 +201,7 @@
     color: var(--text-on-media);
 }
 
-.vdbs-hero--overlay .vdbs-hero__title { font-size: var(--font-size-display); }
+.vdbs-hero--overlay .vdbs-hero__title { font-size: var(--font-size-display); font-family: var(--font-family-display); }
 .vdbs-hero--overlay .vdbs-hero__lead { max-width: 40rem; }
 .vdbs-hero--overlay.vdbs-hero--align-center .vdbs-hero__lead { margin-inline: auto; }
 .vdbs-hero--overlay .vdbs-hero__content :focus-visible { outline-color: var(--text-on-media); }
@@ -217,7 +224,7 @@
     .vdbs-hero--split .vdbs-hero__stage { grid-template-columns: 1fr 1fr; min-height: var(--hero-height); }
     .vdbs-hero--split .vdbs-hero__media { order: 2; min-height: 0; }
     .vdbs-hero--split .vdbs-hero__content { padding: var(--space-8); }
-    .vdbs-hero--split .vdbs-hero__title { font-size: var(--font-size-display); }
+    .vdbs-hero--split .vdbs-hero__title { font-size: var(--font-size-display); font-family: var(--font-family-display); }
 }
 
 /* ---------- Variante compact: Seitenkopf ohne Bild ---------- */

@@ -103,6 +103,12 @@ export default {
                 // Vereinsportal (kein Google-Fonts-CDN, siehe
                 // resources/css/app.css für die @font-face-Regeln).
                 sans: ['Lato', 'Segoe UI', 'system-ui', '-apple-system', 'sans-serif'],
+                // NeulandFont nur für Hero-/Kampagnentitel (Corporate
+                // Design 2026-12), siehe --font-family-display in
+                // resources/css/vdbs/tokens.css. Als Tailwind-Utility
+                // (`font-display`) für Stellen, die keine vdbs-*-Klasse
+                // nutzen, z. B. handgebaute Marketing-/Hero-Blöcke.
+                display: ['NeulandFont', 'Lato', 'Segoe UI', 'system-ui', '-apple-system', 'sans-serif'],
             },
         },
     },
