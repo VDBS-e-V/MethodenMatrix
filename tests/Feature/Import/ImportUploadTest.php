@@ -242,11 +242,13 @@ class ImportUploadTest extends TestCase
     {
         $this->loginAsPortalUser('sub-coord', ['coordination']);
 
-        // Eine Datei mit .xlsx-Endung, die aber kein gueltiges ZIP/OOXML
-        // ist (z.B. eine versehentlich umbenannte Textdatei) - phpspreadsheet
+        // Eine Datei mit .xlsx-Endung, die mit der ZIP-Signatur beginnt (damit
+        // phpspreadsheet sie als Xlsx-Kandidat erkennt und nicht auf den
+        // nachsichtigen CSV-Fallback-Reader ausweicht), aber kein gueltiges
+        // ZIP/OOXML-Archiv ist (z.B. eine beschaedigte Datei) - phpspreadsheet
         // wirft hierbei intern verschiedene Exception-Typen, keine
         // RuntimeException (siehe ImportParsingService::parseXlsx()).
-        $file = UploadedFile::fake()->createWithContent('import.xlsx', 'Das ist keine echte Excel-Datei.');
+        $file = UploadedFile::fake()->createWithContent('import.xlsx', "PK\x03\x04Das ist kein gueltiges ZIP-Archiv.");
 
         $response = $this->post('/import/hochladen', ['file' => $file]);
 

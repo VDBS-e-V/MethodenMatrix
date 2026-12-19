@@ -123,8 +123,7 @@ class ImportPreviewTest extends TestCase
         // zu einer Weiterleitung zur Import-Uebersicht mit verstaendlicher
         // Fehlermeldung - bewusst identisch zum Ablauf-Fall, um dessen
         // Existenz nicht zu verraten (siehe ImportController::batchNotFoundRedirect()).
-        $this->get("/import/vorschau/{$batchId}")->assertRedirect('/import');
-        $this->assertSessionHas('import_error');
+        $this->get("/import/vorschau/{$batchId}")->assertRedirect('/import')->assertSessionHas('import_error');
         $this->patch("/import/vorschau/{$batchId}/zeilen/0", ['titel' => 'Uebernahme'])->assertRedirect('/import');
         $this->delete("/import/vorschau/{$batchId}")->assertRedirect('/import');
 
@@ -140,8 +139,7 @@ class ImportPreviewTest extends TestCase
         $batchId = $this->uploadMinimalBatch();
 
         $this->delete("/import/vorschau/{$batchId}")->assertRedirect('/import');
-        $this->get("/import/vorschau/{$batchId}")->assertRedirect('/import');
-        $this->assertSessionHas('import_error');
+        $this->get("/import/vorschau/{$batchId}")->assertRedirect('/import')->assertSessionHas('import_error');
     }
 
     public function test_unknown_row_index_redirects_with_an_error_instead_of_a_raw_404(): void
@@ -149,7 +147,6 @@ class ImportPreviewTest extends TestCase
         $this->loginAsPortalUser('sub-coord', ['coordination']);
         $batchId = $this->uploadMinimalBatch();
 
-        $this->patch("/import/vorschau/{$batchId}/zeilen/99", ['titel' => 'x'])->assertRedirect('/import');
-        $this->assertSessionHas('import_error');
+        $this->patch("/import/vorschau/{$batchId}/zeilen/99", ['titel' => 'x'])->assertRedirect('/import')->assertSessionHas('import_error');
     }
 }
