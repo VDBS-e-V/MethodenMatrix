@@ -1,0 +1,13 @@
+NeulandFont 2017 ("Der Moderations-Font")
+Copyright (c) Neuland AG Schweiz (www.neuland.ch)
+
+Kein Open-Source-Font. Laut beiliegendem "read me first"-Dokument des
+Herstellers (Neuland_Font_2017_read_me_first.pdf, hier nicht mit
+eingecheckt) ist die Schrift kostenlos für den persönlichen wie auch
+professionellen Gebrauch nutzbar. Nicht zulässig ist der Weiterverkauf
+bzw. die Aufnahme in eine kommerzielle Schriften-Sammlung, die verkauft
+wird. Diese Nutzung (selbst gehostete Web-Font-Datei für den Auftritt
+des Verbands für Demokratiebildung und Bibliotheken an Schule e.V.,
+nicht zum Verkauf) fällt darunter.
+
+Kontakt für Lizenzfragen laut Hersteller: info@neuland.ch

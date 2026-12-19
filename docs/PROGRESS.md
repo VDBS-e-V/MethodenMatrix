@@ -1664,3 +1664,28 @@ Duplikaterkennung oder die Teilimport-Semantik zu verändern.
 **Nächster Schritt:** Ausdrückliche Freigabe des Projektverantwortlichen für
 Squash-Merge von PR #69 einholen. Baustein 6 (Import-Historie/Protokoll)
 kann danach begonnen werden, sofern gewünscht.
+
+## Corporate Design 2026-12 (VDBS-Markenrelaunch) | implementiert
+
+Nutzeranfrage "Baue die Webseite mit dem neuen Corporate Design des VDBS
+um. Nutze nur noch Lato und Neuland als Fonts. Logos sende ich gleich
+noch." (Logos trotz des Hinweises direkt mitgeschickt und laut
+Rückfrage/Freigabe auch als finale Dateien verwendet). Grundlage:
+`Corporate_Design.pdf` (Style-guide-Entwurf), `Lato.zip`,
+`Neuland_Font_2017.zip`. Dieses Repository (MethodenMatrix) und das
+Vereinsportal werden laut Rückfrage/Freigabe getrennt umgebaut (eigener
+Branch/PR je Repository, siehe AGENTS.md); dieser Abschnitt betrifft nur
+MethodenMatrix.
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| `tokens.css`: Primitiv-Farben | implementiert | 2026-12-19 | Nur die PRIMITIVE-Ebene angepasst (Semantik/Komponenten unverändert, erben automatisch): `--color-gruen` → Primärfarbe Mint `#24F09B`, `--color-lila` → Sekundärfarbe `#3C005A`, `--color-ink` → Schrift `#211F2B`, `--color-gruen-dunkel` (Aktion/Links, bisher `#057f5b`) → Styleguide-"Kontrast zur Primärfarbe" `#087749` (5,6:1 mit Weiß). Neues Primitiv `--color-off-white: #FAF8F5` (Styleguide-Hintergrundfarbe), `--bg-page` zeigt jetzt darauf; `--color-grau-hell` (Karten/Surface) bewusst auf reines Weiß gesetzt, damit Karten sich von der neu off-weißen Seite abheben. Hover-/Press-Stufen der Grün- und Lila-Töne rechnerisch aus den neuen Basisfarben abgeleitet und gegen WCAG AA geprüft (alle ≥ 4,5:1 bzw. deutlich darüber, siehe docs/DECISIONS.md). Neutrale Graustufen (`--color-grau-rahmen/-text/-deaktiviert*`, `--color-grau-band/-linie`) auf die Styleguide-Neutralpalette (`#706D78`/`#E5E3E7`) umgestellt. `--color-marine` (Vereinsname Footer) auf `--color-lila` umgestellt, da der neue Styleguide keinen Navyton mehr vorsieht (kleine Entscheidung). Gruppenfarben (Diagramme/Kategorien) und Status-Farben (Fehler/Warnung) unverändert - vom Styleguide nicht abgedeckt. |
+| Schriften: Lato (vollständig) + NeulandFont | implementiert | 2026-12-19 | Lato war bereits selbst gehostet, aber ohne Kursiv-Schnitt (Styleguide: "Zitate - Lato Regular Italic") - ergänzt (`lato-latin(-ext)-400/700-italic.woff2`, mit `fonttools`/`pyftsubset` aus den gelieferten TTF im selben Unicode-Schema wie die bestehenden Schnitte erzeugt). NeulandFont ("Der Moderations-Font", Lizenz: kostenlos für privaten/professionellen Gebrauch, kein Weiterverkauf - `public/fonts/neuland/LICENSE.txt`) neu self-hosted, ausschließlich über neues Token `--font-family-display` eingebunden. Bewusst **nicht** überall als Überschrift-Font eingesetzt: der Styleguide trennt "Überschriften - Neulandfont" (große Hero-/Kampagnentitel) von "Kopfzeile Text - Lato Regular Bold" (normale Überschriften/UI-Text) - Neuland ist ein handschriftlicher Marker-Font und bei kleineren Textgrößen schwerer lesbar. Entsprechend nur auf `--font-size-display` angewendet: die vier Hero-Varianten mit Display-Titel (`image`/`caption`/`overlay`/`split`) und `.vdbs-error-page__title`; NICHT auf `.vdbs-stat__value` (Kennzahlen, keine Überschrift) oder normale h1-h4. Tailwind-Utility `font-display` als Alias ergänzt. |
+| Logos | implementiert | 2026-12-19 | Beide im Code referenzierten Dateien ersetzt: `vdbs-bildmarke-breit.png` (Header, `Navigation.jsx` + `InstallerLayout.jsx`) → neue vollständige Wortmarke "Verband für Demokratiebildung und Bibliotheken an Schule e.V."; `vdbs-bildmarke-kompakt.png` (aktuell im Code ungenutzt) → neues Icon-only-Rundsiegel. Zusätzlich `vdbs-bildmarke-kurzname.png` (VDBS-Kurzform-Lockup) als weitere Markenasset-Variante abgelegt, noch ohne Verwendungsstelle. `favicon.ico` (16/32/48px) und `apple-touch-icon.png` (180px, auf weißem Grund) aus dem neuen Icon-only-Rundsiegel neu erzeugt. PDF-Export (`resources/views/pdf/method.blade.php`) bewusst **nicht** angefasst: nutzt weiterhin den seit M06 bekannten Text-Platzhalter statt eines echten Logos/Lato/Neuland (eigenständiges DomPDF-Template mit eigenen Schriften/Farben, keine Webseite) - Umstellung auf das neue Corporate Design dort als gesonderter Folgeschritt offen. |
+| Visuelle Verifikation | implementiert | 2026-12-19 | Kompiliertes CSS + neue Assets über einen lokalen HTTP-Server mit `google-chrome --headless --screenshot` gegen eine Testseite (Header, Hero mit Display-Titel, Buttons, Karte) gerendert und geprüft: Off-White-Seite, Neuland-Kursiv-Hero-Titel, primärer Button in Kontrast-Dunkelgrün, sekundärer Button in Sekundär-Tint-Lila, echte Lato-Kursive - alles deckungsgleich mit dem Styleguide. Testseite nicht eingecheckt. |
+| Lokale Verifikation | implementiert | 2026-12-19 | `npm run lint`/`test` (42/42, unverändert)/`build` erfolgreich. Keine PHP-Dateien geändert, daher kein `php -l`/Pint/Larastan nötig; CI (JS/React-Job) deckt dies zusätzlich ab. |
+
+**Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
+ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge. Danach
+denselben Umbau im Vereinsportal-Repository in einem eigenen Branch/PR
+nachziehen (siehe Rückfrage/Freigabe "Beide, aber getrennt").

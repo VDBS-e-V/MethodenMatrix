@@ -1,13 +1,17 @@
 /*
- * MethodenMatrix — Design Tokens, übernommen aus dem VDBS-Vereinsportal
- * (resources/css/vdbs/tokens.css, dort Quelle: VDBS-Web-Styleguide.md,
- * Stand 2026-10-26, VDBS-Markenpaket v7.2 / Farbsystem v6.0) auf
- * ausdrücklichen Wunsch des Projektverantwortlichen ("Bitte übernimm das
- * Design vom Vereinsportal exakt in die MethodenMatrix"). Primitive und
- * Semantik sind byte-identisch zur Quelle übernommen, bis auf den weiter
- * unten erläuterten, bewusst entfallenden Dark-Mode-Block (AGENTS.md:
- * "kein Dark Mode" im MVP). Siehe docs/DECISIONS.md für die vollständige
- * Entscheidung.
+ * MethodenMatrix — Design Tokens.
+ *
+ * Primitive bis 2026-12 byte-identisch aus dem VDBS-Vereinsportal
+ * übernommen (Farbsystem v6.0). Seit 2026-12-19 auf das neue, vom
+ * Verband vorgelegte Corporate Design umgestellt (Datei
+ * "Corporate_Design.pdf", Style-guide-Entwurf: Farbwelten Primär
+ * #24F09B / Sekundär #3C005A / Hintergrund #FAF8F5 / Schrift #211F2B,
+ * dazu die Logo- und Schrift-Vorgaben Lato + NeulandFont). Nur die
+ * PRIMITIVE wurden angepasst (siehe unten je Zeile die Zuordnung zum
+ * Styleguide-Farbnamen); Semantik- und Komponentenebene sind
+ * unverändert, jede Komponente erbt die neue Marke automatisch. Siehe
+ * docs/DECISIONS.md für die vollständige Entscheidung inkl.
+ * Kontrastprüfung der neu abgeleiteten Hover-/Press-Töne.
  *
  * Drei Ebenen — jede verweist nur auf die darunterliegende:
  *
@@ -31,11 +35,14 @@
  * 1. PRIMITIVE — die festen Werte
  * ============================================================ */
 :root {
-    /* Marken-Grundfarben (Markenpaket v7.2) */
-    --color-gruen: #2dc08e;
-    --color-ink: #0f172a;
+    /* Marken-Grundfarben (Corporate Design 2026-12, Abschnitt "Farben"):
+       --color-gruen = Primärfarbe (Mint #24F09B), --color-lila =
+       Sekundärfarbe (#3C005A), --color-ink = Schrift (#211F2B). */
+    --color-gruen: #24f09b;
+    --color-ink: #211f2b;
     --color-weiss: #ffffff;
-    --color-lila: #58275a;
+    --color-off-white: #faf8f5; /* Hintergrundfarbe des Styleguides, für die Seitenfläche */
+    --color-lila: #3c005a;
     --color-schwarz: #000000; /* nur für Schatten im Dark Mode */
 
     /* Gruppenfarben — nur für Kategorien/Diagramme/Gruppen-Marken, in dieser Reihenfolge */
@@ -46,20 +53,23 @@
     --color-group-5: #d93425; /* Rot – Dreieck, ab 5 Gruppen */
     --color-group-6: #f5912b; /* Orange – Sechseck, ab 6 Gruppen */
 
-    /* Grüntöne */
-    --color-gruen-dunkel: #057f5b; /* Aktion (mit Weiß 5,0:1), Links */
-    --color-gruen-dunkler: #046a4d; /* Hover der Aktion und der Links */
-    --color-gruen-hell: #dcf8ea; /* ruhige Hinweisflächen */
+    /* Grüntöne — Basis: "Kontrast zur Primärfarbe" #087749 aus dem
+       Styleguide (dunkles Grün, trägt weiße Schrift mit 5,6:1). Die
+       übrigen Grüntöne sind davon abgeleitete Hover-/Press-/Soft-Stufen
+       (siehe docs/DECISIONS.md für die Kontrastrechnung). */
+    --color-gruen-dunkel: #087749; /* Aktion (mit Weiß 5,6:1), Links */
+    --color-gruen-dunkler: #065635; /* Hover der Aktion und der Links */
+    --color-gruen-hell: #e9fdf5; /* ruhige Hinweisflächen (Styleguide: Primär-Tint hell) */
     --color-gruen-leuchtend: #40cd9a; /* Grün auf dunklen Flächen (Dark Mode) */
-    --color-gruen-pastell: #a8e6cf; /* Vereinsname auf dunklen Flächen */
-    --color-gruen-aktion-hover: #046045; /* Button primär Hover (deutlich dunkler als die Fläche) */
-    --color-gruen-gedrueckt: #034532; /* Button primär gedrückt */
-    --color-gruen-hell-hover: #c3ecd6; /* Button sekundär Hover */
-    --color-lila-hover: #301531; /* Button primär Hover */
-    --color-lila-gedrueckt: #1e0e1f;
-    --color-lila-hell: #efe6f0; /* Button sekundär */
-    --color-lila-hell-hover: #e0cfe2;
-    --color-lila-hell-gedrueckt: #d0b6d3;
+    --color-gruen-pastell: #92f8cd; /* Vereinsname auf dunklen Flächen (Styleguide: Primär-Tint) */
+    --color-gruen-aktion-hover: #065635; /* Button primär Hover (deutlich dunkler als die Fläche) */
+    --color-gruen-gedrueckt: #044128; /* Button primär gedrückt */
+    --color-gruen-hell-hover: #b9fadf; /* Button sekundär Hover */
+    --color-lila-hover: #250038; /* Button primär Hover (Styleguide: "Kontrast zur Sekundärfarbe") */
+    --color-lila-gedrueckt: #27003a;
+    --color-lila-hell: #ebe5ef; /* Button sekundär (Styleguide: Sekundär-Tint hell) */
+    --color-lila-hell-hover: #d1c3d8;
+    --color-lila-hell-gedrueckt: #b199bd; /* Styleguide: Sekundär-Tint mittel */
     --color-gruen-nacht: #1f8362; /* Dark Mode: Button grün */
     --color-gruen-nacht-hover: #18644b;
     --color-gruen-nacht-gedrueckt: #114937;
@@ -76,18 +86,23 @@
     --color-lila-nacht-tint-gedrueckt: #4a3b58;
     --color-lila-nacht-text: #c379d2;
     --color-lila-nacht-text-hover: #d095dc;
-    --color-grau-deaktiviert: #e8ecea; /* deaktivierte Buttons */
-    --color-grau-deaktiviert-text: #5b6863;
+    --color-grau-deaktiviert: #e5e3e7; /* deaktivierte Buttons (Styleguide: neutrale Graustufe hell) */
+    --color-grau-deaktiviert-text: #706d78; /* Styleguide: neutrale Graustufe mittel */
 
-    /* Graustufen (hell) */
-    --color-grau-hell: #f5f7f6;
-    --color-grau-band: #ebefed; /* graue Streifen über die volle Breite (Abschnitt „band“) */
-    --color-grau-linie: #d4dbd8;
-    --color-grau-rahmen: #7f8d88;
-    --color-grau-text: #52605b;
+    /* Graustufen (hell) — Basis: die neutrale Grauskala des Styleguides
+       (#706D78 mittel, #E5E3E7 hell). --color-grau-hell bleibt bewusst
+       reines Weiß (nicht die Styleguide-Hintergrundfarbe): Karten sollen
+       sich von der neu off-weißen Seitenfläche (--bg-page) abheben. */
+    --color-grau-hell: #ffffff;
+    --color-grau-band: #e5e3e7; /* graue Streifen über die volle Breite (Abschnitt „band“) */
+    --color-grau-linie: #d0ced3;
+    --color-grau-rahmen: #706d78;
+    --color-grau-text: #5c5a65; /* etwas dunkler als --color-grau-rahmen für Fließtext-Kontrast */
 
-    /* Marineblau: Vereinsname im Footer */
-    --color-marine: #0b3a5a;
+    /* Vereinsname im Footer: vormals eigenes Marineblau, jetzt auf das
+       Marken-Lila des neuen Styleguides umgestellt (kein Navyton mehr
+       vorgesehen) - kleine Entscheidung, siehe docs/DECISIONS.md. */
+    --color-marine: var(--color-lila);
 
     /* Status */
     --color-fehler: #b42318;
@@ -140,7 +155,7 @@
  * ============================================================ */
 :root {
     /* Flächen */
-    --bg-page: var(--color-weiss);
+    --bg-page: var(--color-off-white); /* Styleguide-Hintergrundfarbe #FAF8F5, statt reinem Weiß */
     --bg-surface: var(--color-grau-hell); /* Karten, Infoboxen, Tabellenzeilen */
     --bg-band: var(--color-grau-band); /* Abschnitte mit grauem Hintergrund (etwas grauer als Karten, damit weiße Karten darauf stehen) */
     --bg-accent-soft: var(--color-gruen-hell); /* ruhige Hinweisflächen */
@@ -310,8 +325,15 @@
     --transition-fast: 150ms ease-out;
     --transition-base: 200ms ease-out;
 
-    /* Typografie — Hausschrift Lato, selbst gehostet (kein Google-Fonts-CDN) */
+    /* Typografie — Hausschrift Lato, selbst gehostet (kein Google-Fonts-CDN).
+       NeulandFont nur für --font-size-display (Hero-/Kampagnentitel,
+       Styleguide: "Überschriften - Neulandfont"); alle anderen
+       Überschriften (h1-h4, "Kopfzeile") bleiben bewusst Lato Bold/Black
+       (Styleguide: "Kopfzeile Text - Lato Regular Bold") - Neuland ist
+       ein handschriftlicher Marker-Font und bei UI-Textgrößen unterhalb
+       von --font-size-display schwerer lesbar. */
     --font-family-base: "Lato", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-family-display: "NeulandFont", "Lato", "Segoe UI", system-ui, -apple-system, sans-serif;
 
     --font-size-display: 2.5rem; /* 40px – Hero/Kampagnentitel */
     --font-size-h1: 2rem; /* 32px */
