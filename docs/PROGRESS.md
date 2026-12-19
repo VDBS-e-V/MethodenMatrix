@@ -1747,3 +1747,23 @@ sein ("Startseite + Grundlage für spätere Stellen").
 
 **Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
 ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge.
+
+## Web-Design-Paket: repo-übergreifende Doku ergänzt | implementiert
+
+Auftrag: aus dem Corporate Design ein vollumfängliches Web-Design-Paket
+(Grundfarben, Grundelemente, Basiseinstellungen, Website-Strukturen,
+Logo-Verteilung, Grundelemente, klare Nutzungsrichtlinien) für
+MethodenMatrix und Vereinsportal entwickeln. Per Rückfrage festgelegt:
+Lieferung als Claude Doc **und** versionierte Markdown-Fassung in
+beiden Repositories, dazu direkte Angleichung des Vereinsportals an die
+bereits in MethodenMatrix (PRs #71-#73) umgesetzten Farbrollen.
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| MethodenMatrix-Implementierung geprüft | implementiert | 2026-12-19 | Vollständiger Abgleich von `tokens.css`, `button-variants.css`, `header.css` und `Navigation.jsx` gegen das Gesamtpaket: Farbrollen, Kopfzeile und Standard-Button-Tonfarbe waren bereits aus PRs #71-#73 vollständig umgesetzt. Keine weiteren Code-Änderungen nötig. |
+| Vereinsportal angeglichen | implementiert | 2026-12-19 | Siehe Vereinsportal-eigenes `CHANGELOG.md`/`docs/36_TOKENS.md`: Farbrollen-Korrektur inkl. lila Kopfzeile mit weißem Logo, PR #139 (Vereinsportal), gestapelt auf `feature/corporate-design-2026`/PR #137. |
+| Claude Doc verfasst | implementiert | 2026-12-19 | Gemeinsame, laufend gepflegte Übersicht: <https://claude.ai/artifact/CCAiWTDsW16FinaqjQWPkg> |
+| `docs/WEB_DESIGN_PAKET.md` ergänzt | implementiert | 2026-12-19 | Markdown-Fassung der Claude-Doc-Inhalte in diesem Repository; Pendant `docs/83_WEB_DESIGN_PAKET.md` im Vereinsportal (PR #140 dort). |
+
+**Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
+ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge.
