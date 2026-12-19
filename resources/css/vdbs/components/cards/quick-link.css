@@ -1,13 +1,15 @@
-/* Quick-Link (einzelne Kachel): Gruppenfarbe nur als Akzent, Schrift bleibt Ink */
-
-.vdbs-quick-link { --tone: var(--bg-brand); }
-
-.vdbs-quick-link--tone-1 { --tone: var(--group-1); }
-.vdbs-quick-link--tone-2 { --tone: var(--group-2); }
-.vdbs-quick-link--tone-3 { --tone: var(--group-3); }
-.vdbs-quick-link--tone-4 { --tone: var(--group-4); }
-.vdbs-quick-link--tone-5 { --tone: var(--group-5); }
-.vdbs-quick-link--tone-6 { --tone: var(--group-6); }
+/*
+ * Kachel für gleichrangige Auswahllisten (Startseite: Workshop-Reihen,
+ * Phasen; künftig ggf. ähnliche Listen). Einheitlicher Look mit einem
+ * Markenakzent (--bg-brand) statt einer Einzelfarbe pro Eintrag - die
+ * frühere "Gruppenfarbe pro Kachel" (Styleguide 9.2, --color-group-1..6,
+ * frühere Varianten --tone-1..6 sowie die Solid-Variante) gehört nicht
+ * zum neuen Corporate Design und wurde entfernt (docs/DECISIONS.md,
+ * 2026-12-19). Empfohlene Einträge werden weiterhin über das
+ * Stern-Symbol markiert, nicht über Farbe. Skaliert dadurch auch bei
+ * mehr als 6 Einträgen (die alte Farbrotation wiederholte sich ab
+ * Eintrag 7).
+ */
 
 .vdbs-quick-link__link {
     display: flex;
@@ -16,7 +18,7 @@
     gap: var(--space-2);
     min-height: 4.5rem;
     padding: var(--space-3) var(--space-4);
-    border-top: 8px solid var(--tone);
+    border-top: 8px solid var(--bg-brand);
     background: var(--bg-surface);
     color: var(--text-default);
     font-weight: var(--font-weight-bold);
@@ -29,15 +31,3 @@
 
 .vdbs-quick-link__icon { flex: 0 0 auto; }
 .vdbs-quick-link__label { overflow-wrap: anywhere; }
-
-/* Variante solid: ganze Kachel in der Gruppenfarbe (Schrift hell oder dunkel je nach Gruppe) */
-.vdbs-quick-links--solid .vdbs-quick-link__link {
-    min-height: 5.5rem;
-    border-top: 0;
-    background: var(--tone);
-    color: var(--text-on-group-light);
-    font-size: var(--font-size-body-lg);
-}
-.vdbs-quick-links--solid .vdbs-quick-link--tone-3 .vdbs-quick-link__link,
-.vdbs-quick-links--solid .vdbs-quick-link--tone-5 .vdbs-quick-link__link { color: var(--text-on-group-dark); }
-.vdbs-quick-links--solid .vdbs-quick-link__link:hover { background: color-mix(in srgb, var(--tone) 85%, var(--text-default)); color: inherit; text-decoration: underline; }
