@@ -1640,3 +1640,26 @@ QR-Code und ohne automatisches Einbetten von PDF-Anhängen.
 
 **Nächster Schritt:** CI abwarten, nach grünem Lauf und ausdrücklicher
 Freigabe des Projektverantwortlichen Squash-Merge von PR #66.
+
+## M09 – Baustein 5: Import – bessere Fehlerbehandlung/Vorschau | implementiert
+
+F-08 Import (docs/IMPORT_CONTRACT.md Abschnitt "Technische Umsetzung"),
+ROADMAP.md M09 Baustein 5 ("ohne Vertragsänderung"). Verbessert
+Fehlerdarstellung und Vorschau-Bedienbarkeit, ohne das Importschema, die
+Duplikaterkennung oder die Teilimport-Semantik zu verändern.
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| `ImportParsingService`: defekte XLSX-Datei | implementiert | 2026-12-19 | `IOFactory::load()` wirft je nach Defekt unterschiedliche Exception-Typen (kein `RuntimeException`) - bisher ein roher 500er. Jetzt abgefangen und in eine einzelne, verständliche Meldung übersetzt. |
+| `ImportParsingService`: Kopfzeile ohne erkennbare Spalte | implementiert | 2026-12-19 | Neue Prüfung direkt nach dem Einlesen der Kopfzeile (CSV wie XLSX): enthält die Datei keine einzige der erwarteten Spalten (z. B. eine fachfremde Tabelle statt der Vorlage), eine einzelne klare Fehlermeldung mit den erwarteten Spaltennamen statt 50+ einzelner "Pflichtfeld fehlt"-Fehler je Zeile. |
+| `ImportBatchService`: leere Datei / Zeilenobergrenze | implementiert | 2026-12-19 | Datei ganz ohne Datenzeilen wird abgelehnt statt eine leer wirkende Vorschau anzulegen; neue Obergrenze von 500 Zeilen je Import (operative Schutzmaßnahme für den Cache-basierten Batch, keine Schemaänderung), dokumentiert in IMPORT_CONTRACT.md. |
+| `ImportController`: abgelaufener/unbekannter Batch | implementiert | 2026-12-19 | `preview()`/`updateRow()`/`decideRow()`/`confirm()` leiten bei nicht (mehr) existierendem Batch (abgelaufen nach 2 Stunden, bereits bestätigt/verworfen oder fremder Person gehörend - bewusst nicht unterschieden) jetzt zur Import-Übersicht mit einer verständlichen Fehlermeldung weiter (`import_error`-Flash) statt eines rohen 404 mitten in der Vorschau. |
+| `HandleInertiaRequests`: `import_error`-Share | implementiert | 2026-12-19 | Analog zu `import_result`/`auth_error`. |
+| Frontend `Import/Index.jsx` | implementiert | 2026-12-19 | Zeigt `import_error` als `Alert`. |
+| Frontend `Import/Preview.jsx` | implementiert | 2026-12-19 | Zusammenfassung jetzt als farbcodierter `Alert` (warnend bei offenen Fehlern/Entscheidungen, sonst erfolgreich); Filter-Leiste ("Alle"/"Nur mit Fehlern"/"Nur mit offener Entscheidung") ab 6 Zeilen, rein clientseitig (Zeilenindex für Korrektur-/Entscheidungsrouten bleibt die Position in der ungefilterten Liste); Bestätigen fragt nach, wenn aktuell keine Zeile bereit wäre, statt stillschweigend nichts zu importieren. |
+| Tests | implementiert | 2026-12-19 | `ImportUploadTest.php`: leere Datei, zu viele Zeilen, fachfremde Kopfzeile, defekte XLSX-Datei. `ImportPreviewTest.php`/`ImportConfirmTest.php`: bestehende 404-Erwartungen auf die neue Weiterleitung mit `import_error`-Flash angepasst. |
+| Lokale Verifikation | implementiert | 2026-12-19 | `npm run lint`/`test` (42/42)/`build` erfolgreich; `php -l` auf allen neuen/geänderten PHP-Dateien. Volle `composer`-basierte Prüfung (Pint/Larastan/PHPUnit) wie üblich nur in CI (kein funktionsfähiges `vendor/` in dieser Sandbox). |
+
+**Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
+ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge. Baustein
+6 (Import-Historie/Protokoll) kann danach begonnen werden.

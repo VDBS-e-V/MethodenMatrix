@@ -108,8 +108,9 @@ class ImportConfirmTest extends TestCase
         $this->assertSame(Phase::first()->id, $draft->phase_id);
         $this->assertSame([SocialForm::first()->id], $draft->socialForms()->pluck('social_forms.id')->all());
 
-        // Nach Bestaetigung ist der Batch verworfen.
-        $this->get("/import/vorschau/{$batchId}")->assertNotFound();
+        // Nach Bestaetigung ist der Batch verworfen (M09 Baustein 5:
+        // Weiterleitung statt rohem 404, siehe ImportPreviewTest).
+        $this->get("/import/vorschau/{$batchId}")->assertRedirect('/import');
     }
 
     public function test_confirm_creates_unknown_workshop_series_once_and_attaches_methods(): void

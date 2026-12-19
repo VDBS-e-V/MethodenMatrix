@@ -66,6 +66,13 @@ class HandleInertiaRequests extends Middleware
      * eigener, strukturierter Schlüssel statt der einzeiligen `status`-
      * Meldung, da ImportIndex die übersprungenen Zeilen einzeln auflistet.
      *
+     * `import_error` (M09 Baustein 5): einzeilige Fehlermeldung, wenn ein
+     * Importvorgang (Batch) nicht mehr existiert - abgelaufen (2 Stunden
+     * TTL) oder bereits bestätigt/verworfen (`ImportController::
+     * batchNotFoundRedirect()`). Eigener Schlüssel statt `status`, damit
+     * ImportIndex sie als Fehlermeldung statt als Erfolgsmeldung
+     * darstellen kann.
+     *
      * `privacyPolicyUrl` (M08): konfigurierbarer Link zur echten
      * Datenschutzerklärung des VDBS e. V. (config/legal.php). `null`,
      * solange keine URL hinterlegt ist - PublicLayout blendet den Link in
@@ -113,6 +120,7 @@ class HandleInertiaRequests extends Middleware
             'status' => fn () => $request->session()->get('status'),
             'auth_error' => fn () => $request->session()->get('auth_error'),
             'import_result' => fn () => $request->session()->get('import_result'),
+            'import_error' => fn () => $request->session()->get('import_error'),
             'privacyPolicyUrl' => fn () => config('legal.privacy_policy_url'),
             'vereinsportalUrl' => fn () => rtrim((string) config('services.vereinsportal.base_url'), '/') ?: null,
         ];

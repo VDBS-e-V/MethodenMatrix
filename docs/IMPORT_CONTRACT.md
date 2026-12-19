@@ -69,3 +69,13 @@ Keine implizite Veröffentlichung.
 
 `phpoffice/phpspreadsheet` (MIT) für XLSX-Vorlage und -Einlesen; CSV über
 PHPs eingebaute `fgetcsv()`/`fputcsv()` ohne Zusatzbibliothek.
+
+**Operative Obergrenze (M09 Baustein 5, keine Schemaänderung):** maximal
+500 Datenzeilen je hochgeladener Datei - der Vorschau-Batch lebt
+ausschließlich als Cache-Eintrag (siehe `ImportBatchService`), eine
+deutlich größere Datei würde die Vorschauseite unbedienbar machen. Eine
+Datei ohne jede erkennbare Spalte aus der Vorlage (z. B. eine
+fachfremde Tabelle) sowie eine Datei ganz ohne Datenzeilen werden vor
+der zeilenweisen Validierung mit einer eigenen, klaren Fehlermeldung
+abgelehnt, statt scheinbar willkürliche "Pflichtfeld fehlt"-Fehler je
+Zeile zu erzeugen.

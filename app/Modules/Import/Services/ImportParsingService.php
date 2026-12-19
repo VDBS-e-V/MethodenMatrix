@@ -5,6 +5,7 @@ namespace App\Modules\Import\Services;
 use Illuminate\Http\UploadedFile;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use RuntimeException;
+use Throwable;
 
 /**
  * F-08 Rohzeilen-Einlesen (M07, IMPORT_CONTRACT.md "Technische Umsetzung").
@@ -77,6 +78,7 @@ final class ImportParsingService
                         static fn (?string $value): string => trim(ltrim((string) $value, "\u{FEFF}")),
                         $fields
                     );
+                    $this->assertHeaderMatchesTemplate($header);
 
                     continue;
                 }
@@ -101,7 +103,18 @@ final class ImportParsingService
             throw new RuntimeException('Hochgeladene Datei konnte nicht gelesen werden.');
         }
 
-        $spreadsheet = IOFactory::load($path);
+        try {
+            $spreadsheet = IOFactory::load($path);
+        } catch (Throwable $e) {
+            // phpspreadsheet wirft je nach Defekt unterschiedliche Exception-
+            // Typen (ungueltiges ZIP, fehlendes Arbeitsblatt, …) - fuer die
+            // anfragende Person zaehlt nur, dass die Datei nicht als Excel-
+            // Datei lesbar war, nicht die konkrete Ursache.
+            throw new RuntimeException(
+                'Datei konnte nicht als Excel-Datei (.xlsx) gelesen werden - ist sie beschädigt oder kein echtes .xlsx?'
+            );
+        }
+
         $sheet = $spreadsheet->getSheetByName('Import') ?? $spreadsheet->getSheet(0);
         $data = $sheet->toArray(null, true, true, false);
 
@@ -113,6 +126,7 @@ final class ImportParsingService
             static fn (mixed $value): string => trim((string) $value),
             array_shift($data)
         );
+        $this->assertHeaderMatchesTemplate($header);
 
         $rows = [];
         $rowNumber = 1;
@@ -156,6 +170,34 @@ final class ImportParsingService
         }
 
         return $raw;
+    }
+
+    /**
+     * Fängt den häufigsten, nicht fachlichen Bedienfehler früh und mit
+     * einer einzigen, klaren Meldung ab: eine Datei, deren Kopfzeile
+     * keine einzige erwartete Spalte enthält (z. B. eine fachfremde
+     * Tabelle statt der ausgefüllten Vorlage). Ohne diese Prüfung würde
+     * stattdessen jede einzelne Zeile mit mehreren "Pflichtfeld
+     * fehlt"-Fehlern in der Vorschau erscheinen, ohne dass die eigentliche
+     * Ursache (falsche Datei) erkennbar wird - ändert nichts am Schema
+     * selbst, nur an der Fehlerdarstellung (M09 Baustein 5,
+     * IMPORT_CONTRACT.md bleibt unverändert).
+     *
+     * @param  list<string>  $header
+     */
+    private function assertHeaderMatchesTemplate(array $header): void
+    {
+        $normalizedHeader = array_map(static fn (string $column): string => trim($column), $header);
+
+        if (array_intersect(ImportTemplateService::COLUMNS, $normalizedHeader) !== []) {
+            return;
+        }
+
+        throw new RuntimeException(
+            'Kopfzeile stimmt mit keiner erwarteten Spalte der Importvorlage überein. '
+            .'Erwartete Spalten: '.implode(', ', ImportTemplateService::COLUMNS).'. '
+            .'Bitte die aktuelle Vorlage verwenden.'
+        );
     }
 
     /** @param  list<mixed>  $fields */
