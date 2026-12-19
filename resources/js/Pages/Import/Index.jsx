@@ -4,6 +4,7 @@ import AdminTabs from '@/Components/AdminTabs';
 import PublicLayout from '@/Layouts/PublicLayout';
 import FileInput from '@/Components/Forms/FileInput';
 import Button from '@/Components/Forms/Button';
+import Alert from '@/Components/Forms/Alert';
 
 function ValueList({ title, values }) {
     return (
@@ -64,7 +65,7 @@ function ImportResult({ result }) {
  * weiterleitet (Import/Preview.jsx).
  */
 export default function ImportIndex({ referenceValues, formatVersion }) {
-    const { import_result: importResult, errors } = usePage().props;
+    const { import_result: importResult, import_error: importError, errors } = usePage().props;
     const [file, setFile] = useState(null);
     const [uploading, setUploading] = useState(false);
 
@@ -92,6 +93,12 @@ export default function ImportIndex({ referenceValues, formatVersion }) {
                 verändert. Vorlage und Dokumentation (Formatversion {formatVersion}) berücksichtigen die aktuell im
                 System hinterlegten Phasen, Sozialformen und Workshop-Reihen.
             </p>
+
+            {importError && (
+                <Alert variant="error" className="mt-6">
+                    {importError}
+                </Alert>
+            )}
 
             <div className="vdbs-btn-group mt-6">
                 <a href="/import/vorlage.xlsx" className="vdbs-btn vdbs-btn--secondary vdbs-btn--form-solid vdbs-btn--size-m">

@@ -141,14 +141,52 @@ function RowEditor({ batchId, index, row, knownWorkshopSeries }) {
     );
 }
 
+function rowStatus(row) {
+    const hasErrors = Object.keys(row.errors ?? {}).length > 0;
+    const decisionPending = row.duplicate !== null && row.decision !== 'import_anyway' && row.decision !== 'skip';
+
+    if (hasErrors) return 'errors';
+    if (decisionPending) return 'pending';
+
+    return 'ready';
+}
+
+const FILTERS = [
+    { key: 'all', label: 'Alle' },
+    { key: 'errors', label: 'Nur mit Fehlern' },
+    { key: 'pending', label: 'Nur mit offener Entscheidung' },
+];
+
+/**
+ * M09 Baustein 5 (bessere Fehlerbehandlung/Vorschau, ohne
+ * Vertragsänderung): Filter blendet Zeilen nur clientseitig aus (der
+ * `index` für Korrektur-/Entscheidungs-Routen bleibt dabei die Position
+ * in der ungefilterten Liste, da der Batch serverseitig per Index statt
+ * Tabellenzeilennummer referenziert wird, siehe ImportBatchService).
+ * Große Importdateien (bis zu den serverseitig jetzt erlaubten 500
+ * Zeilen) blieben zuvor nur durch Scrollen navigierbar.
+ */
 export default function ImportPreview({ batchId, rows, referenceValues }) {
-    const errorCount = rows.filter((row) => Object.keys(row.errors ?? {}).length > 0).length;
-    const pendingDecisionCount = rows.filter(
-        (row) => row.duplicate !== null && row.decision !== 'import_anyway' && row.decision !== 'skip'
-    ).length;
+    const [filter, setFilter] = useState('all');
+
+    const errorCount = rows.filter((row) => rowStatus(row) === 'errors').length;
+    const pendingDecisionCount = rows.filter((row) => rowStatus(row) === 'pending').length;
     const readyCount = rows.length - errorCount - pendingDecisionCount;
 
+    const visibleRows = rows
+        .map((row, index) => ({ row, index }))
+        .filter(({ row }) => filter === 'all' || rowStatus(row) === filter);
+
     function confirm() {
+        if (
+            readyCount === 0
+            && !window.confirm(
+                'Aktuell ist keine Zeile bereit (nur Fehler bzw. offene Entscheidungen) - es würde nichts importiert. Trotzdem bestätigen?'
+            )
+        ) {
+            return;
+        }
+
         router.post(`/import/vorschau/${batchId}/bestaetigen`);
     }
 
@@ -162,24 +200,46 @@ export default function ImportPreview({ batchId, rows, referenceValues }) {
         <PublicLayout>
             <Head title="Importvorschau" />
             <h1 className="text-2xl font-semibold text-gray-900">Importvorschau</h1>
-            <p className="mt-2 max-w-2xl text-sm text-gray-600">
-                {rows.length} Zeile(n) gelesen – {readyCount} bereit, {errorCount} mit Fehlern, {pendingDecisionCount} mit
-                offener Duplikatentscheidung. Beim Bestätigen werden ausschließlich bereite Zeilen als neue Entwürfe
-                angelegt; alle übrigen Zeilen werden übersprungen und im Ergebnis mit Grund aufgelistet. Bestehende
-                Methoden werden dabei nie verändert.
-            </p>
 
-            <ul className="mt-6 space-y-4">
-                {rows.map((row, index) => (
-                    <RowEditor
-                        key={index}
-                        batchId={batchId}
-                        index={index}
-                        row={row}
-                        knownWorkshopSeries={referenceValues.workshopSeries}
-                    />
-                ))}
-            </ul>
+            <Alert variant={errorCount > 0 || pendingDecisionCount > 0 ? 'warning' : 'success'} className="mt-4">
+                <p className="text-sm">
+                    {rows.length} Zeile(n) gelesen – {readyCount} bereit, {errorCount} mit Fehlern, {pendingDecisionCount}{' '}
+                    mit offener Duplikatentscheidung. Beim Bestätigen werden ausschließlich bereite Zeilen als neue
+                    Entwürfe angelegt; alle übrigen Zeilen werden übersprungen und im Ergebnis mit Grund aufgelistet.
+                    Bestehende Methoden werden dabei nie verändert.
+                </p>
+            </Alert>
+
+            {rows.length > 5 && (
+                <div className="vdbs-btn-group mt-4">
+                    {FILTERS.map(({ key, label }) => (
+                        <Button
+                            key={key}
+                            variant={filter === key ? 'primary' : 'secondary'}
+                            size="s"
+                            onClick={() => setFilter(key)}
+                        >
+                            {label}
+                        </Button>
+                    ))}
+                </div>
+            )}
+
+            {visibleRows.length === 0 ? (
+                <p className="mt-6 text-sm text-gray-500">Keine Zeile entspricht dem gewählten Filter.</p>
+            ) : (
+                <ul className="mt-6 space-y-4">
+                    {visibleRows.map(({ row, index }) => (
+                        <RowEditor
+                            key={index}
+                            batchId={batchId}
+                            index={index}
+                            row={row}
+                            knownWorkshopSeries={referenceValues.workshopSeries}
+                        />
+                    ))}
+                </ul>
+            )}
 
             <div className="vdbs-btn-group mt-6">
                 <Button variant="primary" onClick={confirm}>

@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use RuntimeException;
 
 /**
  * F-08 Orchestrierung des Imports (M07, IMPORT_CONTRACT.md). Ein
@@ -38,6 +39,16 @@ final class ImportBatchService
 
     public const DECISION_SKIP = 'skip';
 
+    /**
+     * Operative Obergrenze (M09 Baustein 5), keine Vertragsänderung: ein
+     * Batch lebt ausschließlich als Cache-Eintrag (siehe Klassendoc) - ohne
+     * Obergrenze könnte eine sehr große Datei einen unverhältnismäßig
+     * großen Cache-Eintrag erzeugen und die Vorschauseite unbedienbar
+     * machen. 500 Zeilen sind für den bisherigen Nutzungsumfang (einzelne
+     * Methodenbestände, keine Massendatenmigration) großzügig bemessen.
+     */
+    private const MAX_ROWS = 500;
+
     public function __construct(
         private readonly ImportParsingService $parsing,
         private readonly ImportRowValidator $rowValidator,
@@ -49,6 +60,19 @@ final class ImportBatchService
     public function createFromUpload(UploadedFile $file, string $ownerSub): string
     {
         $rawRows = $this->parsing->parse($file);
+
+        if ($rawRows === []) {
+            throw new RuntimeException(
+                'Die Datei enthält keine Datenzeilen (nur eine Kopfzeile oder komplett leer).'
+            );
+        }
+
+        if (count($rawRows) > self::MAX_ROWS) {
+            throw new RuntimeException(
+                'Die Datei enthält '.count($rawRows).' Zeilen, maximal '.self::MAX_ROWS.' Zeilen je Import sind '
+                .'unterstützt. Bitte in mehrere kleinere Dateien aufteilen.'
+            );
+        }
 
         $rows = [];
         foreach ($rawRows as $rawRow) {

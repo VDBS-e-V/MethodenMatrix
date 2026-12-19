@@ -106,14 +106,14 @@ class ImportController extends Controller
     }
 
     /** Vorschau eines Batches: alle Zeilen mit Feldern, Fehlern und Duplikatstatus. */
-    public function preview(Request $request, string $batch): InertiaResponse
+    public function preview(Request $request, string $batch): InertiaResponse|RedirectResponse
     {
         $this->ensureManager($this->roles($request));
 
         $data = $this->batches->find($batch, $this->sub($request));
 
         if ($data === null) {
-            abort(404);
+            return $this->batchNotFoundRedirect();
         }
 
         return Inertia::render('Import/Preview', [
@@ -133,7 +133,7 @@ class ImportController extends Controller
         $data = $this->batches->updateRow($batch, $this->sub($request), $row, $corrections);
 
         if ($data === null) {
-            abort(404);
+            return $this->batchNotFoundRedirect();
         }
 
         return back();
@@ -151,7 +151,7 @@ class ImportController extends Controller
         $data = $this->batches->decideRow($batch, $this->sub($request), $row, $validated['decision']);
 
         if ($data === null) {
-            abort(404);
+            return $this->batchNotFoundRedirect();
         }
 
         return back();
@@ -165,7 +165,7 @@ class ImportController extends Controller
         $result = $this->batches->confirm($batch, $this->sub($request));
 
         if ($result === null) {
-            abort(404);
+            return $this->batchNotFoundRedirect();
         }
 
         return redirect()->route('import.index')->with('import_result', $result);
@@ -179,5 +179,23 @@ class ImportController extends Controller
         $this->batches->discard($batch, $this->sub($request));
 
         return redirect()->route('import.index');
+    }
+
+    /**
+     * M09 Baustein 5 (bessere Fehlerbehandlung, keine Vertragsänderung):
+     * ein nicht (mehr) existierender Batch (abgelaufen nach 2 Stunden,
+     * bereits bestätigt/verworfen, oder einer fremden Person gehörend -
+     * bewusst nicht unterschieden, siehe ImportBatchService-Klassendoc)
+     * führte bisher zu einem rohen 404 mitten in der Vorschau. Statt dessen
+     * zurück zur Import-Übersicht mit einer verständlichen Fehlermeldung,
+     * damit die Person direkt erneut hochladen kann.
+     */
+    private function batchNotFoundRedirect(): RedirectResponse
+    {
+        return redirect()->route('import.index')->with(
+            'import_error',
+            'Dieser Importvorgang wurde nicht gefunden oder ist abgelaufen (Vorschauen sind 2 Stunden gültig). '
+            .'Bitte die Datei erneut hochladen.'
+        );
     }
 }

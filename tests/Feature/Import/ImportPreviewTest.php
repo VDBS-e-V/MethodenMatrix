@@ -118,8 +118,13 @@ class ImportPreviewTest extends TestCase
 
         $this->changePortalUserRoles('sub-coord-b', ['coordination']);
 
-        $this->get("/import/vorschau/{$batchId}")->assertNotFound();
-        $this->patch("/import/vorschau/{$batchId}/zeilen/0", ['titel' => 'Uebernahme'])->assertNotFound();
+        // M09 Baustein 5: ein nicht gefundener Batch (hier: einer fremden
+        // Person gehoerend) fuehrt nicht mehr zu einem rohen 404, sondern
+        // zu einer Weiterleitung zur Import-Uebersicht mit verstaendlicher
+        // Fehlermeldung - bewusst identisch zum Ablauf-Fall, um dessen
+        // Existenz nicht zu verraten (siehe ImportController::batchNotFoundRedirect()).
+        $this->get("/import/vorschau/{$batchId}")->assertRedirect('/import')->assertSessionHas('import_error');
+        $this->patch("/import/vorschau/{$batchId}/zeilen/0", ['titel' => 'Uebernahme'])->assertRedirect('/import');
         $this->delete("/import/vorschau/{$batchId}")->assertRedirect('/import');
 
         // Trotz des (wirkungslosen) Verwerfungsversuchs durch die fremde
@@ -134,14 +139,14 @@ class ImportPreviewTest extends TestCase
         $batchId = $this->uploadMinimalBatch();
 
         $this->delete("/import/vorschau/{$batchId}")->assertRedirect('/import');
-        $this->get("/import/vorschau/{$batchId}")->assertNotFound();
+        $this->get("/import/vorschau/{$batchId}")->assertRedirect('/import')->assertSessionHas('import_error');
     }
 
-    public function test_unknown_row_index_is_not_found(): void
+    public function test_unknown_row_index_redirects_with_an_error_instead_of_a_raw_404(): void
     {
         $this->loginAsPortalUser('sub-coord', ['coordination']);
         $batchId = $this->uploadMinimalBatch();
 
-        $this->patch("/import/vorschau/{$batchId}/zeilen/99", ['titel' => 'x'])->assertNotFound();
+        $this->patch("/import/vorschau/{$batchId}/zeilen/99", ['titel' => 'x'])->assertRedirect('/import')->assertSessionHas('import_error');
     }
 }

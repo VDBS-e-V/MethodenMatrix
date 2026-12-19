@@ -192,6 +192,73 @@ class ImportUploadTest extends TestCase
         );
     }
 
+    public function test_file_without_any_data_rows_is_rejected_with_a_clear_message(): void
+    {
+        $this->loginAsPortalUser('sub-coord', ['coordination']);
+
+        $response = $this->post('/import/hochladen', ['file' => $this->csvFile([])]);
+
+        $response->assertSessionHasErrors(['file' => 'Die Datei enthält keine Datenzeilen (nur eine Kopfzeile oder komplett leer).']);
+    }
+
+    public function test_file_with_too_many_rows_is_rejected_with_a_clear_message(): void
+    {
+        $this->loginAsPortalUser('sub-coord', ['coordination']);
+
+        $rows = array_fill(0, 501, ['titel' => 'Zeile']);
+
+        $response = $this->post('/import/hochladen', ['file' => $this->csvFile($rows)]);
+
+        $response->assertSessionHasErrors('file');
+        $this->assertStringContainsString(
+            'maximal 500 Zeilen',
+            session('errors')->get('file')[0]
+        );
+    }
+
+    public function test_file_with_unrelated_header_is_rejected_before_per_row_validation(): void
+    {
+        $this->loginAsPortalUser('sub-coord', ['coordination']);
+
+        $stream = fopen('php://temp', 'r+');
+        fputcsv($stream, ['Vorname', 'Nachname', 'E-Mail'], ',', '"', '\\');
+        fputcsv($stream, ['Max', 'Mustermann', 'max@example.test'], ',', '"', '\\');
+        rewind($stream);
+        $content = stream_get_contents($stream);
+        fclose($stream);
+
+        $file = UploadedFile::fake()->createWithContent('fachfremd.csv', $content);
+
+        $response = $this->post('/import/hochladen', ['file' => $file]);
+
+        $response->assertSessionHasErrors('file');
+        $this->assertStringContainsString(
+            'Kopfzeile stimmt mit keiner erwarteten Spalte',
+            session('errors')->get('file')[0]
+        );
+    }
+
+    public function test_corrupt_xlsx_file_is_rejected_with_a_clear_message_instead_of_a_server_error(): void
+    {
+        $this->loginAsPortalUser('sub-coord', ['coordination']);
+
+        // Eine Datei mit .xlsx-Endung, die mit der ZIP-Signatur beginnt (damit
+        // phpspreadsheet sie als Xlsx-Kandidat erkennt und nicht auf den
+        // nachsichtigen CSV-Fallback-Reader ausweicht), aber kein gueltiges
+        // ZIP/OOXML-Archiv ist (z.B. eine beschaedigte Datei) - phpspreadsheet
+        // wirft hierbei intern verschiedene Exception-Typen, keine
+        // RuntimeException (siehe ImportParsingService::parseXlsx()).
+        $file = UploadedFile::fake()->createWithContent('import.xlsx', "PK\x03\x04Das ist kein gueltiges ZIP-Archiv.");
+
+        $response = $this->post('/import/hochladen', ['file' => $file]);
+
+        $response->assertSessionHasErrors('file');
+        $this->assertStringContainsString(
+            'konnte nicht als Excel-Datei',
+            session('errors')->get('file')[0]
+        );
+    }
+
     public function test_duplicate_title_in_file_and_in_stock_is_flagged(): void
     {
         MethodVersion::factory()->published()->create(['title' => 'Bestehende Methode']);
