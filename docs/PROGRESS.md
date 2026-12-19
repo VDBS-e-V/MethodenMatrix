@@ -1659,7 +1659,8 @@ Duplikaterkennung oder die Teilimport-Semantik zu verändern.
 | Frontend `Import/Preview.jsx` | implementiert | 2026-12-19 | Zusammenfassung jetzt als farbcodierter `Alert` (warnend bei offenen Fehlern/Entscheidungen, sonst erfolgreich); Filter-Leiste ("Alle"/"Nur mit Fehlern"/"Nur mit offener Entscheidung") ab 6 Zeilen, rein clientseitig (Zeilenindex für Korrektur-/Entscheidungsrouten bleibt die Position in der ungefilterten Liste); Bestätigen fragt nach, wenn aktuell keine Zeile bereit wäre, statt stillschweigend nichts zu importieren. |
 | Tests | implementiert | 2026-12-19 | `ImportUploadTest.php`: leere Datei, zu viele Zeilen, fachfremde Kopfzeile, defekte XLSX-Datei. `ImportPreviewTest.php`/`ImportConfirmTest.php`: bestehende 404-Erwartungen auf die neue Weiterleitung mit `import_error`-Flash angepasst. |
 | Lokale Verifikation | implementiert | 2026-12-19 | `npm run lint`/`test` (42/42)/`build` erfolgreich; `php -l` auf allen neuen/geänderten PHP-Dateien. Volle `composer`-basierte Prüfung (Pint/Larastan/PHPUnit) wie üblich nur in CI (kein funktionsfähiges `vendor/` in dieser Sandbox). |
+| PR #69 geöffnet, CI | implementiert | 2026-12-19 | Erster CI-Lauf (Commit `a32d774`) schlug mit 4 echten Testfehlern fehl: `assertSessionHas()` ist eine Methode der `TestResponse`, nicht der `TestCase` (auf Response-Objekte verschoben); der "defekte XLSX"-Test nutzte reinen Text als Inhalt, den phpspreadsheet nicht mit einer Exception ablehnt, sondern über den nachsichtigen CSV-Fallback-Reader einliest (dadurch griff stattdessen die Kopfzeilen-Prüfung) - behoben durch ZIP-Signatur-Bytes im Testinhalt, damit der Xlsx-Reader tatsächlich gewählt wird. Nach Korrektur (Commit `2d8f148`) alle vier CI-Jobs grün. |
 
-**Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
-ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge. Baustein
-6 (Import-Historie/Protokoll) kann danach begonnen werden.
+**Nächster Schritt:** Ausdrückliche Freigabe des Projektverantwortlichen für
+Squash-Merge von PR #69 einholen. Baustein 6 (Import-Historie/Protokoll)
+kann danach begonnen werden, sofern gewünscht.
