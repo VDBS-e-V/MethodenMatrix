@@ -74,7 +74,9 @@ export default function Navigation() {
             <div className="vdbs-header__top">
                 <div className="vdbs-container vdbs-header__top-inner">
                     <a className="vdbs-header__logo" href={vereinsportalUrl ?? '/'} aria-label="Zum VDBS-Vereinsportal">
-                        <img src="/images/brand/vdbs-bildmarke-breit.png" alt="VDBS e. V." />
+                        {/* Weiße Fassung der vollständigen Wortmarke (Icon + ausgeschriebener Vereinsname) für die
+                            lila Kopfzeile (.vdbs-header__top), siehe docs/DECISIONS.md. */}
+                        <img src="/images/brand/vdbs-bildmarke-breit-weiss.png" alt="VDBS e. V." />
                     </a>
 
                     {/* Mobil: Menü-Button statt horizontaler Leiste (React-State statt

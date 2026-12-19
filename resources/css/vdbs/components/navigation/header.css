@@ -7,7 +7,7 @@
     box-shadow: var(--shadow-sm);
 }
 
-.vdbs-header__top { border-bottom: 1px solid var(--border-default); }
+.vdbs-header__top { background: var(--bg-header-footer); border-bottom: none; }
 
 .vdbs-header > .vdbs-container,
 .vdbs-header__top > .vdbs-container { max-width: none; padding-inline: var(--space-8); }
@@ -29,9 +29,12 @@
 .vdbs-header__top-inner { padding-block: var(--space-2); }
 .vdbs-header__main { padding-block: var(--space-4); }
 
-.vdbs-header__logo { display: inline-flex; align-items: center; gap: var(--space-3); color: var(--text-default); text-decoration: none; }
-.vdbs-header__logo:hover { color: var(--text-default); }
-.vdbs-header__logo { background: var(--bg-logo); padding: var(--space-1); }
+/* Sitzt auf der lila Kopfzeile (.vdbs-header__top, s.o.): weißes Logo auf
+   Lila statt der sonst üblichen weißen Logo-Box (--bg-logo) - die Bildmarke
+   selbst ist hier bereits die weiße Variante, eine zusätzliche weiße
+   Hinterlegung wäre überflüssig. */
+.vdbs-header__logo { display: inline-flex; align-items: center; gap: var(--space-3); color: var(--on-dark-fg); text-decoration: none; }
+.vdbs-header__logo:hover { color: var(--on-dark-fg); }
 .vdbs-header__logo img { display: block; width: auto; height: 2.5rem; }
 .vdbs-header__wordmark { padding-left: var(--space-3); border-left: 1px solid var(--text-default); font-family: Georgia, "Times New Roman", serif; font-size: var(--font-size-h2); font-weight: var(--font-weight-medium); line-height: 1; }
 
@@ -72,11 +75,12 @@
     padding: 0;
     border: 0;
     background: transparent;
-    color: var(--text-default);
+    /* Sitzt auf der lila Kopfzeile (.vdbs-header__top): helle Schrift-/Icon-Farbe statt --text-default */
+    color: var(--on-dark-fg);
     cursor: pointer;
 }
 
-.vdbs-header__menu-toggle:hover { background: var(--bg-surface); }
+.vdbs-header__menu-toggle:hover { background: var(--on-dark-hover); }
 .vdbs-header__menu-icon-close { display: none; }
 .vdbs-header__menu-toggle[aria-expanded="true"] .vdbs-header__menu-icon-open { display: none; }
 .vdbs-header__menu-toggle[aria-expanded="true"] .vdbs-header__menu-icon-close { display: inline-block; }
