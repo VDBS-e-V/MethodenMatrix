@@ -72,7 +72,6 @@ export default function MethodsShow({ method, canManage }) {
     return (
         <PublicLayout>
             <Head title={method.title || 'Methode'} />
-
             <header className="vdbs-page-header">
                 <div className="vdbs-page-header__main">
                     <div className="vdbs-page-header__text">
@@ -86,6 +85,12 @@ export default function MethodsShow({ method, canManage }) {
                             className="vdbs-btn vdbs-btn--primary vdbs-btn--form-solid vdbs-btn--size-m"
                         >
                             <span className="vdbs-btn__label">Als PDF</span>
+                        </a>
+                        <a
+                            href={`/export/methoden/${method.methodId}/word`}
+                            className="vdbs-btn vdbs-btn--secondary vdbs-btn--form-solid vdbs-btn--size-m"
+                        >
+                            <span className="vdbs-btn__label">Als Word</span>
                         </a>
                         {canManage && (
                             <>

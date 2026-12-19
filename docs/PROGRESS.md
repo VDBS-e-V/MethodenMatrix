@@ -1619,3 +1619,24 @@ waren bereits umgestellt).
 
 **Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
 ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge.
+
+## M09 – Baustein 4: Word-Export (.docx) | implementiert
+
+F-11 Export (docs/EXPORT_CONTRACT.md Abschnitt 3). Word-Export einer
+Einzelmethode, inhaltlich deckungsgleich zum Einzel-PDF (F-06), ohne
+QR-Code und ohne automatisches Einbetten von PDF-Anhängen.
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| `EditorImageInlinerService` (neu, Methods-Modul) | implementiert | 2026-12-19 | Aus `MethodPdfService` extrahiert (reines Refactoring), jetzt von PDF- und Word-Export gemeinsam genutzt. |
+| `MethodLabels` (neu, Methods-Modul) | implementiert | 2026-12-19 | Dauer-/Gruppengrößen-Formatierung aus `MethodPdfService` extrahiert, aus demselben Grund. |
+| `MethodWordService` (neu, Export-Modul) | implementiert | 2026-12-19 | `phpoffice/phpword`, `Html::addHtml()` für Material/Durchführung (inkl. eingebetteter Editor-Bilder als Base64-Data-URIs). |
+| `ExportController::methodWord()`/`methodWordDraftPreview()` | implementiert | 2026-12-19 | `GET /export/methoden/{method}/word` (Sichtbarkeit wie Einzel-PDF), `GET /export/methoden/{method}/entwurf/word-vorschau` (Eigentums-/Verwaltungsprüfung wie `MethodPdfController::draftPreview()`). |
+| Frontend | implementiert | 2026-12-19 | "Als Word"-Link neben "Als PDF" auf `Methods/Show.jsx` (im neuen VDBS-Kartendesign, `vdbs-btn--secondary`), "Word-Vorschau" neben "PDF-Vorschau" auf `Methods/Edit.jsx`. |
+| Tests | implementiert | 2026-12-19 | `tests/Feature/Export/MethodWordTest.php`: Sichtbarkeit veröffentlichter Stand, Rollenschranke, kein Export ohne veröffentlichten Stand, Entwurfsvorschau nur für Eigentümer*in/Verwaltung. |
+| Zusammenführung mit aktuellem `main`-Stand | implementiert | 2026-12-19 | Ursprünglich auf PR #66 (Branch-Stand vor PR #67/#68) umgesetzt. `main` per `git merge` eingebracht (inkl. `MethodPdfService::withCoverTemplate()` aus der PDF-Deckblatt-Vorlage und dem VDBS-Redesign von `Methods/Show.jsx`) statt eines Rebase mit Force-Push, da ein Force-Push auf diesen bereits veröffentlichten PR-Branch als destruktive Aktion vom Auto-Mode-Classifier blockiert wurde - ein regulärer Merge-Commit erreicht dasselbe Ziel ohne Historie zu überschreiben. Konflikte in `MethodPdfService.php` (beide Konstruktor-Abhängigkeiten zusammengeführt: `PdfTemplateService` und `EditorImageInlinerService`) und `Methods/Show.jsx` (Word-Link in den neuen `vdbs-page-header__actions`-Block statt des alten Tailwind-Markups übernommen) manuell aufgelöst. |
+| `composer.json`/`composer.lock`: `phpoffice/phpword` (^1.0) | implementiert | 2026-12-19 | `composer.lock` über `.github/workflows/composer-update.yml` (ref=dieser Branch) aktualisiert (echter Packagist-Zugriff im GitHub-Actions-Runner, Ergebnis direkt auf den Branch zurückgeschrieben, Lauf [50484177148](https://github.com/VDBS-e-V/MethodenMatrix/actions/runs/50484177148), Commit `9e519b2`) - diese Sandbox kann `repo.packagist.org` weiterhin nicht direkt erreichen. |
+| Lokale Verifikation | implementiert | 2026-12-19 | `npm run lint`, `npm run test` (42/42, unverändert), `npm run build` erfolgreich; `php -l` auf allen neuen/geänderten PHP-Dateien. Volle `composer`-basierte Prüfung (Pint/Larastan/PHPUnit) in CI. |
+
+**Nächster Schritt:** CI abwarten, nach grünem Lauf und ausdrücklicher
+Freigabe des Projektverantwortlichen Squash-Merge von PR #66.
