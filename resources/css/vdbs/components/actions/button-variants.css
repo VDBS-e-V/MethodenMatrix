@@ -1,6 +1,9 @@
 /* Button-Rollen (Wichtigkeit) und Tonfarben.
  *
- * Tonfarbe (tone="green|lila", Standard Grün) setzt die lokalen Variablen --t-*; die Rollen setzen daraus die Farbvariablen des Buttons:
+ * Tonfarbe (tone="lila|green", Standard Lila — Korrektur 2026-12-19, siehe
+ * docs/DECISIONS.md: Lila ist die sichtbare Markenfarbe, Grün nur noch
+ * eigenständig wählbare Sekundärfarbe) setzt die lokalen Variablen --t-*;
+ * die Rollen setzen daraus die Farbvariablen des Buttons:
  *   primary    dunkle Fläche, helle Schrift
  *   secondary  helle Fläche, Ink-Schrift
  *   tertiary   Rahmen und Schrift in Farbe (Form outline)
@@ -11,17 +14,6 @@
  */
 
 .vdbs-btn,
-.vdbs-btn--tone-green {
-    --t-solid: var(--btn-green-solid);
-    --t-solid-hover: var(--btn-green-solid-hover);
-    --t-solid-press: var(--btn-green-solid-press);
-    --t-soft: var(--btn-green-soft);
-    --t-soft-hover: var(--btn-green-soft-hover);
-    --t-soft-press: var(--btn-green-soft-press);
-    --t-text: var(--btn-green-text);
-    --t-text-hover: var(--btn-green-text-hover);
-}
-
 .vdbs-btn--tone-lila {
     --t-solid: var(--btn-lila-solid);
     --t-solid-hover: var(--btn-lila-solid-hover);
@@ -31,6 +23,17 @@
     --t-soft-press: var(--btn-lila-soft-press);
     --t-text: var(--btn-lila-text);
     --t-text-hover: var(--btn-lila-text-hover);
+}
+
+.vdbs-btn--tone-green {
+    --t-solid: var(--btn-green-solid);
+    --t-solid-hover: var(--btn-green-solid-hover);
+    --t-solid-press: var(--btn-green-solid-press);
+    --t-soft: var(--btn-green-soft);
+    --t-soft-hover: var(--btn-green-soft-hover);
+    --t-soft-press: var(--btn-green-soft-press);
+    --t-text: var(--btn-green-text);
+    --t-text-hover: var(--btn-green-text-hover);
 }
 
 .vdbs-btn--primary {

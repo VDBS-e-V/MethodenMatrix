@@ -13,6 +13,14 @@
  * docs/DECISIONS.md für die vollständige Entscheidung inkl.
  * Kontrastprüfung der neu abgeleiteten Hover-/Press-Töne.
  *
+ * Korrektur 2026-12-19 (siehe docs/DECISIONS.md): Die vom Styleguide so
+ * benannten Farbwelten "Primär" (Mint-Grün) und "Sekundär" (Lila) werden
+ * in der Anwendung genau umgekehrt eingesetzt: Lila ist die im Portal
+ * sichtbare Markenfarbe (Schrift, Flächen, Standard-Button, Links),
+ * Grün bleibt nur noch Statusfarbe (Erfolg) sowie Hintergrund von
+ * Titel-/Statement-Flächen und als eigenständig wählbare, nicht
+ * voreingestellte Button-Tonfarbe.
+ *
  * Drei Ebenen — jede verweist nur auf die darunterliegende:
  *
  *   1. PRIMITIVE   --color-*, --alpha-*       die festen Werte. NUR hier stehen Farbcodes (#…, rgb(…)).
@@ -23,7 +31,8 @@
  * Regeln für Komponenten-Code:
  *   - keine Farbcodes, keine Primitive (--color-…, --alpha-…) direkt; immer die semantischen Tokens
  *   - neue Farbe nötig? Erst als Primitive hier anlegen, dann eine Rolle (Semantik) darauf zeigen lassen
- *   - Schrift auf --bg-brand (hellem Markengrün) ist immer Ink; Schrift auf --bg-action (dunklem Grün) ist Weiß
+ *   - Schrift auf --bg-brand (hellem Markengrün, Titel-/Statement-Flächen) ist immer Ink;
+ *     Schrift auf --bg-action (dunklem Lila, Standard-Aktion) ist Weiß
  *
  * Einzige bewusste Abweichung vom Styleguide (bereits im Vereinsportal so
  * getroffen): --radius-sm/md/lg sind auf 0 gesetzt (eckige Formensprache
@@ -36,8 +45,11 @@
  * ============================================================ */
 :root {
     /* Marken-Grundfarben (Corporate Design 2026-12, Abschnitt "Farben"):
-       --color-gruen = Primärfarbe (Mint #24F09B), --color-lila =
-       Sekundärfarbe (#3C005A), --color-ink = Schrift (#211F2B). */
+       --color-gruen = Mint #24F09B (im Styleguide "Primärfarbe" benannt,
+       in der Anwendung aber Sekundär-/Statusfarbe, siehe Korrektur oben),
+       --color-lila = #3C005A (im Styleguide "Sekundärfarbe" benannt, in
+       der Anwendung die sichtbare Markenfarbe), --color-ink = Schrift
+       (#211F2B). */
     --color-gruen: #24f09b;
     --color-ink: #211f2b;
     --color-weiss: #ffffff;
@@ -160,18 +172,18 @@
     --bg-band: var(--color-grau-band); /* Abschnitte mit grauem Hintergrund (etwas grauer als Karten, damit weiße Karten darauf stehen) */
     --bg-accent-soft: var(--color-gruen-hell); /* ruhige Hinweisflächen */
     --bg-header-footer: var(--color-lila); /* Kopf-/Fußbereich, Statement-Flächen */
-    --bg-brand: var(--color-gruen); /* helles Markengrün: Akzente, Hover-Flächen; Schrift darauf: Ink */
-    --bg-action: var(--color-gruen-dunkel); /* Primäre Aktion: Buttons, Login, Pfeilflächen; Schrift darauf: Weiß */
-    --bg-action-hover: var(--color-gruen-dunkler);
+    --bg-brand: var(--color-gruen); /* helles Markengrün: Titel-/Statement-Flächen (z. B. .vdbs-feature--tone-brand), Akzente; Schrift darauf: Ink */
+    --bg-action: var(--color-lila); /* Primäre Aktion: Buttons, Login, Pfeilflächen, Standard-Button-Ton; Schrift darauf: Weiß */
+    --bg-action-hover: var(--color-lila-hover);
 
     /* Schrift */
     --text-default: var(--color-ink);
     --text-muted: var(--color-grau-text); /* Quellen, Captions, Meta */
     --text-on-dark: var(--color-weiss); /* Schrift auf Lila/Ink */
     --text-on-brand: var(--color-ink); /* Schrift auf hellem Grün — NIE Weiß */
-    --text-on-action: var(--color-weiss); /* Schrift auf dunklem Aktionsgrün */
-    --text-link: var(--color-gruen-dunkel);
-    --text-link-hover: var(--color-gruen-dunkler);
+    --text-on-action: var(--color-weiss); /* Schrift auf dunklem Aktionslila */
+    --text-link: var(--color-lila);
+    --text-link-hover: var(--color-lila-hover);
     --text-org: var(--color-marine);
 
     /* Rahmen und Fokus */
@@ -185,7 +197,9 @@
     --field-disabled-bg: var(--color-grau-deaktiviert);
     --field-disabled-fg: var(--color-grau-deaktiviert-text);
 
-    /* Buttons: Tonfarben Grün (Aktion) und Lila (Marke); Rollen siehe components/actions/button-variants.css */
+    /* Buttons: Tonfarben Lila (Standard/Aktion) und Grün (eigenständig wählbare Sekundärfarbe);
+       welche Tonfarbe ohne explizite Angabe gilt, legt components/actions/button-variants.css fest;
+       Rollen (primary/secondary/tertiary/text) ebenfalls dort. */
     --btn-green-solid: var(--color-gruen-dunkel);
     --btn-green-solid-hover: var(--color-gruen-aktion-hover);
     --btn-green-solid-press: var(--color-gruen-gedrueckt);
