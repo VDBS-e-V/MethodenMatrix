@@ -1689,3 +1689,22 @@ MethodenMatrix.
 ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge. Danach
 denselben Umbau im Vereinsportal-Repository in einem eigenen Branch/PR
 nachziehen (siehe Rückfrage/Freigabe "Beide, aber getrennt").
+
+## Korrektur Farbrollen: Lila als sichtbare Markenfarbe | implementiert
+
+Nutzerkorrektur nach dem Merge von PR #70: "im neuen Farbdesign ist das
+Lila die neue Markenfarben. Lila kann für Schrift, Hintergründe und als
+Flächenfarbe verwendet werden. Grün ist nur noch Sekundärfarbe und ist
+vorallem Hintergrund von Titeln oder einzeln, bei Buttons." Auf Rückfrage
+bestätigt: nur MethodenMatrix (dieses Repository; Vereinsportal bleibt
+vorerst unverändert), Variante "Lila komplett primär".
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| `tokens.css`: Semantik-Rollen getauscht | implementiert | 2026-12-19 | `--bg-action`/`--bg-action-hover` (Buttons, Login, Pfeilflächen, aktive Tabs/Pagination/Stepper, Fortschrittsbalken) von `--color-gruen-dunkel`/`-dunkler` auf `--color-lila`/`--color-lila-hover` umgestellt; ebenso `--text-link`/`--text-link-hover`. `--bg-brand` (helles Markengrün) bewusst **unverändert** gelassen: wird ausschließlich als Titel-/Statement-Fläche (`.vdbs-feature--tone-brand`) und als dezenter Akzent (Nav-Unterstreichung, Zitat-Randlinie, aktive Formularauswahl) verwendet - genau die vom Nutzer benannte verbleibende Grün-Rolle. Status-Token (`--text-success`, `--border-success`, `--accent-success`) ebenfalls unverändert: Erfolg bleibt Grün, unabhängig von der Marken-Primärfarbe. Primitive (`--color-gruen*`, `--color-lila*`) selbst nicht geändert, nur die Semantik-Zuordnung. |
+| `button-variants.css`: Standard-Tonfarbe getauscht | implementiert | 2026-12-19 | `.vdbs-btn` (ohne explizite `tone`-Klasse) setzt jetzt die Lila-Tonfarben, `.vdbs-btn--tone-green` ist die eigenständig wählbare Sekundärfarbe (vorher umgekehrt). Keine Vorlage im Repository setzt `tone-green`/`tone-lila` explizit (geprüft per Volltextsuche) - alle Buttons der Anwendung erben den neuen Standardton automatisch, keine Vorlagenänderung nötig. |
+| Kontrastprüfung | implementiert | 2026-12-19 | Manuell nachgerechnet (WCAG-Formel): Weiß auf `--color-lila` 15,7:1, Weiß auf `--color-lila-hover` 18,5:1, `--color-lila` als Linktext auf `--bg-page`/`--bg-surface` 14,8:1 bzw. 15,7:1 - alle deutlich über den geforderten 4,5:1, da Lila sehr dunkel ist. Keine Dark-Mode-Anpassung nötig (MethodenMatrix hat laut AGENTS.md keinen Dark Mode). |
+| Lokale Verifikation | implementiert | 2026-12-19 | `npm run build` erfolgreich. Keine PHP-Dateien geändert. Kein funktionsfähiges `vendor/` in dieser Sandbox (bekannte Einschränkung, siehe oben) - daher keine lokale Browser-Vorschau; CI (JS/React-Job) deckt den Build zusätzlich ab. |
+
+**Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
+ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge.
