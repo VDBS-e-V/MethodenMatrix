@@ -1708,3 +1708,21 @@ vorerst unverändert), Variante "Lila komplett primär".
 
 **Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
 ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge.
+
+## Header: lila Kopfzeile mit weißem Logo | implementiert
+
+Nutzerwunsch: "Im Header obere Zeile, Lila Balken und ein weißes Logo, mit
+vollem namen." Betrifft die erste Headerzeile (`.vdbs-header__top`,
+`Navigation.jsx`), die bisher nur die Bildmarke in Markenfarbe auf dem
+normalen Seitenhintergrund zeigte.
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| Neues Logo-Asset: weiße Fassung | implementiert | 2026-12-19 | `public/images/brand/vdbs-bildmarke-breit-weiss.png` per Pillow aus der bestehenden `vdbs-bildmarke-breit.png` (volle Wortmarke: Icon + ausgeschriebener Vereinsname) erzeugt - Alphakanal unverändert übernommen, RGB auf Weiß gesetzt, transparenter Hintergrund bleibt erhalten. Keine neue Grafik "erfunden", nur dieselbe Bildmarke umgefärbt. |
+| `header.css`: Kopfzeile 1 | implementiert | 2026-12-19 | `.vdbs-header__top` erhält `background: var(--bg-header-footer)` (Lila). `.vdbs-header__logo` verliert die bisherige weiße Logo-Box (`--bg-logo`) - überflüssig, da das Logo selbst jetzt weiß ist - und nutzt `--on-dark-fg` für Schriftfarbe (hier ungenutzt, aber korrekt für künftigen Text direkt im Link). `.vdbs-header__menu-toggle` (Hamburger-Button, mobil) auf `--on-dark-fg`/`--on-dark-hover` umgestellt, da er in derselben Zeile sitzt und zuvor dunkle Tinte auf dunklem Lila kaum sichtbar gewesen wäre. Beide Klassen werden ausschließlich in `Navigation.jsx` verwendet (geprüft per Volltextsuche), keine Nebenwirkungen auf andere Stellen. |
+| `Navigation.jsx` | implementiert | 2026-12-19 | `<img>`-Quelle in Kopfzeile 1 auf das neue weiße Asset umgestellt. |
+| Visuelle Verifikation | implementiert | 2026-12-19 | Kompiliertes CSS + neues Asset über eine lokale Testseite mit `google-chrome --headless --screenshot` gerendert: lila Balken, weißes Logo mit vollem Namen gut lesbar, weißer Menü-Button, Lila-Standard-Button in Zeile 2 (aus der vorherigen Korrektur) - wie erwartet. Testseite nicht eingecheckt. |
+| Lokale Verifikation | implementiert | 2026-12-19 | `npm run build` erfolgreich. Keine PHP-Dateien geändert. |
+
+**Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
+ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge.
