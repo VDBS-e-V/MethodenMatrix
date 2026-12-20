@@ -2,7 +2,9 @@
 
 namespace App\Modules\Import\Services;
 
+use App\Modules\Methods\Models\MethodVersion;
 use App\Modules\Methods\Services\HtmlSanitizerService;
+use App\Modules\ReferenceData\Models\MethodType;
 use App\Modules\ReferenceData\Models\Phase;
 use App\Modules\ReferenceData\Models\SocialForm;
 
@@ -72,6 +74,22 @@ final class ImportRowValidator
 
         $fields['workshop_series_names'] = $this->splitMultiValue($raw['workshop_reihen'] ?? null);
 
+        // M10 (docs/DECISIONS.md 2026-12-21): vier neue, optionale
+        // Metadatenspalten (Formatversion 2).
+        $fields['short_description'] = $this->nullableString($raw['kurzbeschreibung'] ?? null);
+
+        if ($fields['short_description'] !== null && mb_strlen($fields['short_description']) > 300) {
+            $errors['kurzbeschreibung'] = 'Kurzbeschreibung darf höchstens 300 Zeichen lang sein.';
+        }
+
+        [$fields['method_type_id'], $fields['method_type_name'], $methodTypeError] = $this->resolveMethodType($raw['methodentyp'] ?? null);
+        $this->addIfPresent($errors, 'methodentyp', $methodTypeError);
+
+        [$fields['location'], $locationError] = $this->resolveLocation($raw['durchfuehrungsort'] ?? null);
+        $this->addIfPresent($errors, 'durchfuehrungsort', $locationError);
+
+        $fields['tag_names'] = $this->splitMultiValue($raw['schlagwoerter'] ?? null);
+
         return ['fields' => $fields, 'errors' => $errors];
     }
 
@@ -132,6 +150,39 @@ final class ImportRowValidator
         }
 
         return [$phase->id, $phase->name, null];
+    }
+
+    /** @return array{0: ?int, 1: ?string, 2: ?string} */
+    private function resolveMethodType(?string $value): array
+    {
+        $value = trim((string) $value);
+
+        if ($value === '') {
+            return [null, null, null];
+        }
+
+        // "LIKE" statt LOWER()-Vergleich (siehe resolvePhase()).
+        $methodType = MethodType::query()->where('name', 'LIKE', $value)->first();
+
+        if ($methodType === null) {
+            return [null, null, "Unbekannter Methodentyp \"{$value}\"."];
+        }
+
+        return [$methodType->id, $methodType->name, null];
+    }
+
+    /** @return array{0: ?string, 1: ?string} */
+    private function resolveLocation(?string $value): array
+    {
+        $normalized = mb_strtolower(trim((string) $value));
+
+        return match ($normalized) {
+            '' => [null, null],
+            'drinnen', 'indoor' => [MethodVersion::LOCATIONS[0], null],
+            'draussen', 'draußen', 'outdoor' => [MethodVersion::LOCATIONS[1], null],
+            'beides', 'both' => [MethodVersion::LOCATIONS[2], null],
+            default => [null, "\"{$value}\" ist weder \"drinnen\", \"draußen\" noch \"beides\"."],
+        };
     }
 
     /** @return array{0: list<int>, 1: list<string>, 2: ?string} */

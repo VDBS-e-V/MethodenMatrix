@@ -80,10 +80,14 @@ final class MethodPdfService
 
         $html = view('pdf.method', [
             'title' => $title,
+            'shortDescription' => $version->short_description,
             'phase' => $version->phase?->name,
+            'methodType' => $version->methodType?->name,
+            'locationLabel' => MethodLabels::location($version),
             'durationLabel' => MethodLabels::duration($version),
             'groupSizeLabel' => MethodLabels::groupSize($version),
             'socialFormNames' => $version->socialForms->pluck('name')->implode(', ') ?: '–',
+            'tagNames' => $version->tags->pluck('name')->implode(', '),
             'materialNotRequired' => $version->material_not_required,
             'materialHtml' => $this->images->inline((string) $version->material_html),
             'durchfuehrungHtml' => $this->images->inline((string) $version->durchfuehrung_html),

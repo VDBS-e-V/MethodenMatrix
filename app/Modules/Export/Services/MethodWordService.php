@@ -54,6 +54,10 @@ final class MethodWordService
         $title = $version->title ?: '(ohne Titel)';
         $section->addTitle($title, 1);
 
+        if ($version->short_description) {
+            $section->addText($version->short_description, ['italic' => true, 'color' => '4B5563']);
+        }
+
         $table = $section->addTable(['borderSize' => 6, 'borderColor' => '9CA3AF', 'cellMargin' => 80]);
 
         $table->addRow();
@@ -68,6 +72,18 @@ final class MethodWordService
         $table->addRow();
         $table->addCell(2500)->addText('Sozialform', ['bold' => true]);
         $table->addCell(6500)->addText($version->socialForms->pluck('name')->implode(', ') ?: '–');
+        $table->addRow();
+        $table->addCell(2500)->addText('Methodentyp', ['bold' => true]);
+        $table->addCell(6500)->addText($version->methodType?->name ?: '–');
+        $table->addRow();
+        $table->addCell(2500)->addText('Durchführungsort', ['bold' => true]);
+        $table->addCell(6500)->addText(MethodLabels::location($version));
+
+        $tagNames = $version->tags->pluck('name')->implode(', ');
+
+        if ($tagNames !== '') {
+            $section->addText("Schlagwörter: {$tagNames}", ['size' => 9, 'color' => '6B7280']);
+        }
 
         $section->addTitle('Material', 2);
 

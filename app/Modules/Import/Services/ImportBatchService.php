@@ -206,6 +206,7 @@ final class ImportBatchService
                     $row['fields'],
                     $row['fields']['social_form_ids'],
                     $ownerSub,
+                    $row['fields']['tag_names'],
                 );
 
                 foreach ($row['fields']['workshop_series_names'] as $name) {

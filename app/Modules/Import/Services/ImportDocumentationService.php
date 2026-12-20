@@ -2,6 +2,7 @@
 
 namespace App\Modules\Import\Services;
 
+use App\Modules\ReferenceData\Models\MethodType;
 use App\Modules\ReferenceData\Models\Phase;
 use App\Modules\ReferenceData\Models\SocialForm;
 use App\Modules\ReferenceData\Models\WorkshopSeries;
@@ -18,15 +19,26 @@ use App\Modules\ReferenceData\Models\WorkshopSeries;
  */
 final class ImportDocumentationService
 {
-    public const FORMAT_VERSION = 1;
+    /**
+     * Formatversion 2 (M10, docs/DECISIONS.md 2026-12-21): vier neue,
+     * optionale Spalten ergänzt (`kurzbeschreibung`, `methodentyp`,
+     * `durchfuehrungsort`, `schlagwoerter`) - rückwärtskompatibel, da
+     * ImportParsingService::assertHeaderMatchesTemplate() nur eine
+     * Teilmenge der bekannten Spalten verlangt (ein mit Formatversion 1
+     * heruntergeladenes, noch nicht aktualisiertes Vorlagendokument
+     * bleibt also weiterhin importierbar, die vier neuen Felder bleiben
+     * dabei einfach leer).
+     */
+    public const FORMAT_VERSION = 2;
 
-    /** @return array{phases: list<string>, socialForms: list<string>, workshopSeries: list<string>} */
+    /** @return array{phases: list<string>, socialForms: list<string>, workshopSeries: list<string>, methodTypes: list<string>} */
     public function currentReferenceValues(): array
     {
         return [
             'phases' => Phase::query()->orderBy('sort_order')->pluck('name')->all(),
             'socialForms' => SocialForm::query()->orderBy('name')->pluck('name')->all(),
             'workshopSeries' => WorkshopSeries::query()->orderBy('name')->pluck('name')->all(),
+            'methodTypes' => MethodType::query()->orderBy('name')->pluck('name')->all(),
         ];
     }
 
@@ -39,6 +51,9 @@ final class ImportDocumentationService
         $workshopSeries = $values['workshopSeries'] === []
             ? '- (aktuell keine Workshop-Reihen im System - unbekannte Reihen werden nach Bestätigung in der Importvorschau automatisch angelegt)'
             : $this->bulletList($values['workshopSeries']);
+        $methodTypes = $values['methodTypes'] === []
+            ? '- (aktuell keine Methodentypen im System)'
+            : $this->bulletList($values['methodTypes']);
 
         return <<<MD
         # Methodenimport – Dokumentation (Formatversion {$this->formatVersion()})
@@ -80,6 +95,10 @@ final class ImportDocumentationService
         | `sozialformen` | nein | Mehrfachwert, Namen aus der aktuellen Liste (siehe unten) | `Plenum;Kleingruppenarbeit` |
         | `phase` | nein | genau ein Name aus der aktuellen Liste (siehe unten) | `Warm-up` |
         | `workshop_reihen` | nein | Mehrfachwert, beliebige Namen (unbekannte werden nach Bestätigung angelegt) | `Teamtag 2026` |
+        | `kurzbeschreibung` | nein | Text (ohne HTML), max. 300 Zeichen | `Kurzes Aufwärmspiel zum Ankommen.` |
+        | `methodentyp` | nein | genau ein Name aus der aktuellen Liste (siehe unten) | `Energizer` |
+        | `durchfuehrungsort` | nein | `drinnen`/`draußen`/`beides` (leer = keine Angabe) | `drinnen` |
+        | `schlagwoerter` | nein | Mehrfachwert, beliebige Namen (unbekannte werden automatisch angelegt) | `Bewegung;Konzentration` |
 
         ## Eingeschränktes HTML (`material`, `durchfuehrung`)
 
@@ -100,6 +119,10 @@ final class ImportDocumentationService
         ## Aktuelle Workshop-Reihen
 
         {$workshopSeries}
+
+        ## Aktuelle Methodentypen (genau ein Wert je Zeile, Groß-/Kleinschreibung wird ignoriert)
+
+        {$methodTypes}
 
         ## Duplikaterkennung
 
@@ -152,6 +175,9 @@ final class ImportDocumentationService
         $workshopSeries = $values['workshopSeries'] === []
             ? '<p>Aktuell keine Workshop-Reihen im System - unbekannte Reihen werden nach Bestätigung in der Importvorschau automatisch angelegt.</p>'
             : $this->htmlList($values['workshopSeries']);
+        $methodTypes = $values['methodTypes'] === []
+            ? '<p>Aktuell keine Methodentypen im System.</p>'
+            : $this->htmlList($values['methodTypes']);
 
         return <<<HTML
         <h1>Methodenimport – Dokumentation (Formatversion {$this->formatVersion()})</h1>
@@ -187,6 +213,10 @@ final class ImportDocumentationService
                 <tr><td><code>sozialformen</code></td><td>nein</td><td>Mehrfachwert aus aktueller Liste</td><td>Plenum;Kleingruppenarbeit</td></tr>
                 <tr><td><code>phase</code></td><td>nein</td><td>genau ein Wert aus aktueller Liste</td><td>Warm-up</td></tr>
                 <tr><td><code>workshop_reihen</code></td><td>nein</td><td>Mehrfachwert, unbekannte werden angelegt</td><td>Teamtag 2026</td></tr>
+                <tr><td><code>kurzbeschreibung</code></td><td>nein</td><td>Text ohne HTML, max. 300 Zeichen</td><td>Kurzes Aufwärmspiel zum Ankommen.</td></tr>
+                <tr><td><code>methodentyp</code></td><td>nein</td><td>genau ein Wert aus aktueller Liste</td><td>Energizer</td></tr>
+                <tr><td><code>durchfuehrungsort</code></td><td>nein</td><td>drinnen/draußen/beides (leer = keine Angabe)</td><td>drinnen</td></tr>
+                <tr><td><code>schlagwoerter</code></td><td>nein</td><td>Mehrfachwert, unbekannte werden angelegt</td><td>Bewegung;Konzentration</td></tr>
             </tbody>
         </table>
 
@@ -198,6 +228,9 @@ final class ImportDocumentationService
 
         <h2>Aktuelle Workshop-Reihen</h2>
         {$workshopSeries}
+
+        <h2>Aktuelle Methodentypen</h2>
+        {$methodTypes}
 
         <h2>Duplikaterkennung</h2>
         <p>Titel werden gegen den gesamten Bestand (veröffentlicht, Entwurf,

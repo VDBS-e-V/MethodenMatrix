@@ -26,6 +26,7 @@ final class MethodLifecycleService
     public function __construct(
         private readonly HtmlSanitizerService $sanitizer,
         private readonly AttachmentService $attachments,
+        private readonly TagService $tags = new TagService,
     ) {}
 
     public function createWithDraft(string $portalUserSub): Method
@@ -83,6 +84,7 @@ final class MethodLifecycleService
 
             if ($published !== null) {
                 $newDraft->socialForms()->sync($published->socialForms()->pluck('social_forms.id'));
+                $newDraft->tags()->sync($published->tags()->pluck('tags.id'));
                 $this->attachments->copyAllTo($published, $newDraft);
             }
 
@@ -93,16 +95,24 @@ final class MethodLifecycleService
     /**
      * Entwurf speichern. Entwuerfe duerfen unvollstaendig sein - keine
      * Pflichtfeldpruefung hier (PROJECT_SPEC.md Abschnitt 4/5).
+     * `short_description`/`method_type_id`/`location` (M10) sind
+     * optionale Metadaten, keine Pflichtfelder - daher auch hier ohne
+     * Besonderheit einfach mitgespeichert. `tagNames` loest
+     * {@see TagService::resolveOrCreateMany()} auf und legt dabei bei
+     * Bedarf neue Tags automatisch an (gleiches Prinzip wie
+     * Workshop-Reihen beim Import).
      *
      * @param  array<string, mixed>  $data
      * @param  list<int>  $socialFormIds
+     * @param  list<string>  $tagNames
      */
-    public function saveDraft(MethodVersion $draft, array $data, array $socialFormIds, string $portalUserSub): MethodVersion
+    public function saveDraft(MethodVersion $draft, array $data, array $socialFormIds, string $portalUserSub, array $tagNames = []): MethodVersion
     {
         $groupSizeNoMax = (bool) ($data['group_size_no_max'] ?? false);
 
         $draft->fill([
             'title' => $data['title'] ?? null,
+            'short_description' => $data['short_description'] ?? null,
             'material_html' => $this->sanitizer->sanitize($data['material_html'] ?? null),
             'material_not_required' => (bool) ($data['material_not_required'] ?? false),
             'durchfuehrung_html' => $this->sanitizer->sanitize($data['durchfuehrung_html'] ?? null),
@@ -112,10 +122,13 @@ final class MethodLifecycleService
             'group_size_max' => $groupSizeNoMax ? null : ($data['group_size_max'] ?? null),
             'group_size_no_max' => $groupSizeNoMax,
             'phase_id' => $data['phase_id'] ?? null,
+            'method_type_id' => $data['method_type_id'] ?? null,
+            'location' => $data['location'] ?? null,
             'updated_by' => $portalUserSub,
         ]);
         $draft->save();
         $draft->socialForms()->sync($socialFormIds);
+        $draft->tags()->sync($this->tags->resolveOrCreateMany($tagNames)->pluck('id'));
 
         return $draft->refresh();
     }
@@ -190,6 +203,7 @@ final class MethodLifecycleService
                 ...$this->copyableAttributes($source),
             ]);
             $draft->socialForms()->sync($source->socialForms()->pluck('social_forms.id'));
+            $draft->tags()->sync($source->tags()->pluck('tags.id'));
             $this->attachments->copyAllTo($source, $draft);
 
             return $method->load('draft');
@@ -253,6 +267,7 @@ final class MethodLifecycleService
                 ...$this->copyableAttributes($historical),
             ]);
             $restored->socialForms()->sync($historical->socialForms()->pluck('social_forms.id'));
+            $restored->tags()->sync($historical->tags()->pluck('tags.id'));
             $this->attachments->copyAllTo($historical, $restored);
 
             return $restored;
@@ -268,6 +283,7 @@ final class MethodLifecycleService
 
         $attributes = [
             'title' => $source->title,
+            'short_description' => $source->short_description,
             'material_html' => $source->material_html,
             'material_not_required' => $source->material_not_required,
             'durchfuehrung_html' => $source->durchfuehrung_html,
@@ -277,10 +293,12 @@ final class MethodLifecycleService
             'group_size_max' => $source->group_size_max,
             'group_size_no_max' => $source->group_size_no_max,
             'phase_id' => $source->phase_id,
+            'method_type_id' => $source->method_type_id,
+            'location' => $source->location,
         ];
 
-        // socialForms werden nach dem Anlegen separat synchronisiert, da
-        // die Pivot-Zuordnung einen bereits gespeicherten Datensatz
+        // socialForms/tags werden nach dem Anlegen separat synchronisiert,
+        // da die Pivot-Zuordnung einen bereits gespeicherten Datensatz
         // voraussetzt (siehe Aufrufer).
         return $attributes;
     }

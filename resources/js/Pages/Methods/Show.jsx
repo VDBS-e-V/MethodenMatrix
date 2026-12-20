@@ -23,6 +23,12 @@ function formatBytes(bytes) {
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+const LOCATION_LABELS = { indoor: 'Drinnen', outdoor: 'Draußen', both: 'Beides' };
+
+function locationLabel(method) {
+    return LOCATION_LABELS[method.location] ?? '–';
+}
+
 /**
  * VDBS-Kartendesign (docs/DECISIONS.md, 2026-12-18): Seitenkopf
  * (`vdbs-page-header`), Kennzahlen als Inline-Detailliste
@@ -76,6 +82,9 @@ export default function MethodsShow({ method, canManage }) {
                 <div className="vdbs-page-header__main">
                     <div className="vdbs-page-header__text">
                         <h1 className="vdbs-page-header__title">{method.title}</h1>
+                        {method.shortDescription && (
+                            <p className="vdbs-page-header__lead">{method.shortDescription}</p>
+                        )}
                     </div>
                     <div className="vdbs-page-header__actions">
                         <a
@@ -118,7 +127,17 @@ export default function MethodsShow({ method, canManage }) {
                 <DetailItem label="Gruppengröße" value={groupSizeLabel(method)} />
                 <DetailItem label="Sozialform" value={method.socialFormNames.join(', ') || '–'} />
                 <DetailItem label="Phase" value={method.phase || '–'} />
+                {method.methodType && <DetailItem label="Methodentyp" value={method.methodType} />}
+                {method.location && <DetailItem label="Durchführungsort" value={locationLabel(method)} />}
             </div>
+
+            {method.tagNames?.length > 0 && (
+                <div className="mt-4 flex flex-wrap gap-2">
+                    {method.tagNames.map((name) => (
+                        <span key={name} className="vdbs-badge">{name}</span>
+                    ))}
+                </div>
+            )}
 
             <div className="mt-8">
                 <h2 className="text-lg font-semibold text-gray-900">Material</h2>

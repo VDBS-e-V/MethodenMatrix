@@ -19,6 +19,8 @@ final class MethodFilterRequest
      *     phaseIds: list<int>,
      *     socialFormIds: list<int>,
      *     workshopSeriesIds: list<int>,
+     *     methodTypeIds: list<int>,
+     *     locations: list<string>,
      *     durationBudget: ?int,
      *     groupSize: ?int,
      *     sort: ?string,
@@ -31,6 +33,8 @@ final class MethodFilterRequest
             'phaseIds' => self::intList($request, 'phase_ids'),
             'socialFormIds' => self::intList($request, 'social_form_ids'),
             'workshopSeriesIds' => self::intList($request, 'workshop_series_ids'),
+            'methodTypeIds' => self::intList($request, 'method_type_ids'),
+            'locations' => self::stringList($request, 'locations'),
             'durationBudget' => $request->integer('duration_budget') ?: null,
             'groupSize' => $request->integer('group_size') ?: null,
             'sort' => $request->string('sort')->toString() ?: null,
@@ -47,5 +51,17 @@ final class MethodFilterRequest
         }
 
         return array_values(array_filter(array_map('intval', $values)));
+    }
+
+    /** @return list<string> */
+    private static function stringList(Request $request, string $key): array
+    {
+        $values = $request->input($key, []);
+
+        if (! is_array($values)) {
+            return [];
+        }
+
+        return array_values(array_filter(array_map('strval', $values)));
     }
 }

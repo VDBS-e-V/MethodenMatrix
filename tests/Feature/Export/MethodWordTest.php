@@ -73,6 +73,43 @@ class MethodWordTest extends TestCase
         $this->get("/export/methoden/{$method->id}/word")->assertNotFound();
     }
 
+    /**
+     * M10 (docs/DECISIONS.md 2026-12-21): Word-Export bleibt "inhaltlich
+     * deckungsgleich" zum Einzel-PDF (EXPORT_CONTRACT.md Abschnitt 3) -
+     * die vier neuen Metadatenfelder müssen daher ebenfalls enthalten sein.
+     */
+    public function test_published_word_export_contains_the_four_new_metadata_fields(): void
+    {
+        $methodType = \App\Modules\ReferenceData\Models\MethodType::query()->create(['name' => 'Energizer']);
+        $method = Method::factory()->create(['created_by' => 'sub-owner']);
+        $version = MethodVersion::factory()->published()->for($method)->create([
+            'created_by' => 'sub-owner',
+            'updated_by' => 'sub-owner',
+            'short_description' => 'Eine kurze Vorschau',
+            'method_type_id' => $methodType->id,
+            'location' => 'outdoor',
+        ]);
+        $tag = \App\Modules\Methods\Models\Tag::query()->create(['name' => 'Draußen']);
+        $version->tags()->attach($tag);
+
+        $this->loginAsPortalUser('sub-team', ['team']);
+
+        $content = $this->get("/export/methoden/{$method->id}/word")->getContent();
+
+        $zip = new \ZipArchive();
+        $tmpFile = tempnam(sys_get_temp_dir(), 'docx');
+        file_put_contents($tmpFile, $content);
+        $zip->open($tmpFile);
+        $documentXml = $zip->getFromName('word/document.xml');
+        $zip->close();
+        @unlink($tmpFile);
+
+        $this->assertStringContainsString('Eine kurze Vorschau', $documentXml);
+        $this->assertStringContainsString('Energizer', $documentXml);
+        $this->assertStringContainsString('Drau', $documentXml); // "Draußen" (Export-Label)
+        $this->assertStringContainsString('Schlagw', $documentXml);
+    }
+
     public function test_word_draft_preview_is_only_available_to_owner_or_administration(): void
     {
         $method = Method::factory()->create(['created_by' => 'sub-owner']);

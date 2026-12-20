@@ -4,6 +4,7 @@ namespace App\Modules\ReferenceData\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Auth\Support\InteractsWithPortalUser;
+use App\Modules\ReferenceData\Models\MethodType;
 use App\Modules\ReferenceData\Models\Phase;
 use App\Modules\ReferenceData\Models\SocialForm;
 use App\Modules\ReferenceData\Services\ReferenceDataService;
@@ -55,9 +56,19 @@ class ReferenceDataController extends Controller
                 ];
             });
 
+        $methodTypes = MethodType::query()
+            ->orderBy('name')
+            ->get()
+            ->map(fn (MethodType $methodType) => [
+                'id' => $methodType->id,
+                'name' => $methodType->name,
+                'methodsCount' => $methodType->versions()->count(),
+            ]);
+
         return Inertia::render('ReferenceData/Index', [
             'phases' => $phases,
             'socialForms' => $socialForms,
+            'methodTypes' => $methodTypes,
         ]);
     }
 
@@ -163,5 +174,48 @@ class ReferenceDataController extends Controller
         }
 
         return back()->with('status', 'Sozialform gelöscht.');
+    }
+
+    public function storeMethodType(Request $request): RedirectResponse
+    {
+        $this->ensureManager($this->roles($request));
+
+        $data = $request->validate(['name' => ['required', 'string', 'max:255']]);
+
+        try {
+            $this->service->createMethodType($data['name']);
+        } catch (LogicException $e) {
+            return back()->withErrors(['name' => $e->getMessage()]);
+        }
+
+        return back()->with('status', 'Methodentyp angelegt.');
+    }
+
+    public function updateMethodType(Request $request, MethodType $methodType): RedirectResponse
+    {
+        $this->ensureManager($this->roles($request));
+
+        $data = $request->validate(['name' => ['required', 'string', 'max:255']]);
+
+        try {
+            $this->service->renameMethodType($methodType, $data['name']);
+        } catch (LogicException $e) {
+            return back()->withErrors(['name' => $e->getMessage()]);
+        }
+
+        return back()->with('status', 'Methodentyp umbenannt.');
+    }
+
+    public function destroyMethodType(Request $request, MethodType $methodType): RedirectResponse
+    {
+        $this->ensureManager($this->roles($request));
+
+        try {
+            $this->service->deleteMethodType($methodType);
+        } catch (LogicException $e) {
+            return back()->withErrors(['methodType' => $e->getMessage()]);
+        }
+
+        return back()->with('status', 'Methodentyp gelöscht.');
     }
 }

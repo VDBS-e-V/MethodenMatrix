@@ -4,11 +4,88 @@ import PublicLayout from '@/Layouts/PublicLayout';
 import RichTextEditor from '@/Components/RichTextEditor';
 import Field from '@/Components/Forms/Field';
 import Input from '@/Components/Forms/Input';
+import Textarea from '@/Components/Forms/Textarea';
 import Select from '@/Components/Forms/Select';
 import Checkbox from '@/Components/Forms/Checkbox';
 import CheckboxGroup from '@/Components/Forms/CheckboxGroup';
 import Button from '@/Components/Forms/Button';
 import Alert from '@/Components/Forms/Alert';
+
+/**
+ * F-03 Metadaten-Erweiterung (M10, docs/DECISIONS.md 2026-12-21):
+ * Schlagwörter sind freie Mehrfachwerte ohne eigene Verwaltungsseite -
+ * Eingabe über ein einfaches Textfeld + "Hinzufügen" (datalist-gestützte
+ * Autovervollständigung aus bereits vorhandenen Tags), Anzeige/Entfernen
+ * über Badges, analog zur bereits bestehenden `AttachmentsPanel`-Muster
+ * (lokale, in dieser Datei gekapselte Komponente statt eines neuen
+ * geteilten Forms-Bausteins, da Tag-Eingabe bislang nur hier gebraucht
+ * wird).
+ */
+function TagsEditor({ tagNames, onChange, allTagNames }) {
+    const [value, setValue] = useState('');
+
+    function addTag(event) {
+        event.preventDefault();
+        const name = value.trim();
+
+        if (name === '' || tagNames.some((existing) => existing.toLowerCase() === name.toLowerCase())) {
+            setValue('');
+
+            return;
+        }
+
+        onChange([...tagNames, name]);
+        setValue('');
+    }
+
+    function removeTag(name) {
+        onChange(tagNames.filter((existing) => existing !== name));
+    }
+
+    return (
+        <div>
+            <span className="vdbs-field__label">Schlagwörter</span>
+            {tagNames.length > 0 && (
+                <div className="mt-1 flex flex-wrap gap-2">
+                    {tagNames.map((name) => (
+                        <span key={name} className="vdbs-badge">
+                            {name}
+                            <button
+                                type="button"
+                                aria-label={`Schlagwort "${name}" entfernen`}
+                                onClick={() => removeTag(name)}
+                                className="ml-1"
+                            >
+                                ×
+                            </button>
+                        </span>
+                    ))}
+                </div>
+            )}
+            <form onSubmit={addTag} className="mt-2 flex items-end gap-2">
+                <Input
+                    id="field-new-tag"
+                    label="Neues Schlagwort"
+                    labelHidden
+                    size="s"
+                    className="mb-0 flex-1"
+                    placeholder="Schlagwort…"
+                    list="existing-tag-names"
+                    value={value}
+                    onChange={(e) => setValue(e.target.value)}
+                />
+                <datalist id="existing-tag-names">
+                    {allTagNames.map((name) => (
+                        <option key={name} value={name} />
+                    ))}
+                </datalist>
+                <Button type="submit" variant="secondary" size="s">
+                    Hinzufügen
+                </Button>
+            </form>
+        </div>
+    );
+}
 
 /**
  * F-04 Erfassungs-/Bearbeitungsmaske (M03): gemeinsame Maske fuer neue und
@@ -130,10 +207,11 @@ function AttachmentsPanel({ methodId, attachments, errors }) {
     );
 }
 
-export default function MethodsEdit({ method, phases, socialForms, history, errors, status }) {
+export default function MethodsEdit({ method, phases, socialForms, methodTypes, allTagNames, history, errors, status }) {
     const { data, setData, patch, processing } = useForm({
         lock_token: method.lockToken,
         title: method.title ?? '',
+        short_description: method.shortDescription ?? '',
         material_html: method.materialHtml ?? '',
         material_not_required: method.materialNotRequired,
         durchfuehrung_html: method.durchfuehrungHtml ?? '',
@@ -143,7 +221,10 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
         group_size_max: method.groupSizeMax ?? '',
         group_size_no_max: method.groupSizeNoMax,
         phase_id: method.phaseId ?? '',
+        method_type_id: method.methodTypeId ?? '',
+        location: method.location ?? '',
         social_form_ids: method.socialFormIds ?? [],
+        tag_names: method.tagNames ?? [],
     });
 
     const [savedAt, setSavedAt] = useState(null);
@@ -238,6 +319,19 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
                         value={data.title}
                         onChange={(e) => setData('title', e.target.value)}
                         error={errors?.title}
+                    />
+
+                    <Textarea
+                        name="short_description"
+                        id="field-short-description"
+                        label="Kurzbeschreibung"
+                        optional
+                        hint="Ein bis zwei Sätze, erscheinen als Vorschau in der Suche."
+                        rows={2}
+                        maxLength={300}
+                        value={data.short_description}
+                        onChange={(e) => setData('short_description', e.target.value)}
+                        error={errors?.short_description}
                     />
 
                     <div>
@@ -350,6 +444,40 @@ export default function MethodsEdit({ method, phases, socialForms, history, erro
                         value={data.phase_id}
                         onChange={(e) => setData('phase_id', e.target.value)}
                         error={errors?.phase_id}
+                    />
+
+                    <Select
+                        name="method_type_id"
+                        id="field-method-type"
+                        label="Methodentyp"
+                        optional
+                        placeholder="– keiner –"
+                        options={methodTypes.map((methodType) => ({ value: methodType.id, label: methodType.name }))}
+                        value={data.method_type_id}
+                        onChange={(e) => setData('method_type_id', e.target.value)}
+                        error={errors?.method_type_id}
+                    />
+
+                    <Select
+                        name="location"
+                        id="field-location"
+                        label="Durchführungsort"
+                        optional
+                        placeholder="– keine Angabe –"
+                        options={[
+                            { value: 'indoor', label: 'Drinnen' },
+                            { value: 'outdoor', label: 'Draußen' },
+                            { value: 'both', label: 'Beides' },
+                        ]}
+                        value={data.location}
+                        onChange={(e) => setData('location', e.target.value)}
+                        error={errors?.location}
+                    />
+
+                    <TagsEditor
+                        tagNames={data.tag_names}
+                        onChange={(names) => setData('tag_names', names)}
+                        allTagNames={allTagNames}
                     />
 
                     <CheckboxGroup

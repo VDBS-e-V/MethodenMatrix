@@ -16,11 +16,19 @@ use RuntimeException;
  */
 final class ImportTemplateService
 {
-    /** @var list<string> */
+    /**
+     * Formatversion 2 (M10, docs/DECISIONS.md 2026-12-21): vier neue
+     * Spalten am Ende angehängt statt die bestehende Reihenfolge
+     * umzusortieren - rückwärtskompatibel zu bereits heruntergeladenen
+     * Formatversion-1-Vorlagen (siehe ImportDocumentationService-Docblock).
+     *
+     * @var list<string>
+     */
     public const COLUMNS = [
         'titel', 'material', 'durchfuehrung', 'dauer_min', 'dauer_max',
         'gruppengroesse_min', 'gruppengroesse_max', 'gruppengroesse_unbegrenzt',
         'sozialformen', 'phase', 'workshop_reihen',
+        'kurzbeschreibung', 'methodentyp', 'durchfuehrungsort', 'schlagwoerter',
     ];
 
     public function __construct(private readonly ImportDocumentationService $documentation) {}
@@ -75,6 +83,14 @@ final class ImportTemplateService
             [],
             ['Aktuelle Workshop-Reihen (unbekannte werden nach Bestätigung neu angelegt)'],
             ...array_map(static fn (string $name): array => [$name], $values['workshopSeries']),
+            [],
+            ['Aktuelle Methodentypen (genau ein Wert je Zeile in der Spalte "methodentyp")'],
+            ...array_map(static fn (string $name): array => [$name], $values['methodTypes']),
+            [],
+            ['Erlaubte Werte für "durchfuehrungsort"'],
+            ['drinnen'],
+            ['draußen'],
+            ['beides'],
         ];
         $infoSheet->fromArray($rows, null, 'A1');
         $infoSheet->getColumnDimension('A')->setAutoSize(true);

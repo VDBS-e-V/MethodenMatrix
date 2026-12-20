@@ -4,6 +4,7 @@ namespace App\Modules\Export\Services;
 
 use App\Modules\Import\Services\ImportTemplateService;
 use App\Modules\Methods\Models\MethodVersion;
+use App\Modules\Methods\Support\MethodLabels;
 use App\Modules\Search\Services\MethodSearchService;
 use Illuminate\Support\Collection;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
@@ -57,6 +58,10 @@ final class MethodExportService
             'sozialformen' => $version->socialForms->pluck('name')->implode(';'),
             'phase' => $version->phase?->name,
             'workshop_reihen' => $version->method->workshopSeries->pluck('name')->implode(';'),
+            'kurzbeschreibung' => $version->short_description,
+            'methodentyp' => $version->methodType?->name,
+            'durchfuehrungsort' => MethodLabels::locationImportValue($version),
+            'schlagwoerter' => $version->tags->pluck('name')->implode(';'),
             // Nur im Export (EXPORT_CONTRACT.md Abschnitt 1): filteredQuery()
             // liefert ausschliesslich veroeffentlichte Staende (gleiche
             // Sichtbarkeit wie Suche/Methodenuebersicht), daher hier immer
