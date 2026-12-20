@@ -2,10 +2,10 @@
 
 .vdbs-kanban-card {
     padding: var(--space-3);
-    border: var(--border-width) solid var(--border-default);
+    border: var(--border-width) solid var(--color-border);
     border-radius: var(--radius-sm);
-    background: var(--bg-surface);
-    color: var(--text-default);
+    background: var(--color-surface);
+    color: var(--color-text);
 }
 
 .vdbs-kanban-card[draggable="true"] { cursor: grab; }

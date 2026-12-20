@@ -10,6 +10,7 @@ describe('Button', () => {
         ['tertiary', 'vdbs-btn--form-outline'],
         ['text', 'vdbs-btn--form-text'],
         ['danger-text', 'vdbs-btn--form-text'],
+        ['activating', 'vdbs-btn--form-solid'],
     ])('ordnet der Rolle %s die Form %s zu', (variant, form) => {
         render(<Button variant={variant}>Weiter</Button>);
         expect(screen.getByRole('button')).toHaveClass(`vdbs-btn--${variant}`, form);

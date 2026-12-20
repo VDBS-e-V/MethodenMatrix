@@ -8,10 +8,10 @@
     width: 100%;
     min-height: var(--control-height);
     padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--border-input);
+    border: 1px solid var(--color-border-input);
     border-radius: var(--radius-md);
     background: var(--field-bg);
-    color: var(--text-default);
+    color: var(--color-text);
     font: inherit;
     line-height: var(--line-height-tight);
 }
@@ -20,12 +20,12 @@
 .vdbs-control--size-m { --control-height: var(--size-touch); }
 .vdbs-control--size-l { --control-height: 3.25rem; font-size: var(--font-size-body-lg); }
 
-.vdbs-control::placeholder { color: var(--text-muted); opacity: 1; }
+.vdbs-control::placeholder { color: var(--color-text-muted); opacity: 1; }
 
-.vdbs-control:hover:not(:disabled):not([readonly]) { border-color: var(--text-default); }
+.vdbs-control:hover:not(:disabled):not([readonly]) { border-color: var(--color-text); }
 
 .vdbs-control:focus-visible {
-    border-color: var(--text-default);
+    border-color: var(--color-text);
     border-width: 2px;
     padding: calc(var(--space-2) - 1px) calc(var(--space-3) - 1px);
     outline: 3px solid var(--focus-ring);
@@ -46,7 +46,7 @@
 }
 
 /* Nur lesen: gestrichelter Rand und graue Fläche (der Input bekommt zusätzlich das Schloss in der Eingabegruppe); fokussierbar, kopierbar, wird gesendet */
-.vdbs-control[readonly] { border-style: dashed; background: var(--bg-surface); }
+.vdbs-control[readonly] { border-style: dashed; background: var(--color-surface); }
 
 /* Textarea */
 .vdbs-control--textarea { min-height: 7rem; }
@@ -74,7 +74,7 @@
 /* Mehrfachauswahl (native Liste): ruhigere Optik, Auswahl in Markengrün mit Ink-Schrift */
 .vdbs-control--multiple { padding: var(--space-1); }
 .vdbs-control--multiple option { padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); }
-.vdbs-control--multiple option:checked { background: var(--bg-brand) linear-gradient(var(--bg-brand), var(--bg-brand)); color: var(--text-on-brand); font-weight: var(--font-weight-bold); }
+.vdbs-control--multiple option:checked { background: var(--color-secondary) linear-gradient(var(--color-secondary), var(--color-secondary)); color: var(--color-on-secondary); font-weight: var(--font-weight-bold); }
 
 .vdbs-select__arrow {
     position: absolute;
@@ -82,7 +82,7 @@
     right: var(--space-3);
     transform: translateY(-50%);
     pointer-events: none;
-    color: var(--text-default);
+    color: var(--color-text);
 }
 
 /* Passwort (Umschalter in eigener Datei password.css), Code: code.css */

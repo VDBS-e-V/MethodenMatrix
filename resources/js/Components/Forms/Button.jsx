@@ -4,14 +4,18 @@
  * benötigten Teile (Icon-Buttons, "on"-Flächenvarianten, externe Links) -
  * bislang in der MethodenMatrix nirgends gebraucht, kann bei Bedarf
  * ergänzt werden. variant bestimmt automatisch die zugehörige Form
- * (primary/secondary/danger -> gefüllt, tertiary -> Rahmen, text/
- * danger-text -> nur Schrift), genau wie im Vereinsportal.
+ * (primary/secondary/danger/activating -> gefüllt, tertiary -> Rahmen,
+ * text/danger-text -> nur Schrift), genau wie im Vereinsportal.
+ * "activating" (Angleichung an das Vereinsportal, 2026-12-20): eigene,
+ * tonfarben-unabhängige Rolle für besondere Handlungsaufforderungen -
+ * Mint-Fläche, Lila-Schrift.
  */
 const FORM_BY_VARIANT = {
     primary: 'solid',
     secondary: 'solid',
     tertiary: 'outline',
     text: 'text',
+    activating: 'solid',
     danger: 'solid',
     'danger-text': 'text',
 };

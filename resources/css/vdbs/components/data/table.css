@@ -2,20 +2,20 @@
 
 /* Tabellen (5.5): Zebra, sortierbare Spalten */
 
-.vdbs-table-wrap { overflow-x: auto; border: 1px solid var(--border-default); }
+.vdbs-table-wrap { overflow-x: auto; border: 1px solid var(--color-border); }
 
 .vdbs-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-small); }
 
 .vdbs-table caption { padding: var(--space-3); text-align: left; font-weight: var(--font-weight-bold); }
 
 .vdbs-table th,
-.vdbs-table td { padding: var(--space-3); text-align: left; border-bottom: 1px solid var(--border-default); }
+.vdbs-table td { padding: var(--space-3); text-align: left; border-bottom: 1px solid var(--color-border); }
 
-.vdbs-table thead th { background: var(--bg-surface); border-bottom: 2px solid var(--border-input); font-weight: var(--font-weight-bold); }
+.vdbs-table thead th { background: var(--color-surface); border-bottom: 2px solid var(--color-border-input); font-weight: var(--font-weight-bold); }
 
-.vdbs-table--zebra tbody tr:nth-child(even) { background: var(--bg-surface); }
+.vdbs-table--zebra tbody tr:nth-child(even) { background: var(--color-surface); }
 
-.vdbs-table tbody tr:hover { background: var(--bg-accent-soft); }
+.vdbs-table tbody tr:hover { background: var(--color-surface-mint); }
 
 .vdbs-table__sort {
     display: inline-flex; align-items: center; gap: var(--space-1);
@@ -35,7 +35,7 @@
 
 .vdbs-table__select .vdbs-choice__input::before { width: 1rem; height: 1rem; }
 
-.vdbs-table__select-count { margin: 0 0 var(--space-3); color: var(--text-muted); font-size: var(--font-size-small); }
+.vdbs-table__select-count { margin: 0 0 var(--space-3); color: var(--color-text-muted); font-size: var(--font-size-small); }
 
 /*
  * Klickbare Zeilen: Der Link der Zeile (.vdbs-table__row-link, meist im Namen) wird per ::after über die ganze Zeile

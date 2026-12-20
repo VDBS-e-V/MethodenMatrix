@@ -10,4 +10,4 @@
 
 .vdbs-bot-guard__status:empty { display: none; }
 .vdbs-bot-guard__status,
-.vdbs-bot-guard__notice { margin: 0 0 var(--space-4); font-size: var(--font-size-small); color: var(--text-muted); }
+.vdbs-bot-guard__notice { margin: 0 0 var(--space-4); font-size: var(--font-size-small); color: var(--color-text-muted); }

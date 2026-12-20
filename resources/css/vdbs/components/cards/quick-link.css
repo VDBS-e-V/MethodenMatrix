@@ -1,7 +1,7 @@
 /*
  * Kachel für gleichrangige Auswahllisten (Startseite: Workshop-Reihen,
  * Phasen; künftig ggf. ähnliche Listen). Einheitlicher Look mit einem
- * Markenakzent (--bg-brand) statt einer Einzelfarbe pro Eintrag - die
+ * Markenakzent (--color-secondary) statt einer Einzelfarbe pro Eintrag - die
  * frühere "Gruppenfarbe pro Kachel" (Styleguide 9.2, --color-group-1..6,
  * frühere Varianten --tone-1..6 sowie die Solid-Variante) gehört nicht
  * zum neuen Corporate Design und wurde entfernt (docs/DECISIONS.md,
@@ -18,16 +18,16 @@
     gap: var(--space-2);
     min-height: 4.5rem;
     padding: var(--space-3) var(--space-4);
-    border-top: 8px solid var(--bg-brand);
-    background: var(--bg-surface);
-    color: var(--text-default);
+    border-top: 8px solid var(--color-secondary);
+    background: var(--color-surface);
+    color: var(--color-text);
     font-weight: var(--font-weight-bold);
     text-align: center;
     text-decoration: none;
     transition: background-color var(--transition-fast);
 }
 
-.vdbs-quick-link__link:hover { background: var(--bg-accent-soft); color: var(--text-default); }
+.vdbs-quick-link__link:hover { background: var(--color-surface-mint); color: var(--color-text); }
 
 .vdbs-quick-link__icon { flex: 0 0 auto; }
 .vdbs-quick-link__label { overflow-wrap: anywhere; }

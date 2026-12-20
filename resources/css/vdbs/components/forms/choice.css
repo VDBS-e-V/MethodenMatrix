@@ -10,9 +10,9 @@
     width: 1.5rem;
     height: 1.5rem;
     margin: 0.125rem 0 0;
-    border: 2px solid var(--border-input);
-    background: var(--bg-page);
-    color: var(--text-on-brand);
+    border: 2px solid var(--color-border-input);
+    background: var(--color-background);
+    color: var(--color-on-secondary);
     cursor: pointer;
     display: inline-grid;
     place-content: center;
@@ -20,7 +20,7 @@
 
 .vdbs-choice--radio .vdbs-choice__input { border-radius: var(--radius-full); }
 
-.vdbs-choice__input:hover:not(:disabled) { border-color: var(--text-default); }
+.vdbs-choice__input:hover:not(:disabled) { border-color: var(--color-text); }
 
 .vdbs-choice__input:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 
@@ -34,23 +34,23 @@
 
 .vdbs-choice--radio .vdbs-choice__input::before { border-radius: var(--radius-full); background: currentColor; width: 0.625rem; height: 0.625rem; }
 
-.vdbs-choice__input:checked { background: var(--bg-brand); border-color: var(--text-success); }
+.vdbs-choice__input:checked { background: var(--color-secondary); border-color: var(--text-success); }
 .vdbs-choice__input:checked::before { transform: scale(1); }
 
 /* gemischter Zustand: Strich */
-.vdbs-choice--checkbox .vdbs-choice__input:indeterminate { background: var(--bg-brand); border-color: var(--text-success); }
+.vdbs-choice--checkbox .vdbs-choice__input:indeterminate { background: var(--color-secondary); border-color: var(--text-success); }
 .vdbs-choice--checkbox .vdbs-choice__input:indeterminate::before { transform: scale(1); clip-path: polygon(0 40%, 100% 40%, 100% 60%, 0 60%); }
 
-.vdbs-choice__input:disabled { border-color: var(--border-default); background: var(--bg-surface); color: var(--text-muted); cursor: not-allowed; }
-.vdbs-choice__input:disabled:checked { background: var(--border-default); border-color: var(--border-default); }
-.vdbs-choice__input:disabled + .vdbs-choice__label { color: var(--text-muted); cursor: not-allowed; }
+.vdbs-choice__input:disabled { border-color: var(--color-border); background: var(--color-surface); color: var(--color-text-muted); cursor: not-allowed; }
+.vdbs-choice__input:disabled:checked { background: var(--color-border); border-color: var(--color-border); }
+.vdbs-choice__input:disabled + .vdbs-choice__label { color: var(--color-text-muted); cursor: not-allowed; }
 
 .vdbs-choice--error .vdbs-choice__input,
 .vdbs-choice__input[aria-invalid="true"] { border-color: var(--text-error); }
 
 .vdbs-choice__label { padding-block: 0.125rem; line-height: var(--line-height-body); cursor: pointer; }
 
-.vdbs-choice__hint { margin: var(--space-1) 0 0 calc(1.5rem + var(--space-3)); color: var(--text-muted); font-size: var(--font-size-small); }
+.vdbs-choice__hint { margin: var(--space-1) 0 0 calc(1.5rem + var(--space-3)); color: var(--color-text-muted); font-size: var(--font-size-small); }
 
 .vdbs-choice .vdbs-field__message { margin-top: var(--space-1); }
 

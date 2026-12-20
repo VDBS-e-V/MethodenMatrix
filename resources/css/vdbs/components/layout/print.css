@@ -1,7 +1,41 @@
-/* Druckansicht */
-
+/*
+ * Druckansicht (Angleichung an das Vereinsportal, 2026-12-20, Corporate-Design-Vorgabe Kap. 12
+ * „Druckoptimierung“).
+ *
+ * Die Flächen-/Markenrollen werden für den Druck zentral in tokens.css auf Weiß/Schwarz umgebogen
+ * (weißer Papierhintergrund, schwarze Fließtexte, keine vollflächigen Marken-/Statushintergründe) -
+ * hier nur Struktur: Bedienelemente/Navigation ausblenden, sinnvolle Seitenumbrüche, keine Schatten.
+ */
 @media print {
-    .vdbs-header__top,
-    .vdbs-header__actions,
-    .vdbs-footer__columns { display: none; }
+    * { box-shadow: none !important; text-shadow: none !important; }
+
+    /* Navigation, Bedienelemente und reine Bildschirm-Overlays: für die Druckausgabe nicht relevant */
+    .vdbs-header,
+    .vdbs-footer,
+    .vdbs-back-to-top,
+    .vdbs-breadcrumb,
+    .vdbs-pagination,
+    .vdbs-tab-nav,
+    .vdbs-stepper,
+    .vdbs-side-nav,
+    .vdbs-dropdown,
+    .vdbs-toast-region,
+    .vdbs-modal,
+    .vdbs-drawer,
+    .vdbs-btn,
+    .vdbs-skip-link { display: none !important; }
+
+    /* Sinnvolle Seitenumbrüche: Überschriften nicht am Seitenende verwaisen lassen, Boxen/Tabellen/Zeilen nicht zerreißen */
+    h1, h2, h3, h4 { break-after: avoid; }
+    .vdbs-card,
+    .vdbs-alert,
+    .vdbs-toast,
+    .vdbs-stat,
+    .vdbs-knowledge-box,
+    .vdbs-reflection-box,
+    .vdbs-teaser,
+    .vdbs-feature,
+    .vdbs-quote,
+    table,
+    tr { break-inside: avoid; }
 }

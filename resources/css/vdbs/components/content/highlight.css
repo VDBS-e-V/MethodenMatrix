@@ -1,0 +1,17 @@
+/* Markierungsfläche (Angleichung an das Vereinsportal, Corporate-Design-Vorgabe 2026-12-20): grafisches
+   Markenelement für kurze Botschaften. Leicht geneigt, keine Schatten, keine Farbverläufe, keine Animation. */
+
+.vdbs-highlight {
+    display: inline-block;
+    transform: rotate(-2deg);
+    padding: 0.1em 0.5em;
+    background: var(--bg-highlight);
+    color: var(--text-on-highlight);
+    font-family: var(--font-family-display);
+    line-height: 1.3; /* etwas Luft, damit nichts abgeschnitten wirkt */
+}
+
+.vdbs-highlight--lila {
+    background: var(--bg-highlight-alt);
+    color: var(--text-on-highlight-alt);
+}

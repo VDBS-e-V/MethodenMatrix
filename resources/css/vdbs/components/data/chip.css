@@ -6,30 +6,34 @@
     gap: var(--space-2);
     min-height: var(--size-touch);
     padding: var(--space-2) var(--space-4);
-    border: 1px solid var(--border-input);
-    background: var(--bg-page);
-    color: var(--text-default);
+    border: 1px solid var(--color-border-input);
+    background: var(--color-background);
+    color: var(--color-text);
     font-weight: var(--font-weight-bold);
     font-size: var(--font-size-small);
     text-decoration: none;
     transition: background-color var(--transition-fast);
 }
 
-.vdbs-chip__link:hover { background: var(--bg-accent-soft); color: var(--text-default); }
+.vdbs-chip__link:hover { background: var(--color-surface-mint); color: var(--color-text); }
 .vdbs-chip__icon { flex: 0 0 auto; }
 .vdbs-chip__link .vdbs-group-mark { width: 1.5rem; height: 1.5rem; font-size: var(--font-size-caption); }
 
-/* Gruppenfarbe als Schrift- und Rahmenfarbe; die Schrift wird für den Kontrast leicht mit der Textfarbe abgedunkelt */
+/* Gruppenfarbe als Schrift- und Rahmenfarbe; seit der Angleichung an das Vereinsportal (2026-12-20)
+   einheitlich die Markenfarbe Lila (--group-N zeigt jetzt auf --color-primary), die Schrift wird für den
+   Kontrast leicht mit der Textfarbe abgedunkelt */
 .vdbs-chip[class*="vdbs-chip--group-"] .vdbs-chip__link {
     border: 2px solid var(--chip-group);
-    background: var(--bg-page);
-    color: color-mix(in srgb, var(--chip-group) 55%, var(--text-default));
+    background: var(--color-background);
+    color: color-mix(in srgb, var(--chip-group) 55%, var(--color-text));
 }
-/* Hover: Hintergrund färbt sich leicht in der Gruppenfarbe, die Schrift wird Ink */
-.vdbs-chip[class*="vdbs-chip--group-"] { --chip-hover-text: var(--text-on-group-light); }
+/* Hover: Hintergrund färbt sich leicht in der Gruppenfarbe (bleibt hell), die Schrift bleibt die normale
+   Textfarbe - bis zur Vereinheitlichung wurde hier --text-on-group-light verwendet, das ist seit der
+   Vereinheitlichung Weiß und wäre auf dem weiterhin hellen Hover-Hintergrund nicht mehr lesbar (derselbe
+   Fund/dieselbe Korrektur wie heute im Vereinsportal) */
 .vdbs-chip[class*="vdbs-chip--group-"] .vdbs-chip__link:hover {
-    background: color-mix(in srgb, var(--chip-group) 15%, var(--bg-page));
-    color: var(--chip-hover-text);
+    background: color-mix(in srgb, var(--chip-group) 15%, var(--color-background));
+    color: var(--color-text);
     text-decoration: underline;
 }
 /*

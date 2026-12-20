@@ -4,8 +4,8 @@
     display: inline-flex;
     align-items: center;
     padding-left: var(--space-3);
-    border: var(--border-width) solid var(--border-input);
-    background: var(--bg-surface);
+    border: var(--border-width) solid var(--color-border-input);
+    background: var(--color-surface);
     font-size: var(--font-size-small);
 }
 
@@ -15,7 +15,7 @@
     justify-content: center;
     width: var(--size-touch);
     height: var(--size-touch);
-    color: var(--text-default);
+    color: var(--color-text);
 }
 
-.vdbs-filter-tag__remove:hover { background: var(--bg-accent-soft); }
+.vdbs-filter-tag__remove:hover { background: var(--color-surface-mint); }

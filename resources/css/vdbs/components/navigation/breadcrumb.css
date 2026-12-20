@@ -1,6 +1,6 @@
 /* Breadcrumb */
 
-.vdbs-breadcrumb { padding-block: var(--space-3); font-size: var(--font-size-small); line-height: 1.4; color: var(--text-muted); }
+.vdbs-breadcrumb { padding-block: var(--space-3); font-size: var(--font-size-small); line-height: 1.4; color: var(--color-text-muted); }
 
 .vdbs-breadcrumb ol { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 
@@ -26,6 +26,6 @@
 .vdbs-breadcrumb [aria-current="page"] { text-decoration: underline; text-underline-offset: 0.2em; }
 
 /* Leiste direkt unter dem Kopfbereich: farbig abgesetzt, gehört optisch zum Header; der Inhalt liegt im Container der Seite */
-.vdbs-breadcrumb-bar { background: var(--bg-surface); border-bottom: 1px solid var(--border-default); }
+.vdbs-breadcrumb-bar { background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
 
-.vdbs-breadcrumb-bar .vdbs-breadcrumb { padding-block: var(--space-2); color: var(--text-default); }
+.vdbs-breadcrumb-bar .vdbs-breadcrumb { padding-block: var(--space-2); color: var(--color-text); }

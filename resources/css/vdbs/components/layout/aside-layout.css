@@ -17,7 +17,7 @@
 .vdbs-aside-layout--image .vdbs-aside-layout__aside .vdbs-image__img { height: 100%; object-fit: cover; }
 
 /* Fläche */
-.vdbs-aside-layout--panel .vdbs-aside-layout__aside { padding: var(--space-5); background: var(--bg-surface); align-self: start; }
+.vdbs-aside-layout--panel .vdbs-aside-layout__aside { padding: var(--space-5); background: var(--color-surface); align-self: start; }
 
 /* Seitenleiste */
 .vdbs-aside-layout--sidebar .vdbs-aside-layout__aside { align-self: start; }

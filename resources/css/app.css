@@ -52,7 +52,7 @@
  * serverseitig bereinigtes HTML (F-04, M03). Kein eigenes Typografie-
  * Plugin - nur so viel wie fuer Lesbarkeit der erlaubten Elemente
  * (Listen, Tabellen, Ueberschriften) noetig. Rahmenfarbe jetzt der
- * VDBS-Token --border-default statt eines frei gewaehlten Grautons
+ * VDBS-Token --color-border statt eines frei gewaehlten Grautons
  * (O13-Abschluss, docs/DECISIONS.md).
  */
 .richtext :is(h2, h3, h4, h5, h6) {
@@ -80,7 +80,7 @@
 }
 .richtext th,
 .richtext td {
-    border: 1px solid var(--border-default);
+    border: 1px solid var(--color-border);
     padding: 0.25rem 0.5rem;
 }
 .richtext img {

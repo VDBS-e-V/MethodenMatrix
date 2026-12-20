@@ -1,6 +1,6 @@
 /* Schritt-Anzeige */
 
-.vdbs-stepper__summary { margin: 0 0 var(--space-3); color: var(--text-muted); font-size: var(--font-size-small); }
+.vdbs-stepper__summary { margin: 0 0 var(--space-3); color: var(--color-text-muted); font-size: var(--font-size-small); }
 .vdbs-stepper__list { display: flex; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 
 .vdbs-stepper__step { position: relative; display: flex; flex: 1 1 0; align-items: flex-start; gap: var(--space-3); min-width: 0; }
@@ -12,29 +12,29 @@
     justify-content: center;
     width: 2rem;
     height: 2rem;
-    border: var(--border-width-strong) solid var(--border-input);
-    background: var(--bg-page);
-    color: var(--text-default);
+    border: var(--border-width-strong) solid var(--color-border-input);
+    background: var(--color-background);
+    color: var(--color-text);
     font-size: var(--font-size-small);
     font-weight: var(--font-weight-bold);
 }
 
 .vdbs-stepper__text { display: grid; gap: var(--space-1); padding-top: 0.3125rem; min-width: 0; }
 .vdbs-stepper__label { font-weight: var(--font-weight-bold); }
-.vdbs-stepper__hint { color: var(--text-muted); font-size: var(--font-size-small); }
+.vdbs-stepper__hint { color: var(--color-text-muted); font-size: var(--font-size-small); }
 
-.vdbs-stepper__step--done .vdbs-stepper__marker { border-color: var(--bg-action); background: var(--bg-action); color: var(--text-on-action); }
-.vdbs-stepper__step--current .vdbs-stepper__marker { border-color: var(--bg-action); box-shadow: 0 0 0 3px var(--bg-accent-soft); }
-.vdbs-stepper__step--todo .vdbs-stepper__label { color: var(--text-muted); font-weight: var(--font-weight-regular); }
+.vdbs-stepper__step--done .vdbs-stepper__marker { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-primary); }
+.vdbs-stepper__step--current .vdbs-stepper__marker { border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-surface-mint); }
+.vdbs-stepper__step--todo .vdbs-stepper__label { color: var(--color-text-muted); font-weight: var(--font-weight-regular); }
 
 /* Verbindungslinie zum nächsten Schritt */
 .vdbs-stepper__step:not(:last-child)::after {
     content: "";
     position: absolute;
-    background: var(--border-input);
+    background: var(--color-border-input);
 }
 
-.vdbs-stepper__step--done:not(:last-child)::after { background: var(--bg-action); }
+.vdbs-stepper__step--done:not(:last-child)::after { background: var(--color-primary); }
 
 /* horizontal: Marker oben, Text darunter; die Linie läuft zwischen den Markern */
 .vdbs-stepper--horizontal .vdbs-stepper__step { flex-direction: column; gap: var(--space-2); }

@@ -1,0 +1,17 @@
+/* Wissensbox (Angleichung an das Vereinsportal, Corporate-Design-Vorgabe 2026-12-20): Pastellmint-Fläche
+   für Hintergrundwissen und Fakten. */
+
+.vdbs-knowledge-box {
+    padding: var(--space-5);
+    background: var(--color-surface-mint);
+    color: var(--color-text);
+}
+
+.vdbs-knowledge-box__heading {
+    margin: 0 0 var(--space-3);
+    color: var(--text-success); /* "Dunkelmint" - semantisches Grün statt Primitiv */
+    font-size: var(--font-size-h4);
+    font-weight: var(--font-weight-bold);
+}
+
+.vdbs-knowledge-box__body :last-child { margin-bottom: 0; }

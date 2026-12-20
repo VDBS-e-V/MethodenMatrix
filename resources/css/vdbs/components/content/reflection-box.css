@@ -1,0 +1,23 @@
+/* Reflexions-/Diskussionsbox (Angleichung an das Vereinsportal, Corporate-Design-Vorgabe 2026-12-20):
+   Pastelllila-Fläche für Reflexions- und Diskussionsfragen. */
+
+.vdbs-reflection-box {
+    padding: var(--space-5);
+    background: var(--color-surface-purple);
+    color: var(--color-text);
+}
+
+.vdbs-reflection-box__heading {
+    margin: 0 0 var(--space-3);
+    color: var(--color-heading);
+    font-size: var(--font-size-h4);
+    font-weight: var(--font-weight-bold);
+}
+
+/* Nur für kurze, plakative Impulsfragen - nicht für Fließtext oder lange Fragen. */
+.vdbs-reflection-box__heading--prompt {
+    font-family: var(--font-family-display);
+    font-weight: normal;
+}
+
+.vdbs-reflection-box__body :last-child { margin-bottom: 0; }

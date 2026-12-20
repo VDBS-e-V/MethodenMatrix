@@ -3,15 +3,15 @@
 .vdbs-input-group {
     display: flex;
     align-items: stretch;
-    border: 1px solid var(--border-input);
+    border: 1px solid var(--color-border-input);
     border-radius: var(--radius-md);
     background: var(--field-bg);
 }
 
-.vdbs-input-group:hover:not(.vdbs-input-group--disabled) { border-color: var(--text-default); }
+.vdbs-input-group:hover:not(.vdbs-input-group--disabled) { border-color: var(--color-text); }
 
 .vdbs-input-group:focus-within {
-    border-color: var(--text-default);
+    border-color: var(--color-text);
     outline: 3px solid var(--focus-ring);
     outline-offset: 2px;
 }
@@ -25,14 +25,14 @@
 .vdbs-input-group--disabled .vdbs-input-group__addon { background: transparent; color: var(--field-disabled-fg); }
 
 /* Nur lesen: gestrichelter Rand, graue Fläche, Schloss am Ende */
-.vdbs-input-group--readonly { border-style: dashed; background: var(--bg-surface); }
+.vdbs-input-group--readonly { border-style: dashed; background: var(--color-surface); }
 
 .vdbs-input-group__addon {
     display: inline-flex;
     align-items: center;
     padding-inline: var(--space-3);
-    background: var(--bg-surface);
-    color: var(--text-muted);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
     white-space: nowrap;
 }
 

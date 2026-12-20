@@ -42,6 +42,16 @@ eigene Version getaggt (Status laut docs/PROGRESS.md in Klammern).
 - Rich-Text-Editor von Quill auf selbst gehostetes TinyMCE umgestellt
   (inkl. Tabellen-Unterstützung).
 - `LICENSE` (MIT) ergänzt.
+- Design-Angleichung an das Vereinsportal (2026-12-20/21, *implementiert*):
+  Semantik-Tokens auf dieselben, in der Corporate-Design-Vorgabe wörtlich
+  genannten Namen umbenannt (`--color-primary`/`-secondary`/`-background`
+  usw. statt `--bg-action`/`--bg-brand`/`--bg-page`); Fluid-Type-Scale
+  (`clamp()`) für Überschriften/Hero-Titel, neue Abstandsstufe `--space-14`
+  (128px), neue Komponenten Wissensbox (`KnowledgeBox`), Reflexionsbox
+  (`ReflectionBox`) und Highlight-Markierungsfläche (`Highlight`), neue
+  Button-Rolle `activating`, H1 jetzt in der Markenfarbe Lila, Druckstile
+  (`@media print`) nach Kap. 12 der Vorgabe, Gruppenfarben vereinheitlicht
+  auf Lila.
 
 ### Geändert
 
