@@ -6,6 +6,8 @@ use App\Modules\Methods\Models\Method;
 use App\Modules\Methods\Models\MethodVersion;
 use App\Modules\Methods\Models\Tag;
 use App\Modules\ReferenceData\Models\MethodType;
+use App\Modules\ReferenceData\Models\Phase;
+use App\Modules\ReferenceData\Models\SocialForm;
 use App\Support\Installer\InstallerLock;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\ActsAsPortalUser;
@@ -88,8 +90,8 @@ class MethodMetadataFieldsTest extends TestCase
             'social_form_ids' => [],
         ])->assertSessionDoesntHaveErrors();
 
-        $phase = \App\Modules\ReferenceData\Models\Phase::factory()->create();
-        $socialForm = \App\Modules\ReferenceData\Models\SocialForm::factory()->create();
+        $phase = Phase::factory()->create();
+        $socialForm = SocialForm::factory()->create();
 
         $this->patch("/methoden/{$method->id}/entwurf", [
             'lock_token' => $lockToken,

@@ -4,10 +4,13 @@ namespace Tests\Feature\Export;
 
 use App\Modules\Methods\Models\Method;
 use App\Modules\Methods\Models\MethodVersion;
+use App\Modules\Methods\Models\Tag;
+use App\Modules\ReferenceData\Models\MethodType;
 use App\Support\Installer\InstallerLock;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\ActsAsPortalUser;
 use Tests\TestCase;
+use ZipArchive;
 
 /**
  * F-11 Export, Baustein 4 (M09, EXPORT_CONTRACT.md Abschnitt 3):
@@ -80,7 +83,7 @@ class MethodWordTest extends TestCase
      */
     public function test_published_word_export_contains_the_four_new_metadata_fields(): void
     {
-        $methodType = \App\Modules\ReferenceData\Models\MethodType::query()->create(['name' => 'Energizer']);
+        $methodType = MethodType::query()->create(['name' => 'Energizer']);
         $method = Method::factory()->create(['created_by' => 'sub-owner']);
         $version = MethodVersion::factory()->published()->for($method)->create([
             'created_by' => 'sub-owner',
@@ -89,14 +92,14 @@ class MethodWordTest extends TestCase
             'method_type_id' => $methodType->id,
             'location' => 'outdoor',
         ]);
-        $tag = \App\Modules\Methods\Models\Tag::query()->create(['name' => 'Draußen']);
+        $tag = Tag::query()->create(['name' => 'Draußen']);
         $version->tags()->attach($tag);
 
         $this->loginAsPortalUser('sub-team', ['team']);
 
         $content = $this->get("/export/methoden/{$method->id}/word")->getContent();
 
-        $zip = new \ZipArchive();
+        $zip = new ZipArchive;
         $tmpFile = tempnam(sys_get_temp_dir(), 'docx');
         file_put_contents($tmpFile, $content);
         $zip->open($tmpFile);
