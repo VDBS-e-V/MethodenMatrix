@@ -9,6 +9,10 @@
  * Stern-Symbol markiert, nicht über Farbe. Skaliert dadurch auch bei
  * mehr als 6 Einträgen (die alte Farbrotation wiederholte sich ab
  * Eintrag 7).
+ *
+ * Markenakzent als linker statt oberer Rand (Issue #75, Rückmeldung zum
+ * Screenshot von PR #73: "Lass uns bitte eher mit einem Rand auf der
+ * linken Seite arbeiten").
  */
 
 .vdbs-quick-link__link {
@@ -18,7 +22,7 @@
     gap: var(--space-2);
     min-height: 4.5rem;
     padding: var(--space-3) var(--space-4);
-    border-top: 8px solid var(--color-secondary);
+    border-left: 8px solid var(--color-secondary);
     background: var(--color-surface);
     color: var(--color-text);
     font-weight: var(--font-weight-bold);

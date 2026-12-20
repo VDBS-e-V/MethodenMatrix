@@ -1794,3 +1794,10 @@ IMPORT_CONTRACT.md/EXPORT_CONTRACT.md Formatversion 2).
 
 **Nächster Schritt:** Rückmeldung an den Projektverantwortlichen (PR #77,
 CI grün) - kein Merge ohne ausdrückliche Freigabe.
+
+## Startseite-Kacheln: Markenakzent als linker statt oberer Rand (Issue #75) | implementiert
+
+- `quick-link.css`: `border-top` zu `border-left` geändert, Rest der Komponente unverändert.
+- `npm run build`/`lint`/`test`: erfolgreich (43/43 Tests).
+- Visuell per Headless-Chrome-Screenshot geprüft.
+- docs/DECISIONS.md entsprechend ergänzt (2026-12-21).
