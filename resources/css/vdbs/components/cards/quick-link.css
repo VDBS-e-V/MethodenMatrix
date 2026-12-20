@@ -8,7 +8,8 @@
  * 2026-12-19). Empfohlene Einträge werden weiterhin über das
  * Stern-Symbol markiert, nicht über Farbe. Skaliert dadurch auch bei
  * mehr als 6 Einträgen (die alte Farbrotation wiederholte sich ab
- * Eintrag 7).
+ * Eintrag 7). Markenakzent als linker Rand statt oberem Rand
+ * (Rückmeldung 2026-12-20, docs/DECISIONS.md).
  */
 
 .vdbs-quick-link__link {
@@ -18,7 +19,7 @@
     gap: var(--space-2);
     min-height: 4.5rem;
     padding: var(--space-3) var(--space-4);
-    border-top: 8px solid var(--bg-brand);
+    border-left: 8px solid var(--bg-brand);
     background: var(--bg-surface);
     color: var(--text-default);
     font-weight: var(--font-weight-bold);

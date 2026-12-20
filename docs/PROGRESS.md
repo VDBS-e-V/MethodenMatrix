@@ -1747,3 +1747,17 @@ sein ("Startseite + Grundlage für spätere Stellen").
 
 **Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
 ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge.
+
+## Startseite-Kacheln: Markenakzent als linker Rand | implementiert
+
+Rückmeldung zum Screenshot der mit PR #73 eingeführten Kacheln: "Lass uns
+bitte eher mit einem Rand auf der linken Seite arbeiten."
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| `quick-link.css` angepasst | implementiert | 2026-12-20 | `border-top: 8px solid var(--bg-brand)` zu `border-left: 8px solid var(--bg-brand)` geändert, Kommentar ergänzt. Rest der Komponente unverändert. |
+| Visuelle Verifikation | implementiert | 2026-12-20 | Kompiliertes CSS über eine lokale Testseite mit `google-chrome --headless --screenshot` gerendert: linker Markenakzent statt oberem, zentrierter Text weiterhin gut lesbar. Testseite nicht eingecheckt. |
+| Lokale Verifikation | implementiert | 2026-12-20 | `npm run build` erfolgreich. Reine CSS-Änderung, keine Tests betroffen. |
+
+**Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
+ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge.
