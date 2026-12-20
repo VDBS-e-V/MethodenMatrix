@@ -37,4 +37,32 @@ final class MethodLabels
 
         return "{$version->group_size_min}–{$version->group_size_max} Personen";
     }
+
+    /** M10 (docs/DECISIONS.md 2026-12-21): optionales Feld, daher '–' ohne Angabe. */
+    public static function location(MethodVersion $version): string
+    {
+        return match ($version->location) {
+            'indoor' => 'Drinnen',
+            'outdoor' => 'Draußen',
+            'both' => 'Beides',
+            default => '–',
+        };
+    }
+
+    /**
+     * Wie {@see location()}, aber als rückimportierbarer Rohwert für den
+     * Excel-/CSV-Export (`durchfuehrungsort`-Spalte, IMPORT_CONTRACT.md) -
+     * leer statt "–", kleingeschrieben statt der Anzeige-Großschreibung,
+     * damit ein Export ohne Anpassung wieder importierbar ist
+     * (ImportRowValidator::resolveLocation()).
+     */
+    public static function locationImportValue(MethodVersion $version): string
+    {
+        return match ($version->location) {
+            'indoor' => 'drinnen',
+            'outdoor' => 'draußen',
+            'both' => 'beides',
+            default => '',
+        };
+    }
 }

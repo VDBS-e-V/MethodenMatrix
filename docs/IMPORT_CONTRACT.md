@@ -16,22 +16,44 @@ berücksichtigen.
 
 `titel`, `material`, `durchfuehrung`, `dauer_min`, `dauer_max`,
 `gruppengroesse_min`, `gruppengroesse_max`, `gruppengroesse_unbegrenzt`,
-`sozialformen`, `phase`, `workshop_reihen`. Formatversion `1`, in XLSX als
-Infoblatt/Kommentarzelle, in CSV als auskommentierte erste Zeile
-(`# format_version=1`, beim Einlesen übersprungen).
+`sozialformen`, `phase`, `workshop_reihen`, `kurzbeschreibung`,
+`methodentyp`, `durchfuehrungsort`, `schlagwoerter`. Formatversion `2`
+(M10, docs/DECISIONS.md 2026-12-21 "Metadaten-Erweiterung Methoden" -
+die vier zuletzt genannten Spalten kamen mit dieser Formatversion hinzu;
+rückwärtskompatibel, eine mit Formatversion 1 heruntergeladene Vorlage
+bleibt importierbar, die vier neuen Felder bleiben dabei einfach leer),
+in XLSX als Infoblatt/Kommentarzelle, in CSV als auskommentierte erste
+Zeile (`# format_version=2`, beim Einlesen übersprungen).
 
-Mehrfachwerte (`sozialformen`, `workshop_reihen`) mit Semikolon innerhalb
-eines Felds. CSV: UTF-8 mit BOM, **Komma** als Feldtrennzeichen (RFC 4180,
-Anführungszeichen bei Komma/Zeilenumbruch im Feld) - bewusst nicht
-Semikolon, da das sonst mit dem Mehrfachwerte-Trennzeichen kollidieren
-würde.
+Mehrfachwerte (`sozialformen`, `workshop_reihen`, `schlagwoerter`) mit
+Semikolon innerhalb eines Felds. CSV: UTF-8 mit BOM, **Komma** als
+Feldtrennzeichen (RFC 4180, Anführungszeichen bei Komma/Zeilenumbruch im
+Feld) - bewusst nicht Semikolon, da das sonst mit dem
+Mehrfachwerte-Trennzeichen kollidieren würde.
+
+**Die vier neuen Spalten** (M10, optionale Metadaten, keine der sechs
+fachlichen Pflichtfelder aus PROJECT_SPEC.md Abschnitt 4):
+
+- `kurzbeschreibung`: Klartext ohne HTML, maximal 300 Zeichen.
+- `methodentyp`: genau ein Name aus der aktuellen, verwaltbaren
+  Methodentyp-Liste (analog zu `phase`) - unbekannter Wert ist ein
+  Fehler, keine automatische Neuanlage (anders als bei
+  `workshop_reihen`/`schlagwoerter`).
+- `durchfuehrungsort`: einer von `drinnen`/`draußen`/`beides`
+  (Groß-/Kleinschreibung wird ignoriert), leer = keine Angabe.
+- `schlagwoerter`: Mehrfachwert, beliebige Namen - unbekannte Schlagwörter
+  werden **ohne** gesonderte Bestätigung automatisch angelegt (anders als
+  bei `workshop_reihen`, da Schlagwörter keine eigene
+  Verwaltungsoberfläche mit Lösch-/Umbenennungsworkflow haben, siehe
+  docs/DECISIONS.md).
 
 ## Validierung
 
 - Unvollständige Angaben als Entwurf zulässig, ungültige Datentypen und
-  unbekannte Phasen/Sozialformen als Fehler markieren.
-- Unbekannte Workshop-Reihen nach Anzeige in Vorschau und Bestätigung
-  automatisch anlegen.
+  unbekannte Phasen/Sozialformen/Methodentypen als Fehler markieren.
+- Unbekannte Workshop-Reihen und Schlagwörter nach Anzeige in Vorschau und
+  Bestätigung automatisch anlegen (Schlagwörter sogar ohne gesonderte
+  Bestätigung, siehe Schema-Abschnitt oben).
 - Fehlertoleranter Titelvergleich im Bestand (veröffentlicht, Entwurf,
   Archiv) und innerhalb der Importdatei: Normalisierung (Kleinschreibung,
   Trimmen, Mehrfach-Leerzeichen zusammengefasst), danach normalisiert

@@ -111,6 +111,18 @@
         border: 1px solid #9ca3af;
         padding: 4px;
     }
+
+    .short-description {
+        margin: 0 0 10px 0;
+        font-style: italic;
+        color: #4b5563;
+    }
+
+    .tags {
+        margin: 0 0 16px 0;
+        font-size: 10px;
+        color: #6b7280;
+    }
 </style>
 </head>
 <body>
@@ -131,6 +143,10 @@
 
 <h1>{{ $title }}</h1>
 
+@if($shortDescription)
+    <p class="short-description">{{ $shortDescription }}</p>
+@endif
+
 <table class="meta">
     <tr>
         <td class="label">Phase</td>
@@ -144,7 +160,17 @@
         <td class="label">Sozialform</td>
         <td>{{ $socialFormNames }}</td>
     </tr>
+    <tr>
+        <td class="label">Methodentyp</td>
+        <td>{{ $methodType ?? '–' }}</td>
+        <td class="label">Durchführungsort</td>
+        <td>{{ $locationLabel }}</td>
+    </tr>
 </table>
+
+@if($tagNames)
+    <p class="tags">Schlagwörter: {{ $tagNames }}</p>
+@endif
 
 <h2>Material</h2>
 @if($materialNotRequired)

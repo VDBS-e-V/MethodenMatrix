@@ -32,20 +32,26 @@ wählbar durch die exportierende Person.
 **Schema (identisch zu IMPORT_CONTRACT.md, damit rückimportierbar):**
 `titel`, `material`, `durchfuehrung`, `dauer_min`, `dauer_max`,
 `gruppengroesse_min`, `gruppengroesse_max`, `gruppengroesse_unbegrenzt`,
-`sozialformen`, `phase`, `workshop_reihen`. Formatversion `1`, gleiche
-Konvention wie beim Import (Infoblatt/Kommentarzelle in XLSX,
-auskommentierte erste Zeile in CSV). CSV: UTF-8 mit BOM, Komma als
-Feldtrennzeichen, Mehrfachwerte mit Semikolon (siehe
-IMPORT_CONTRACT.md).
+`sozialformen`, `phase`, `workshop_reihen`, `kurzbeschreibung`,
+`methodentyp`, `durchfuehrungsort`, `schlagwoerter`. Formatversion `2`
+(M10, docs/DECISIONS.md 2026-12-21, siehe IMPORT_CONTRACT.md für die vier
+neuen Spalten), gleiche Konvention wie beim Import
+(Infoblatt/Kommentarzelle in XLSX, auskommentierte erste Zeile in CSV).
+CSV: UTF-8 mit BOM, Komma als Feldtrennzeichen, Mehrfachwerte mit
+Semikolon (siehe IMPORT_CONTRACT.md).
 
 Zusätzlich, nur im Export (nicht Teil des Importschemas, da rein
 informativ und beim Reimport ignoriert): `status` (`Entwurf` /
 `Veröffentlicht`), `zuletzt_geaendert` (ISO-8601).
 
-**Keine** Zusatzfelder vorwegnehmen, die laut PROJECT_SPEC.md Abschnitt
-18 ("Langfristige Erweiterungen") im Datenmodell noch gar nicht existieren
-(Schlagwörter, Autor/Quelle, Lizenz, Schwierigkeitsgrad, ...) - erst nach
-eigener, separater Entscheidung zur Einführung dieser Felder.
+Vier der in PROJECT_SPEC.md Abschnitt 18 ("Langfristige Erweiterungen")
+genannten Felder (Kurzbeschreibung, Methodentyp, Durchführungsort,
+Schlagwörter) wurden per separater, ausdrücklicher Entscheidung des
+Projektverantwortlichen vorgezogen und sind seit Formatversion 2 (M10,
+docs/DECISIONS.md 2026-12-21) Teil dieses Schemas (siehe oben). **Keine**
+weiteren, noch nicht eingeführten Abschnitt-18-Felder vorwegnehmen (Autor/
+Quelle, Lizenz, Schwierigkeitsgrad, ...) - erst nach eigener, separater
+Entscheidung zur Einführung.
 
 HTML-Felder (`material`, `durchfuehrung`) werden als bereinigtes HTML
 (gleiche Allowlist wie Editor/Import) in die Zelle geschrieben, nicht als
@@ -67,8 +73,10 @@ im Ergebnis vermerkt statt den gesamten Sammel-PDF-Vorgang abzubrechen
 ## 3. Word-Export (.docx)
 
 Einzelmethode als `.docx`, inhaltlich deckungsgleich zum Einzel-PDF
-(F-06): alle MVP-Felder und Phase, keine Workshop-Reihen, Bilder/
-Tabellen/Formatierungen übernehmen, Entwurf deutlich markiert. **Kein**
+(F-06): alle MVP-Felder, Phase und (seit M10) die optionalen Metadaten
+Kurzbeschreibung/Methodentyp/Durchführungsort/Schlagwörter, keine
+Workshop-Reihen, Bilder/Tabellen/Formatierungen übernehmen, Entwurf
+deutlich markiert. **Kein**
 QR-Code (ergibt in einem bearbeitbaren Format keinen Sinn) und **kein**
 automatisches Einbetten von PDF-Anhängen als Seiten (anders als beim
 PDF-Export) - Anhänge bleiben separat herunterladbar.

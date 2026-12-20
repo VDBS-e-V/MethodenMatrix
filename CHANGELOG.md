@@ -52,6 +52,14 @@ eigene Version getaggt (Status laut docs/PROGRESS.md in Klammern).
   Button-Rolle `activating`, H1 jetzt in der Markenfarbe Lila, Druckstile
   (`@media print`) nach Kap. 12 der Vorgabe, Gruppenfarben vereinheitlicht
   auf Lila.
+- Vier neue, optionale Metadatenfelder zu Methoden (M10, 2026-12-21,
+  *implementiert*): Kurzbeschreibung (ersetzt als Vorschau-Teaser in der
+  Suche den bisherigen reinen Durchführungs-Textausriss, sofern gesetzt),
+  Methodentyp (neue, zentral verwaltbare, aber optionale Referenzliste),
+  Durchführungsort (drinnen/draußen/beides) und Schlagwörter (frei
+  vergeben, automatisch angelegt, ohne eigene Verwaltungsoberfläche).
+  Neue Filter in der Suche, Ergänzung in PDF-/Word-Einzelexport sowie im
+  Import-/Export-Schema (Formatversion 2, rückwärtskompatibel).
 
 ### Geändert
 

@@ -36,12 +36,16 @@ function toggleId(list, id) {
  * dagegen schaltet sofort um und wird serverseitig je Portal-Konto
  * gespeichert (`preferredView`).
  */
-export default function SearchIndex({ filters, results, total, durationBudgets, phases, socialForms, workshopSeries, preferredView }) {
+export default function SearchIndex({
+    filters, results, total, durationBudgets, phases, socialForms, workshopSeries, methodTypes, locationOptions, preferredView,
+}) {
     const [form, setForm] = useState({
         q: filters.query || '',
         phaseIds: filters.phaseIds || [],
         socialFormIds: filters.socialFormIds || [],
         workshopSeriesIds: filters.workshopSeriesIds || [],
+        methodTypeIds: filters.methodTypeIds || [],
+        locations: filters.locations || [],
         durationBudget: filters.durationBudget || '',
         groupSize: filters.groupSize || '',
         sort: filters.sort || '',
@@ -54,6 +58,8 @@ export default function SearchIndex({ filters, results, total, durationBudgets, 
         || form.phaseIds.length > 0
         || form.socialFormIds.length > 0
         || form.workshopSeriesIds.length > 0
+        || form.methodTypeIds.length > 0
+        || form.locations.length > 0
         || form.durationBudget
         || form.groupSize,
     );
@@ -66,6 +72,8 @@ export default function SearchIndex({ filters, results, total, durationBudgets, 
             phase_ids: form.phaseIds,
             social_form_ids: form.socialFormIds,
             workshop_series_ids: form.workshopSeriesIds,
+            method_type_ids: form.methodTypeIds,
+            locations: form.locations,
             duration_budget: form.durationBudget || undefined,
             group_size: form.groupSize || undefined,
             sort: form.sort || undefined,
@@ -83,6 +91,8 @@ export default function SearchIndex({ filters, results, total, durationBudgets, 
         form.phaseIds.forEach((id) => params.append('phase_ids[]', id));
         form.socialFormIds.forEach((id) => params.append('social_form_ids[]', id));
         form.workshopSeriesIds.forEach((id) => params.append('workshop_series_ids[]', id));
+        form.methodTypeIds.forEach((id) => params.append('method_type_ids[]', id));
+        form.locations.forEach((location) => params.append('locations[]', location));
         if (form.durationBudget) params.set('duration_budget', form.durationBudget);
         if (form.groupSize) params.set('group_size', form.groupSize);
         if (form.sort) params.set('sort', form.sort);
@@ -95,7 +105,10 @@ export default function SearchIndex({ filters, results, total, durationBudgets, 
     // naheliegendster nächster Schritt, wenn eine Suche/Filterkombination
     // ins Leere läuft.
     function resetFilters() {
-        setForm({ q: '', phaseIds: [], socialFormIds: [], workshopSeriesIds: [], durationBudget: '', groupSize: '', sort: '' });
+        setForm({
+            q: '', phaseIds: [], socialFormIds: [], workshopSeriesIds: [], methodTypeIds: [], locations: [],
+            durationBudget: '', groupSize: '', sort: '',
+        });
         router.get('/suche', {}, { preserveState: true, replace: true });
     }
 
@@ -155,6 +168,22 @@ export default function SearchIndex({ filters, results, total, durationBudgets, 
                                 options={workshopSeries.map((series) => ({ value: series.id, label: series.name }))}
                                 selected={form.workshopSeriesIds}
                                 onToggle={(id) => setForm({ ...form, workshopSeriesIds: toggleId(form.workshopSeriesIds, id) })}
+                            />
+
+                            <CheckboxGroup
+                                name="filter-method-type"
+                                legend="Methodentyp"
+                                options={methodTypes.map((methodType) => ({ value: methodType.id, label: methodType.name }))}
+                                selected={form.methodTypeIds}
+                                onToggle={(id) => setForm({ ...form, methodTypeIds: toggleId(form.methodTypeIds, id) })}
+                            />
+
+                            <CheckboxGroup
+                                name="filter-location"
+                                legend="Durchführungsort"
+                                options={locationOptions}
+                                selected={form.locations}
+                                onToggle={(value) => setForm({ ...form, locations: toggleId(form.locations, value) })}
                             />
 
                             <div>

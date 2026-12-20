@@ -35,6 +35,8 @@ final class MethodSearchService
      *     phaseIds?: list<int>,
      *     socialFormIds?: list<int>,
      *     workshopSeriesIds?: list<int>,
+     *     methodTypeIds?: list<int>,
+     *     locations?: list<string>,
      *     durationBudget?: ?int,
      *     groupSize?: ?int,
      *     sort?: ?string,
@@ -42,6 +44,7 @@ final class MethodSearchService
      * @return array{results: list<array{
      *     methodId: int,
      *     title: ?string,
+     *     shortDescription: ?string,
      *     durchfuehrungExcerpt: ?string,
      *     durationMinMinutes: ?int,
      *     durationMaxMinutes: ?int,
@@ -49,8 +52,11 @@ final class MethodSearchService
      *     groupSizeMax: ?int,
      *     groupSizeNoMax: bool,
      *     phase: ?string,
+     *     methodType: ?string,
+     *     location: ?string,
      *     socialFormNames: list<string>,
      *     workshopSeriesNames: list<string>,
+     *     tagNames: list<string>,
      *     timeWarning: bool,
      *     updatedAt: ?string,
      * }>, total: int}
@@ -64,15 +70,23 @@ final class MethodSearchService
         $results = $versions->map(fn (MethodVersion $version) => [
             'methodId' => $version->method_id,
             'title' => $version->title,
-            'durchfuehrungExcerpt' => $this->excerpt($version->durchfuehrung_html),
+            'shortDescription' => $version->short_description,
+            // Kurzbeschreibung bevorzugt als Vorschau (M10,
+            // docs/DECISIONS.md 2026-12-21: "verbessert die Trefferliste
+            // spuerbar"), Durchfuehrungs-Ausriss bleibt Rueckfalloption
+            // fuer Methoden ohne Kurzbeschreibung.
+            'durchfuehrungExcerpt' => $version->short_description ?: $this->excerpt($version->durchfuehrung_html),
             'durationMinMinutes' => $version->duration_min_minutes,
             'durationMaxMinutes' => $version->duration_max_minutes,
             'groupSizeMin' => $version->group_size_min,
             'groupSizeMax' => $version->group_size_max,
             'groupSizeNoMax' => $version->group_size_no_max,
             'phase' => $version->phase?->name,
+            'methodType' => $version->methodType?->name,
+            'location' => $version->location,
             'socialFormNames' => $version->socialForms->pluck('name')->values()->all(),
             'workshopSeriesNames' => $version->method->workshopSeries->pluck('name')->values()->all(),
+            'tagNames' => $version->tags->pluck('name')->values()->all(),
             'timeWarning' => ($filters['durationBudget'] ?? null) !== null
                 && $version->duration_max_minutes !== null
                 && $version->duration_max_minutes > $filters['durationBudget'],
@@ -95,6 +109,8 @@ final class MethodSearchService
      *     phaseIds?: list<int>,
      *     socialFormIds?: list<int>,
      *     workshopSeriesIds?: list<int>,
+     *     methodTypeIds?: list<int>,
+     *     locations?: list<string>,
      *     durationBudget?: ?int,
      *     groupSize?: ?int,
      *     sort?: ?string,
@@ -106,7 +122,7 @@ final class MethodSearchService
         $query = MethodVersion::query()
             ->where('status', MethodVersion::STATUS_PUBLISHED)
             ->whereHas('method', fn ($q) => $q->notArchived())
-            ->with(['phase', 'socialForms', 'method.workshopSeries']);
+            ->with(['phase', 'methodType', 'socialForms', 'tags', 'method.workshopSeries']);
 
         $text = trim((string) ($filters['query'] ?? ''));
 
@@ -130,6 +146,14 @@ final class MethodSearchService
                 'method.workshopSeries',
                 fn ($q) => $q->whereIn('workshop_series.id', $filters['workshopSeriesIds'])
             );
+        }
+
+        if (! empty($filters['methodTypeIds'])) {
+            $query->whereIn('method_type_id', $filters['methodTypeIds']);
+        }
+
+        if (! empty($filters['locations'])) {
+            $query->whereIn('location', $filters['locations']);
         }
 
         if (! empty($filters['groupSize'])) {

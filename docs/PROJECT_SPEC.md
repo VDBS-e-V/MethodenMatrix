@@ -88,6 +88,14 @@ Entwürfe dürfen unvollständig sein. Technische ID, Zeitpunkte,
 Bearbeiter-UUID, Veröffentlichungs- und Archivstatus ergänzen. **Keine
 sichtbaren Versionsnummern.**
 
+**Zusätzliche optionale Metadaten (M10, vorgezogen aus Abschnitt 18, siehe
+docs/DECISIONS.md 2026-12-21):** Kurzbeschreibung (Klartext, max. 300
+Zeichen, erscheint als Vorschau in der Suche), Methodentyp (optional,
+genau einer aus verwaltbarer Liste, analog Phase), Durchführungsort
+(optional, drinnen/draußen/beides), Schlagwörter (optional, beliebig
+viele, frei vergeben, bei Bedarf automatisch angelegt). Keines dieser
+vier Felder ist Teil der sechs fachlichen Pflichtfelder oben.
+
 ## 5. F-04 Erfassen und Bearbeiten
 
 Gemeinsame Maske für neue und bestehende Methoden: Grunddaten, Inhalte,
@@ -349,16 +357,18 @@ Meilensteinen in [ROADMAP.md](ROADMAP.md).
 
 ## 18. Langfristige Erweiterungen (nicht im MVP)
 
-Zusätzliche Metadaten: Kurz-/ausführliche Beschreibung soweit ergänzend
-zur Durchführung, Lernziele, Methodentyp, Altersgruppe, Durchführungsort,
+Zusätzliche Metadaten: Kurzbeschreibung, Methodentyp, Durchführungsort und
+Schlagwörter wurden per M10 vorgezogen und sind in Abschnitt 4 beschrieben
+(siehe docs/DECISIONS.md 2026-12-21) - weiterhin offen: ausführliche
+Beschreibung soweit ergänzend zur Durchführung, Lernziele, Altersgruppe,
 Vorbereitung, Reflexionsfragen, Varianten, besondere Hinweise,
-Schlagwörter, Autor/Quelle, Lizenz/Nutzungsrechte, Schwierigkeitsgrad,
-Barrierefreiheit, Raumanforderungen, Sprachniveau, Materialaufwand,
-Personalbedarf. Phasen ersetzen Seminarphasen/Themen/Bereiche als
-eigenständige Struktur. Weitere Filter, fehlertolerante Suche, Synonyme,
-ähnliche Methoden, Mehrfachaktionen. Teamende reichen Methoden bzw.
-Änderungen/Methodenkonzepte ein, Bildungsreferent\*innen prüfen und geben
-frei (siehe O18).
+Autor/Quelle, Lizenz/Nutzungsrechte, Schwierigkeitsgrad, Barrierefreiheit,
+Raumanforderungen, Sprachniveau, Materialaufwand, Personalbedarf. Phasen
+ersetzen Seminarphasen/Themen/Bereiche als eigenständige Struktur. Weitere
+Filter, fehlertolerante Suche, Synonyme, ähnliche Methoden,
+Mehrfachaktionen. Teamende reichen Methoden bzw. Änderungen/
+Methodenkonzepte ein, Bildungsreferent\*innen prüfen und geben frei (siehe
+O18).
 
 Zielgruppenbezogene Freigaben von Methoden, Phasen und Reihen,
 Schulen/Schüler\*innen, später öffentliche Inhalte. Keine feste

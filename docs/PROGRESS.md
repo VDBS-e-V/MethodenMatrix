@@ -1772,3 +1772,25 @@ sollte mit übernommen werden, nicht nur neue Bausteine.
 
 **Nächster Schritt:** PR öffnen, CI abwarten, nach grünem Lauf und
 ausdrücklicher Freigabe des Projektverantwortlichen Squash-Merge.
+
+## Metadaten-Erweiterung Methoden (M10, docs/DECISIONS.md 2026-12-21) | implementiert
+
+Vier neue, optionale Metadatenfelder: Kurzbeschreibung, Methodentyp,
+Durchführungsort, Schlagwörter (siehe PROJECT_SPEC.md Abschnitt 4,
+IMPORT_CONTRACT.md/EXPORT_CONTRACT.md Formatversion 2).
+
+| Baustein | Status | Datum | Hinweis |
+|---|---|---|---|
+| Datenmodell (Migrationen, Models, Relationen) | implementiert | 2026-12-21 | `method_types` (verwaltbar, optional), `tags` + Pivot (frei vergeben, auto-angelegt, keine Verwaltungsoberfläche), drei neue Spalten auf `method_versions`. |
+| Referenzdatenverwaltung Methodentyp | implementiert | 2026-12-21 | `ReferenceDataService`/`ReferenceDataController`/Routen/`ReferenceData/Index.jsx`, gleiches Muster wie Sozialform, Startbestand per `DefaultReferenceDataSeeder` (bewusst unverbindlicher Vorschlag). |
+| Lifecycle-Service (Entwurf speichern/öffnen/duplizieren/wiederherstellen) | implementiert | 2026-12-21 | `MethodLifecycleService` inkl. neuem `TagService::resolveOrCreateMany()`. |
+| Formular/Detailseite | implementiert | 2026-12-21 | `Methods/Edit.jsx` (neue Felder, `TagsEditor`), `Methods/Show.jsx` (Kurzbeschreibung als Lead, neue Detailzeilen, Schlagwort-Badges). |
+| Suche: Filter + Vorschau-Teaser | implementiert | 2026-12-21 | Neue Filter Methodentyp/Durchführungsort; Kurzbeschreibung ersetzt den bisherigen Durchführungs-Textausriss als Teaser, sofern gesetzt; `search_text`-Snapshot um Kurzbeschreibung erweitert. |
+| PDF-/Word-Einzelexport | implementiert | 2026-12-21 | Beide bewusst inhaltlich deckungsgleich um alle vier Felder ergänzt (EXPORT_CONTRACT.md). |
+| Import/Export-Schema (Formatversion 2) | implementiert | 2026-12-21 | Vier neue Spalten ans Ende angehängt, rückwärtskompatibel zu Formatversion 1; unbekannter Methodentyp = Fehler, unbekannte Schlagwörter werden automatisch angelegt (ohne gesonderte Bestätigung, anders als Workshop-Reihen). |
+| Dokumentation (PROJECT_SPEC.md, ROADMAP.md, DECISIONS.md, IMPORT_/EXPORT_CONTRACT.md) | implementiert | 2026-12-21 | Neuer Meilenstein "M10" in ROADMAP.md, Abschnitt 4/18 in PROJECT_SPEC.md aktualisiert. |
+| Automatisierte Tests | getestet | 2026-12-21 | Neue/erweiterte Feature-Tests: `MethodMetadataFieldsTest` (neu), `ReferenceDataManagementTest` (Methodentyp-CRUD + Löschschutz), `ImportConfirmTest` (Formatversion-2-Spalten, Auto-Anlage Schlagwörter, unbekannter Methodentyp = Fehler), `ImportTemplateTest`/`MethodExportTest` (Formatversion-2-Schema), `MethodWordTest` (neue Felder im Word-Export). **Lokal nicht ausführbar** (Sandbox: `composer install` scheitert an fehlender GitHub-Authentifizierung für den Dist-/Source-Fallback, kein `vendor/`; nur `php -l` je Datei lokal geprüft, fehlerfrei) - **in CI (PR #77, Workflow-Lauf 50695335414) ausgeführt und bestanden**: PHP 8.3 und PHP 8.5 jeweils grün (Tests, Pint, Larastan). Ein erster CI-Lauf deckte zwei Pint-Stilfehler (FQCN statt Imports, `new` mit Klammern) sowie ein Larastan-Problem auf (Docblock mit Beschreibungstext + `@return` in einer Zeile ließ die Generics von `methodType()`/`tags()` nicht auflösen) - beide in Folgecommits behoben, danach alle vier CI-Jobs grün. |
+| Frontend-Verifikation | implementiert | 2026-12-21 | `npm run build` erfolgreich (nur bekannte Font-Warnungen), `npm run lint`: 0 Fehler, `npm run test`: 43/43 (unverändert, keine neuen JS-Komponententests ergänzt - konsistent damit, dass auch bisherige Seiten wie `Edit.jsx`/`Show.jsx` keine eigenen JS-Tests haben, nur die gemeinsamen Form-Primitives); zusätzlich in CI bestätigt (JS/React-Job grün). Visuelle Stichprobe (statische Testseite mit kompiliertem CSS, `google-chrome --headless --screenshot`) der neuen Formularfelder, Schlagwort-Badges, Detailzeilen und Suchfilter bestätigt korrektes Erscheinungsbild; Testdatei nicht eingecheckt. |
+
+**Nächster Schritt:** Rückmeldung an den Projektverantwortlichen (PR #77,
+CI grün) - kein Merge ohne ausdrückliche Freigabe.

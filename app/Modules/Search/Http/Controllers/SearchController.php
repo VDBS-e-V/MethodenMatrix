@@ -5,6 +5,8 @@ namespace App\Modules\Search\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Auth\Support\InteractsWithPortalUser;
 use App\Modules\Auth\Support\RoleAuthorizer;
+use App\Modules\Methods\Models\MethodVersion;
+use App\Modules\ReferenceData\Models\MethodType;
 use App\Modules\ReferenceData\Models\Phase;
 use App\Modules\ReferenceData\Models\SocialForm;
 use App\Modules\ReferenceData\Models\WorkshopSeries;
@@ -55,6 +57,12 @@ class SearchController extends Controller
             'phases' => Phase::query()->orderBy('sort_order')->get(['id', 'name']),
             'socialForms' => SocialForm::query()->orderBy('name')->get(['id', 'name']),
             'workshopSeries' => WorkshopSeries::query()->orderBy('name')->get(['id', 'name']),
+            'methodTypes' => MethodType::query()->orderBy('name')->get(['id', 'name']),
+            'locationOptions' => [
+                ['value' => MethodVersion::LOCATIONS[0], 'label' => 'Drinnen'],
+                ['value' => MethodVersion::LOCATIONS[1], 'label' => 'Draußen'],
+                ['value' => MethodVersion::LOCATIONS[2], 'label' => 'Beides'],
+            ],
             'preferredView' => $this->preferences->resolveView($sub),
         ]);
     }

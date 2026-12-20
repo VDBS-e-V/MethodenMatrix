@@ -54,7 +54,7 @@ class ImportTemplateTest extends TestCase
 
         $this->get('/import')->assertInertia(fn ($page) => $page
             ->component('Import/Index')
-            ->where('formatVersion', 1)
+            ->where('formatVersion', 2)
             ->where('referenceValues.phases', ['Aufwaermen'])
             ->where('referenceValues.socialForms', ['Plenum'])
             ->where('referenceValues.workshopSeries', [])
@@ -73,9 +73,10 @@ class ImportTemplateTest extends TestCase
         $content = $response->getContent();
 
         $this->assertStringStartsWith("\u{FEFF}", $content);
-        $this->assertStringContainsString("# format_version=1\n", $content);
+        $this->assertStringContainsString("# format_version=2\n", $content);
         $this->assertStringContainsString(
-            'titel,material,durchfuehrung,dauer_min,dauer_max,gruppengroesse_min,gruppengroesse_max,gruppengroesse_unbegrenzt,sozialformen,phase,workshop_reihen',
+            'titel,material,durchfuehrung,dauer_min,dauer_max,gruppengroesse_min,gruppengroesse_max,gruppengroesse_unbegrenzt,'
+            .'sozialformen,phase,workshop_reihen,kurzbeschreibung,methodentyp,durchfuehrungsort,schlagwoerter',
             $content
         );
     }

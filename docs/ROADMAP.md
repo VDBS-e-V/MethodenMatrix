@@ -209,11 +209,9 @@ eigener PR:
 4. Word-Export (.docx) einer Einzelmethode.
 5. Import: bessere Fehlerbehandlung/Vorschau (ohne Vertragsänderung).
 6. Import: Historie/Protokoll (neue, rein additive Tabelle(n)).
-7. Import: zusätzliche Felder/Spalten - **noch offen, welche konkret**
-   (die in Abschnitt 18 von PROJECT_SPEC.md gelisteten Zusatzfelder
-   existieren im Datenmodell bisher gar nicht; das müsste zuerst als
-   eigene, größere Entscheidung geklärt werden, bevor IMPORT_CONTRACT.md
-   geändert wird).
+7. Import: zusätzliche Felder/Spalten - die hier aufgeworfene Frage
+   wurde als eigener Meilenstein M10 geklärt (siehe unten) und ist damit
+   erledigt.
 8. Import: Anhänge/Bilder - bricht die bisher bewusste Entscheidung
    "keine Bilder/Anhänge importieren" aus IMPORT_CONTRACT.md; eigener,
    größerer Entwurf (Datei-Referenzierung, ZIP-Handling, Größenlimit)
@@ -221,6 +219,33 @@ eigener PR:
 
 **Abnahme je Baustein:** wie gewohnt eigener Testbericht, PR, CI grün,
 persönliche Freigabe vor Merge.
+
+## M10 – Metadaten-Erweiterung Methoden (vorgezogen, siehe docs/DECISIONS.md 2026-12-21)
+
+Auf ausdrückliche Beauftragung des Projektverantwortlichen vier der in
+PROJECT_SPEC.md Abschnitt 18 ("Langfristige Erweiterungen") gelisteten
+Zusatzfelder vorgezogen: Kurzbeschreibung, Methodentyp, Durchführungsort,
+Schlagwörter. Alle vier bewusst **optional**, keines Teil der sechs
+fachlichen Pflichtfelder (PROJECT_SPEC.md Abschnitt 4). Betrifft
+Datenmodell, Formular (F-04), Detailseite (F-03), Suche (F-02),
+PDF/Word-Export (F-06/F-11) und Import/Export-Schema (F-08/F-11,
+IMPORT_CONTRACT.md/EXPORT_CONTRACT.md Formatversion 2).
+
+1. Datenmodell: neue Referenzliste `method_types` (verwaltbar, analog
+   Phase/Sozialform, aber optional), neue Tabelle `tags` +
+   Pivot `method_version_tag` (frei vergeben, keine eigene
+   Verwaltungsoberfläche), drei neue Spalten auf `method_versions`.
+2. Formular/Detailseite: neue Felder in Erfassungsmaske und Detailseite,
+   neue Verwaltungsseite für Methodentypen.
+3. Suche: neue Filter (Methodentyp, Durchführungsort), Kurzbeschreibung
+   als Vorschau-Teaser, `search_text`-Snapshot erweitert.
+4. PDF-/Word-Export: beide Einzelexporte inhaltlich deckungsgleich um die
+   neuen Felder ergänzt.
+5. Import/Export: Formatversion 2 (vier neue, optionale Spalten,
+   rückwärtskompatibel zu Formatversion 1).
+
+**Abnahme:** wie gewohnt Testbericht, PR, CI grün, persönliche Freigabe
+vor Merge.
 
 ## Nach 1.0.0
 
