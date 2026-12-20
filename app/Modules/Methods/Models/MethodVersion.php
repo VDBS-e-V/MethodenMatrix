@@ -84,13 +84,21 @@ class MethodVersion extends Model
         return $this->belongsToMany(SocialForm::class, 'method_version_social_form');
     }
 
-    /** F-09 Methodentyp (M10), optional - siehe MethodType-Docblock. @return BelongsTo<MethodType, $this> */
+    /**
+     * F-09 Methodentyp (M10), optional - siehe MethodType-Docblock.
+     *
+     * @return BelongsTo<MethodType, $this>
+     */
     public function methodType(): BelongsTo
     {
         return $this->belongsTo(MethodType::class);
     }
 
-    /** F-03 Schlagwoerter (M10), frei vergeben - siehe Tag-Docblock. @return BelongsToMany<Tag, $this> */
+    /**
+     * F-03 Schlagwoerter (M10), frei vergeben - siehe Tag-Docblock.
+     *
+     * @return BelongsToMany<Tag, $this>
+     */
     public function tags(): BelongsToMany
     {
         return $this->belongsToMany(Tag::class, 'method_version_tag');
