@@ -9,7 +9,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    background: var(--bg-surface);
+    background: var(--color-surface);
     box-shadow: var(--shadow-sm);
     transition: box-shadow var(--transition-base);
 }
@@ -25,12 +25,12 @@
 
 .vdbs-teaser__title { margin: 0 0 var(--space-1); font-size: var(--font-size-h4); font-weight: var(--font-weight-bold); line-height: var(--line-height-tight); }
 
-.vdbs-teaser__link { color: var(--text-default); text-decoration: none; }
+.vdbs-teaser__link { color: var(--color-text); text-decoration: none; }
 .vdbs-teaser__link::after { content: ""; position: absolute; inset: 0; }
-.vdbs-teaser__link:hover { text-decoration: underline; color: var(--text-default); }
+.vdbs-teaser__link:hover { text-decoration: underline; color: var(--color-text); }
 .vdbs-teaser__link:focus-visible { outline: none; }
 
-.vdbs-teaser__text { margin: 0 0 var(--space-2); color: var(--text-default); font-size: var(--font-size-small); line-height: var(--line-height-body, 1.5); }
+.vdbs-teaser__text { margin: 0 0 var(--space-2); color: var(--color-text); font-size: var(--font-size-small); line-height: var(--line-height-body, 1.5); }
 
 /* Fußzeile: Kategorie links, Pfeilfläche rechts; zieht sich über den Innenabstand bis an den Kartenrand */
 .vdbs-teaser__footer {
@@ -40,7 +40,7 @@
     min-height: var(--teaser-arrow);
     margin: auto calc(-1 * var(--teaser-pad)) 0;
     padding-left: var(--teaser-pad);
-    color: var(--text-muted);
+    color: var(--color-text-muted);
     font-size: var(--font-size-small);
 }
 
@@ -52,17 +52,17 @@
     width: var(--teaser-arrow);
     height: var(--teaser-arrow);
     margin-left: auto;
-    background: var(--bg-action);
-    color: var(--text-on-action);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
 }
 
 /* ---------- Kategorie und Meta ---------- */
-.vdbs-teaser__category { margin: 0 0 var(--space-1); color: var(--text-muted); font-size: var(--font-size-small); }
+.vdbs-teaser__category { margin: 0 0 var(--space-1); color: var(--color-text-muted); font-size: var(--font-size-small); }
 .vdbs-teaser__footer .vdbs-teaser__category { margin: 0; padding-block: var(--space-2); }
-.vdbs-teaser__meta { margin: 0 0 var(--space-3); color: var(--text-muted); font-size: var(--font-size-small); }
+.vdbs-teaser__meta { margin: 0 0 var(--space-3); color: var(--color-text-muted); font-size: var(--font-size-small); }
 
 /* ---------- Ton white: Karte auf grauem Band ---------- */
-.vdbs-teaser--white { background: var(--bg-page); }
+.vdbs-teaser--white { background: var(--color-background); }
 
 /* ---------- flat, featured, compact: flach ---------- */
 .vdbs-teaser--flat,
@@ -80,7 +80,7 @@
 .vdbs-teaser--flat .vdbs-teaser__title,
 .vdbs-teaser--featured .vdbs-teaser__title { font-size: var(--font-size-body); font-weight: var(--font-weight-regular); }
 
-.vdbs-teaser--flat .vdbs-teaser__text { color: var(--text-muted); margin-bottom: var(--space-2); }
+.vdbs-teaser--flat .vdbs-teaser__text { color: var(--color-text-muted); margin-bottom: var(--space-2); }
 .vdbs-teaser--flat .vdbs-teaser__title { margin-bottom: var(--space-1); }
 
 /* featured: Titelzeile mit Pfeilfläche rechts, Pfeil bündig in der Ecke */

@@ -140,8 +140,8 @@
     html {
         min-width: 20rem;
         color-scheme: light;
-        background: var(--bg-page);
-        color: var(--text-default);
+        background: var(--color-background);
+        color: var(--color-text);
         font-family: var(--font-family-base);
         font-size: 16px;
         text-rendering: optimizeLegibility;
@@ -150,8 +150,8 @@
 
     body {
         margin: 0;
-        background: var(--bg-page);
-        color: var(--text-default);
+        background: var(--color-background);
+        color: var(--color-text);
         font-size: var(--font-size-body);
         line-height: var(--line-height-body);
     }
@@ -162,7 +162,7 @@
         font-weight: var(--font-weight-black);
     }
 
-    h1 { font-size: var(--font-size-h1); }
+    h1 { font-size: var(--font-size-h1); color: var(--color-heading); } /* Angleichung an das Vereinsportal (2026-12-20): H1 Lila, H2-H4 bleiben Ink */
     h2 { font-size: var(--font-size-h2); }
     h3 { font-size: var(--font-size-h3); }
     h4 { font-size: var(--font-size-h4); font-weight: var(--font-weight-bold); }
@@ -170,11 +170,11 @@
     p { margin: 0 0 var(--space-4); max-width: var(--max-line-length); }
 
     a {
-        color: var(--text-link);
+        color: var(--color-link);
         text-underline-offset: 0.15em;
     }
 
-    a:hover { color: var(--text-link-hover); }
+    a:hover { color: var(--color-link-hover); }
 
     :focus-visible {
         outline: 3px solid var(--focus-ring);

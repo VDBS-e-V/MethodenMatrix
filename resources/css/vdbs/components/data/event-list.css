@@ -11,5 +11,5 @@
 .vdbs-event-list__items { margin: 0; padding: 0; list-style: none; }
 
 .vdbs-event-list__footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-4); }
-.vdbs-event-list__controls { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-muted); font-size: var(--font-size-small); }
-.vdbs-event-list__all { color: var(--text-default); font-weight: var(--font-weight-bold); }
+.vdbs-event-list__controls { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-text-muted); font-size: var(--font-size-small); }
+.vdbs-event-list__all { color: var(--color-text); font-weight: var(--font-weight-bold); }

@@ -15,9 +15,9 @@
 
 .vdbs-choice-group--cards .vdbs-choice-group__options { gap: var(--space-3); }
 
-.vdbs-choice-group--cards .vdbs-choice { margin: 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--border-input); background: var(--bg-page); }
-.vdbs-choice-group--cards .vdbs-choice:hover { border-color: var(--text-default); }
-.vdbs-choice-group--cards .vdbs-choice:has(.vdbs-choice__input:checked) { border-color: var(--bg-brand); border-width: 2px; padding: calc(var(--space-3) - 1px) calc(var(--space-4) - 1px); background: var(--bg-accent-soft); }
+.vdbs-choice-group--cards .vdbs-choice { margin: 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border-input); background: var(--color-background); }
+.vdbs-choice-group--cards .vdbs-choice:hover { border-color: var(--color-text); }
+.vdbs-choice-group--cards .vdbs-choice:has(.vdbs-choice__input:checked) { border-color: var(--color-secondary); border-width: 2px; padding: calc(var(--space-3) - 1px) calc(var(--space-4) - 1px); background: var(--color-surface-mint); }
 .vdbs-choice-group--cards .vdbs-choice:has(.vdbs-choice__input:focus-visible) { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 
 @media (min-width: 640px) {

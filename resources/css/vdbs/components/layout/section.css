@@ -18,7 +18,7 @@
     line-height: var(--line-height-heading);
 }
 
-.vdbs-section__lead { margin: 0; max-width: var(--max-line-length); color: var(--text-muted); font-size: var(--font-size-body-lg); }
+.vdbs-section__lead { margin: 0; max-width: var(--max-line-length); color: var(--color-text-muted); font-size: var(--font-size-body-lg); }
 
 .vdbs-section__actions { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-6); }
 

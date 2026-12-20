@@ -5,7 +5,7 @@
     padding: var(--space-4) var(--space-5);
     border: 2px solid var(--text-error);
     border-left-width: 8px;
-    background: var(--bg-page);
+    background: var(--color-background);
 }
 
 .vdbs-error-summary:focus { outline: 3px solid var(--focus-ring); outline-offset: 2px; }

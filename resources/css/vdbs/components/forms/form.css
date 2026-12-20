@@ -25,6 +25,6 @@
     .vdbs-form-grid__full { grid-column: 1 / -1; }
 }
 
-.vdbs-form-section { margin-bottom: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--border-default); }
+.vdbs-form-section { margin-bottom: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--color-border); }
 .vdbs-form-section__title { margin: 0 0 var(--space-1); font-size: var(--font-size-h3); }
-.vdbs-form-section__description { margin: 0 0 var(--space-4); color: var(--text-muted); }
+.vdbs-form-section__description { margin: 0 0 var(--space-4); color: var(--color-text-muted); }

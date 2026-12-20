@@ -2,14 +2,14 @@
 
 .vdbs-feature {
     --feature-bg: transparent;
-    --feature-fg: var(--text-default);
+    --feature-fg: var(--color-text);
     padding-block: var(--space-8);
 }
 
-.vdbs-feature--tone-surface { --feature-bg: var(--bg-surface); }
-.vdbs-feature--tone-soft { --feature-bg: var(--bg-accent-soft); }
+.vdbs-feature--tone-surface { --feature-bg: var(--color-surface); }
+.vdbs-feature--tone-soft { --feature-bg: var(--color-surface-mint); }
 .vdbs-feature--tone-dark { --feature-bg: var(--bg-header-footer); --feature-fg: var(--text-on-dark); }
-.vdbs-feature--tone-brand { --feature-bg: var(--bg-brand); --feature-fg: var(--text-on-brand); }
+.vdbs-feature--tone-brand { --feature-bg: var(--color-secondary); --feature-fg: var(--color-on-secondary); }
 
 .vdbs-feature__inner {
     display: grid;
@@ -45,12 +45,12 @@
     position: relative;
     z-index: var(--z-raised);
     padding: var(--space-6);
-    background: var(--feature-bg, var(--bg-surface));
+    background: var(--feature-bg, var(--color-surface));
     color: var(--feature-fg);
 }
 
 .vdbs-feature--overlap.vdbs-feature--tone-none,
-.vdbs-feature--offset.vdbs-feature--tone-none { --feature-bg: var(--bg-surface); }
+.vdbs-feature--offset.vdbs-feature--tone-none { --feature-bg: var(--color-surface); }
 
 /* Schmal: Fläche schiebt sich über den unteren Bildrand */
 .vdbs-feature--overlap .vdbs-feature__inner,

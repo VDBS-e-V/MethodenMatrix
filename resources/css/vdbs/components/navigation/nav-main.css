@@ -9,9 +9,9 @@
     min-height: var(--size-touch);
     padding: var(--space-2) var(--space-3);
     border-bottom: 3px solid transparent;
-    color: var(--text-default);
+    color: var(--color-text);
     text-decoration: none;
 }
 
-.vdbs-nav__link:hover { color: var(--text-link); border-bottom-color: var(--bg-brand); }
-.vdbs-nav__link[aria-current="page"] { border-bottom-color: var(--bg-brand); font-weight: var(--font-weight-bold); }
+.vdbs-nav__link:hover { color: var(--color-link); border-bottom-color: var(--color-secondary); }
+.vdbs-nav__link[aria-current="page"] { border-bottom-color: var(--color-secondary); font-weight: var(--font-weight-bold); }

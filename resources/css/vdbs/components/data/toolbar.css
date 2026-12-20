@@ -11,7 +11,7 @@
 .vdbs-toolbar__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-left: auto; }
 
 .vdbs-toolbar__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
-.vdbs-toolbar__count { margin: 0; color: var(--text-muted); font-size: var(--font-size-small); }
+.vdbs-toolbar__count { margin: 0; color: var(--color-text-muted); font-size: var(--font-size-small); }
 .vdbs-toolbar__tags { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 
 @media (max-width: 639px) {

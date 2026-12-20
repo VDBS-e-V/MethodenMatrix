@@ -4,10 +4,10 @@
 
 .vdbs-card {
     padding: var(--space-5);
-    border: 1px solid var(--border-default);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
-    background: var(--bg-surface);
-    color: var(--text-default);
+    background: var(--color-surface);
+    color: var(--color-text);
     display: flex;
     flex-direction: column;
 }
@@ -18,8 +18,8 @@
 .vdbs-card__title { margin-bottom: var(--space-2); }
 
 .vdbs-card--info {
-    background: var(--bg-accent-soft);
-    border-color: var(--bg-brand);
+    background: var(--color-surface-mint);
+    border-color: var(--color-secondary);
 }
 
 .vdbs-card--statement {
@@ -31,10 +31,10 @@
 .vdbs-card--statement a { color: var(--text-on-dark); }
 
 .vdbs-card--quote {
-    background: var(--bg-page);
+    background: var(--color-background);
     border-width: 0 0 0 4px;
-    border-color: var(--bg-brand);
+    border-color: var(--color-secondary);
     font-size: var(--font-size-body-lg);
 }
 
-.vdbs-card__source { margin: var(--space-3) 0 0; color: var(--text-muted); font-size: var(--font-size-small); }
+.vdbs-card__source { margin: var(--space-3) 0 0; color: var(--color-text-muted); font-size: var(--font-size-small); }

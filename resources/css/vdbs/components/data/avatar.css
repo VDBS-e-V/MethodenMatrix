@@ -12,8 +12,8 @@
     height: var(--avatar-size);
     overflow: hidden;
     border-radius: var(--radius-full);
-    background: var(--bg-accent-soft);
-    color: var(--text-default);
+    background: var(--color-surface-mint);
+    color: var(--color-text);
     font-size: calc(var(--avatar-size) * 0.38);
     font-weight: var(--font-weight-bold);
     line-height: 1;

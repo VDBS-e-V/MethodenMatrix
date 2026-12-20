@@ -20,7 +20,7 @@
 .vdbs-image-credit a { color: inherit; }
 
 /* below: Zeile in gedämpfter Schrift unter dem Bild */
-.vdbs-image-credit--below { display: block; padding-top: var(--space-2); color: var(--text-muted); }
+.vdbs-image-credit--below { display: block; padding-top: var(--space-2); color: var(--color-text-muted); }
 
 /* Gemeinsam für alle Etiketten im Bild */
 .vdbs-image-credit--edge,

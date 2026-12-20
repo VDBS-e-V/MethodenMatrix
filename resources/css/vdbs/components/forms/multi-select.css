@@ -21,8 +21,8 @@
     gap: var(--space-1);
     padding: 0.125rem var(--space-2);
     border: 1px solid var(--text-success);
-    background: var(--bg-accent-soft);
-    color: var(--text-default);
+    background: var(--color-surface-mint);
+    color: var(--color-text);
     font-size: var(--font-size-small);
     font-weight: var(--font-weight-bold);
     line-height: var(--line-height-tight);
@@ -42,10 +42,10 @@
     cursor: pointer;
 }
 
-.vdbs-multiselect__remove:hover { background: var(--bg-brand); color: var(--text-on-brand); }
+.vdbs-multiselect__remove:hover { background: var(--color-secondary); color: var(--color-on-secondary); }
 .vdbs-multiselect__remove:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 0; }
 
-.vdbs-multiselect__placeholder { color: var(--text-muted); }
+.vdbs-multiselect__placeholder { color: var(--color-text-muted); }
 
 .vdbs-multiselect__toggle {
     position: absolute;
@@ -58,7 +58,7 @@
     padding: 0;
     border: 0;
     background: transparent;
-    color: var(--text-default);
+    color: var(--color-text);
     cursor: pointer;
 }
 
@@ -66,7 +66,7 @@
 .vdbs-multiselect.is-open .vdbs-multiselect__toggle .vdbs-icon { transform: rotate(180deg); }
 
 /* Liste: mit JavaScript als Auswahlfläche unter dem Feld, ohne JavaScript im Fluss */
-.vdbs-multiselect__panel { margin-top: var(--space-2); padding: var(--space-2); border: 1px solid var(--border-input); background: var(--bg-page); }
+.vdbs-multiselect__panel { margin-top: var(--space-2); padding: var(--space-2); border: 1px solid var(--color-border-input); background: var(--color-background); }
 
 .vdbs-js .vdbs-multiselect__panel {
     position: absolute;
@@ -85,8 +85,8 @@
 .vdbs-multiselect__options { max-height: 16rem; overflow: auto; }
 
 .vdbs-multiselect__option { margin: 0; padding: var(--space-2); }
-.vdbs-multiselect__option:hover { background: var(--bg-surface); }
-.vdbs-multiselect__option:has(.vdbs-choice__input:checked) { background: var(--bg-accent-soft); }
+.vdbs-multiselect__option:hover { background: var(--color-surface); }
+.vdbs-multiselect__option:has(.vdbs-choice__input:checked) { background: var(--color-surface-mint); }
 .vdbs-multiselect__option:has(.vdbs-choice__input:focus-visible) { outline: 3px solid var(--focus-ring); outline-offset: -3px; }
 
-.vdbs-multiselect__empty { margin: 0; padding: var(--space-2); color: var(--text-muted); font-size: var(--font-size-small); }
+.vdbs-multiselect__empty { margin: 0; padding: var(--space-2); color: var(--color-text-muted); font-size: var(--font-size-small); }

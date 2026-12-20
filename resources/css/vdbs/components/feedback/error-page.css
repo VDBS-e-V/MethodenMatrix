@@ -13,10 +13,10 @@
 .vdbs-error-page--danger { --error-accent: var(--border-error); }
 
 .vdbs-error-page__text { padding-left: var(--space-5); border-left: 6px solid var(--error-accent); }
-.vdbs-error-page__eyebrow { margin: 0 0 var(--space-2); color: var(--text-muted); font-weight: var(--font-weight-bold); }
+.vdbs-error-page__eyebrow { margin: 0 0 var(--space-2); color: var(--color-text-muted); font-weight: var(--font-weight-bold); }
 .vdbs-error-page__title { margin: 0 0 var(--space-4); font-size: var(--font-size-display); font-family: var(--font-family-display); font-weight: var(--font-weight-black); line-height: var(--line-height-heading); }
 .vdbs-error-page__lead { margin: 0 0 var(--space-3); max-width: var(--max-line-length); font-size: var(--font-size-body-lg); }
-.vdbs-error-page__support { margin: 0; max-width: var(--max-line-length); color: var(--text-muted); }
+.vdbs-error-page__support { margin: 0; max-width: var(--max-line-length); color: var(--color-text-muted); }
 .vdbs-error-page__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
 
 .vdbs-error-page__code {
