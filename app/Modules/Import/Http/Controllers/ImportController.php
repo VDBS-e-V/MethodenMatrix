@@ -58,8 +58,13 @@ class ImportController extends Controller
         $this->ensureManager($this->roles($request));
 
         return Inertia::render('Import/Historie', [
+            // orderByDesc('id') als Tie-Breaker: zwei Einträge innerhalb
+            // derselben Sekunde (MySQL-DATETIME-Spalte, keine
+            // Mikrosekunden) wären sonst nicht zuverlässig
+            // neueste-zuerst sortiert.
             'entries' => ImportBatchLog::query()
                 ->orderByDesc('created_at')
+                ->orderByDesc('id')
                 ->paginate(25)
                 ->withQueryString(),
         ]);
