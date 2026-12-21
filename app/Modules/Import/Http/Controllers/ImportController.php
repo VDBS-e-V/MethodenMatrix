@@ -4,6 +4,7 @@ namespace App\Modules\Import\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Auth\Support\InteractsWithPortalUser;
+use App\Modules\Import\Models\ImportBatchLog;
 use App\Modules\Import\Services\ImportBatchService;
 use App\Modules\Import\Services\ImportDocumentationPdfService;
 use App\Modules\Import\Services\ImportDocumentationService;
@@ -41,6 +42,26 @@ class ImportController extends Controller
         return Inertia::render('Import/Index', [
             'referenceValues' => $this->documentation->currentReferenceValues(),
             'formatVersion' => $this->documentation->formatVersion(),
+        ]);
+    }
+
+    /**
+     * M09 Baustein 6 (Import-Historie/Protokoll, siehe
+     * ImportBatchLog-Migrationsdocblock): schreibgeschützte Übersicht
+     * aller bestätigten Importläufe, neueste zuerst. Bewusst keine
+     * Filter/Suche - bei realistischer Nutzungshäufigkeit (manueller,
+     * seltener Verwaltungsvorgang) genügt eine einfache, paginierte
+     * Liste.
+     */
+    public function history(Request $request): InertiaResponse
+    {
+        $this->ensureManager($this->roles($request));
+
+        return Inertia::render('Import/Historie', [
+            'entries' => ImportBatchLog::query()
+                ->orderByDesc('created_at')
+                ->paginate(25)
+                ->withQueryString(),
         ]);
     }
 

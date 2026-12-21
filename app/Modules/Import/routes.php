@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Route;
 */
 Route::middleware(['web', RequiresPortalSession::class])->name('import.')->group(function () {
     Route::get('/import', [ImportController::class, 'index'])->name('index');
+    Route::get('/import/historie', [ImportController::class, 'history'])->name('history');
     Route::get('/import/vorlage.xlsx', [ImportController::class, 'templateXlsx'])->name('template.xlsx');
     Route::get('/import/vorlage.csv', [ImportController::class, 'templateCsv'])->name('template.csv');
     Route::get('/import/dokumentation.md', [ImportController::class, 'documentationMarkdown'])->name('documentation.md');

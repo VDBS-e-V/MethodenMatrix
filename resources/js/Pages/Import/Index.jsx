@@ -113,6 +113,9 @@ export default function ImportIndex({ referenceValues, formatVersion }) {
                 <a href="/import/dokumentation.md" className="vdbs-btn vdbs-btn--secondary vdbs-btn--form-solid vdbs-btn--size-m">
                     Dokumentation (Markdown)
                 </a>
+                <a href="/import/historie" className="vdbs-btn vdbs-btn--secondary vdbs-btn--form-solid vdbs-btn--size-m">
+                    Importhistorie
+                </a>
             </div>
 
             <form onSubmit={upload} className="mt-8 max-w-xl rounded border border-gray-200 p-4">
