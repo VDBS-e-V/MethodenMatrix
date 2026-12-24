@@ -1801,3 +1801,18 @@ CI grün) - kein Merge ohne ausdrückliche Freigabe.
 - `npm run build`/`lint`/`test`: erfolgreich (43/43 Tests).
 - Visuell per Headless-Chrome-Screenshot geprüft.
 - docs/DECISIONS.md entsprechend ergänzt (2026-12-21).
+
+## Startseite-Kacheln: Farbrotation wieder eingeführt | implementiert
+
+- Direkte Rückmeldung bei Live-Abnahme (2026-12-24): Einheitsfarbe aus PR #73
+  lässt Kacheln nicht mehr unterscheidbar wirken.
+- `quick-link.css`: `.vdbs-quick-links__list li:nth-child(6n+1..6)` setzen
+  `border-left-color` auf `--color-group-1..6` (sechs CD-Farben, Token
+  weiterhin vorhanden), zyklisch alle 6 Einträge, auf demselben Branch wie
+  die Rand-links-Änderung (PR #78).
+- `npm run build`/`lint`: erfolgreich. `npm run test` nicht erneut nötig
+  (reine CSS-Änderung, keine JS-Logik betroffen, keine bestehenden Tests
+  prüfen Kachel-Farben).
+- Visuell per Headless-Chrome-Screenshot geprüft (9 Kacheln, Farbwechsel ab
+  Eintrag 7 bestätigt).
+- docs/DECISIONS.md entsprechend ergänzt (2026-12-24).

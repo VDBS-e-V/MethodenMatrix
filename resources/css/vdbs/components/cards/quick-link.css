@@ -1,18 +1,20 @@
 /*
  * Kachel für gleichrangige Auswahllisten (Startseite: Workshop-Reihen,
- * Phasen; künftig ggf. ähnliche Listen). Einheitlicher Look mit einem
- * Markenakzent (--color-secondary) statt einer Einzelfarbe pro Eintrag - die
- * frühere "Gruppenfarbe pro Kachel" (Styleguide 9.2, --color-group-1..6,
- * frühere Varianten --tone-1..6 sowie die Solid-Variante) gehört nicht
- * zum neuen Corporate Design und wurde entfernt (docs/DECISIONS.md,
- * 2026-12-19). Empfohlene Einträge werden weiterhin über das
- * Stern-Symbol markiert, nicht über Farbe. Skaliert dadurch auch bei
- * mehr als 6 Einträgen (die alte Farbrotation wiederholte sich ab
- * Eintrag 7).
+ * Phasen; künftig ggf. ähnliche Listen).
  *
  * Markenakzent als linker statt oberer Rand (Issue #75, Rückmeldung zum
  * Screenshot von PR #73: "Lass uns bitte eher mit einem Rand auf der
  * linken Seite arbeiten").
+ *
+ * Farbrotation je Kachel (--color-group-1..6, zyklisch alle 6 Einträge)
+ * wieder eingeführt - direkte Rückmeldung bei der Live-Abnahme am
+ * 2026-12-24 ("Farben bei den Elementen lassen sich nicht
+ * unterscheiden"), siehe docs/DECISIONS.md. Das revidiert die
+ * Einheitsfarben-Entscheidung vom 2026-12-19: die dort beschriebene
+ * Begründung (Skalierung über 6 Einträge hinaus) gilt unverändert - die
+ * Farbe wiederholt sich ab Eintrag 7, Unterscheidung bleibt daher primär
+ * über den Text, Farbe ist nur zusätzliche Orientierungshilfe. Empfohlene
+ * Einträge weiterhin zusätzlich über das Stern-Symbol markiert.
  */
 
 .vdbs-quick-link__link {
@@ -35,3 +37,10 @@
 
 .vdbs-quick-link__icon { flex: 0 0 auto; }
 .vdbs-quick-link__label { overflow-wrap: anywhere; }
+
+.vdbs-quick-links__list li:nth-child(6n+1) .vdbs-quick-link__link { border-left-color: var(--color-group-1); }
+.vdbs-quick-links__list li:nth-child(6n+2) .vdbs-quick-link__link { border-left-color: var(--color-group-2); }
+.vdbs-quick-links__list li:nth-child(6n+3) .vdbs-quick-link__link { border-left-color: var(--color-group-3); }
+.vdbs-quick-links__list li:nth-child(6n+4) .vdbs-quick-link__link { border-left-color: var(--color-group-4); }
+.vdbs-quick-links__list li:nth-child(6n+5) .vdbs-quick-link__link { border-left-color: var(--color-group-5); }
+.vdbs-quick-links__list li:nth-child(6n+6) .vdbs-quick-link__link { border-left-color: var(--color-group-6); }
