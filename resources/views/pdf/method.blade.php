@@ -161,10 +161,8 @@
         <td>{{ $socialFormNames }}</td>
     </tr>
     <tr>
-        <td class="label">Methodentyp</td>
-        <td>{{ $methodType ?? '–' }}</td>
         <td class="label">Durchführungsort</td>
-        <td>{{ $locationLabel }}</td>
+        <td colspan="3">{{ $locationLabel }}</td>
     </tr>
 </table>
 

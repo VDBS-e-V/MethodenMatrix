@@ -65,7 +65,6 @@ final class MethodSearchService
      *     phaseIds?: list<int>,
      *     socialFormIds?: list<int>,
      *     workshopSeriesIds?: list<int>,
-     *     methodTypeIds?: list<int>,
      *     locations?: list<string>,
      *     durationBudgets?: list<int>,
      *     groupSizeMin?: ?int,
@@ -83,7 +82,6 @@ final class MethodSearchService
      *     groupSizeMax: ?int,
      *     groupSizeNoMax: bool,
      *     phase: ?string,
-     *     methodType: ?string,
      *     location: ?string,
      *     socialFormNames: list<string>,
      *     workshopSeriesNames: list<string>,
@@ -113,7 +111,6 @@ final class MethodSearchService
             'groupSizeMax' => $version->group_size_max,
             'groupSizeNoMax' => $version->group_size_no_max,
             'phase' => $version->phase?->name,
-            'methodType' => $version->methodType?->name,
             'location' => $version->location,
             'socialFormNames' => $version->socialForms->pluck('name')->values()->all(),
             'workshopSeriesNames' => $version->method->workshopSeries->pluck('name')->values()->all(),
@@ -147,7 +144,6 @@ final class MethodSearchService
      *     phaseIds?: list<int>,
      *     socialFormIds?: list<int>,
      *     workshopSeriesIds?: list<int>,
-     *     methodTypeIds?: list<int>,
      *     locations?: list<string>,
      *     durationBudgets?: list<int>,
      *     groupSizeMin?: ?int,
@@ -161,7 +157,7 @@ final class MethodSearchService
         $query = MethodVersion::query()
             ->where('status', MethodVersion::STATUS_PUBLISHED)
             ->whereHas('method', fn ($q) => $q->notArchived())
-            ->with(['phase', 'methodType', 'socialForms', 'tags', 'method.workshopSeries']);
+            ->with(['phase', 'socialForms', 'tags', 'method.workshopSeries']);
 
         $text = trim((string) ($filters['query'] ?? ''));
 
@@ -185,10 +181,6 @@ final class MethodSearchService
                 'method.workshopSeries',
                 fn ($q) => $q->whereIn('workshop_series.id', $filters['workshopSeriesIds'])
             );
-        }
-
-        if (! empty($filters['methodTypeIds'])) {
-            $query->whereIn('method_type_id', $filters['methodTypeIds']);
         }
 
         if (! empty($filters['locations'])) {

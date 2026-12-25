@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 /**
  * F-03 Schlagwort (M10): freies Mehrfachwert-Feld je Methodenstand, siehe
  * Migrations-Docblock (tags.php) - bewusst keine eigene
- * Verwaltungsoberflaeche wie bei Phase/SocialForm/MethodType, Tags werden
+ * Verwaltungsoberflaeche wie bei Phase/SocialForm, Tags werden
  * beim Bearbeiten/Importieren einer Methode frei vergeben und bei Bedarf
  * automatisch angelegt (siehe TagService::resolveOrCreateMany()).
  */

@@ -2,7 +2,6 @@
 
 namespace App\Modules\Methods\Models;
 
-use App\Modules\ReferenceData\Models\MethodType;
 use App\Modules\ReferenceData\Models\Phase;
 use App\Modules\ReferenceData\Models\SocialForm;
 use Database\Factories\MethodVersionFactory;
@@ -38,10 +37,12 @@ class MethodVersion extends Model
     public const HISTORY_RETENTION_DAYS = 60;
 
     /**
-     * `short_description`/`method_type_id`/`location` (M10,
-     * docs/DECISIONS.md 2026-12-21): neue, bewusst optionale Metadaten -
-     * keines davon ist Teil der sechs fachlichen Pflichtfelder (siehe
-     * Migrations-Docblock).
+     * `short_description`/`location` (M10, docs/DECISIONS.md
+     * 2026-12-21): neue, bewusst optionale Metadaten - keines davon ist
+     * Teil der sechs fachlichen Pflichtfelder (siehe Migrations-Docblock).
+     * `method_type_id` war ebenfalls Teil dieser Erweiterung, wurde aber
+     * am 2026-12-25 vollstaendig entfernt (siehe docs/DECISIONS.md:
+     * "sinnlos ... wird nie verwendet").
      *
      * @var list<string>
      */
@@ -49,7 +50,7 @@ class MethodVersion extends Model
         'method_id', 'status', 'title', 'short_description', 'material_html', 'material_not_required',
         'durchfuehrung_html', 'duration_min_minutes', 'duration_max_minutes',
         'group_size_min', 'group_size_max', 'group_size_no_max', 'phase_id',
-        'method_type_id', 'location',
+        'location',
         'created_by', 'updated_by', 'published_at', 'retire_at',
         'locked_by', 'lock_token', 'locked_at', 'lock_expires_at',
     ];
@@ -82,16 +83,6 @@ class MethodVersion extends Model
     public function socialForms(): BelongsToMany
     {
         return $this->belongsToMany(SocialForm::class, 'method_version_social_form');
-    }
-
-    /**
-     * F-09 Methodentyp (M10), optional - siehe MethodType-Docblock.
-     *
-     * @return BelongsTo<MethodType, $this>
-     */
-    public function methodType(): BelongsTo
-    {
-        return $this->belongsTo(MethodType::class);
     }
 
     /**
@@ -177,10 +168,9 @@ class MethodVersion extends Model
     {
         static::saving(function (self $version) {
             // `short_description` ist bereits Klartext (kein HTML, siehe
-            // Migrations-Docblock) - anders als `method_type`/`tags`
-            // (Fremdschluessel/Pivot, nur nach dem Speichern verfuegbar,
-            // siehe copyableAttributes()-Kommentar in
-            // MethodLifecycleService) direkt hier verfuegbar.
+            // Migrations-Docblock) - anders als `tags` (Pivot, nur nach
+            // dem Speichern verfuegbar, siehe copyableAttributes()-
+            // Kommentar in MethodLifecycleService) direkt hier verfuegbar.
             $version->search_text = trim(implode(' ', array_filter([
                 (string) $version->title,
                 (string) $version->short_description,

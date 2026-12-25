@@ -5,7 +5,6 @@ namespace Tests\Feature\Methods;
 use App\Modules\Methods\Models\Method;
 use App\Modules\Methods\Models\MethodVersion;
 use App\Modules\Methods\Models\Tag;
-use App\Modules\ReferenceData\Models\MethodType;
 use App\Modules\ReferenceData\Models\Phase;
 use App\Modules\ReferenceData\Models\SocialForm;
 use App\Support\Installer\InstallerLock;
@@ -14,11 +13,13 @@ use Tests\Concerns\ActsAsPortalUser;
 use Tests\TestCase;
 
 /**
- * M10 (docs/DECISIONS.md 2026-12-21, docs/ROADMAP.md "M10"): vier neue,
- * optionale Metadatenfelder zu Methoden - Kurzbeschreibung, Methodentyp,
- * Durchführungsort, Schlagwörter. Keines dieser Felder ist Teil der sechs
- * fachlichen Pflichtfelder (PROJECT_SPEC.md Abschnitt 4), daher bleibt
- * das Veröffentlichen ohne sie weiterhin möglich.
+ * M10 (docs/DECISIONS.md 2026-12-21, docs/ROADMAP.md "M10"): optionale
+ * Metadatenfelder zu Methoden - Kurzbeschreibung, Durchführungsort,
+ * Schlagwörter (Methodentyp war ebenfalls Teil dieser Erweiterung, wurde
+ * aber am 2026-12-25 vollständig entfernt, siehe docs/DECISIONS.md).
+ * Keines dieser Felder ist Teil der sechs fachlichen Pflichtfelder
+ * (PROJECT_SPEC.md Abschnitt 4), daher bleibt das Veröffentlichen ohne
+ * sie weiterhin möglich.
  */
 class MethodMetadataFieldsTest extends TestCase
 {
@@ -40,9 +41,8 @@ class MethodMetadataFieldsTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_draft_can_be_saved_with_all_four_new_fields(): void
+    public function test_draft_can_be_saved_with_all_new_fields(): void
     {
-        $methodType = MethodType::query()->create(['name' => 'Energizer']);
         $this->loginAsPortalUser('sub-author', ['coordination']);
 
         $this->post('/methoden')->assertRedirect();
@@ -55,7 +55,6 @@ class MethodMetadataFieldsTest extends TestCase
             'lock_token' => $lockToken,
             'title' => 'Titel',
             'short_description' => 'Kurze Vorschau für die Suche.',
-            'method_type_id' => $methodType->id,
             'location' => 'indoor',
             'tag_names' => ['Draußen', 'Eis'],
         ]);
@@ -63,12 +62,11 @@ class MethodMetadataFieldsTest extends TestCase
 
         $draft = $method->fresh()->draft;
         $this->assertSame('Kurze Vorschau für die Suche.', $draft->short_description);
-        $this->assertSame($methodType->id, $draft->method_type_id);
         $this->assertSame('indoor', $draft->location);
         $this->assertSame(['Draußen', 'Eis'], $draft->tags()->orderBy('tags.id')->pluck('name')->all());
     }
 
-    public function test_all_four_new_fields_are_optional_for_publication(): void
+    public function test_all_new_fields_are_optional_for_publication(): void
     {
         $this->loginAsPortalUser('sub-author', ['coordination']);
 
@@ -146,7 +144,7 @@ class MethodMetadataFieldsTest extends TestCase
     }
 
     /**
-     * Schlagwörter werden - anders als Phase/Sozialform/Methodentyp - ohne
+     * Schlagwörter werden - anders als Phase/Sozialform - ohne
      * eigene Verwaltungsoberfläche frei vergeben und bei Erstnutzung
      * automatisch angelegt (docs/DECISIONS.md 2026-12-21).
      */
@@ -170,14 +168,12 @@ class MethodMetadataFieldsTest extends TestCase
         $this->assertDatabaseHas('tags', ['name' => 'Neues Schlagwort']);
     }
 
-    public function test_show_page_exposes_the_four_new_fields_for_the_published_version(): void
+    public function test_show_page_exposes_the_new_fields_for_the_published_version(): void
     {
-        $methodType = MethodType::query()->create(['name' => 'Energizer']);
         $method = Method::factory()->create();
         $version = MethodVersion::factory()->for($method)->create([
             'status' => MethodVersion::STATUS_PUBLISHED,
             'short_description' => 'Vorschau-Text',
-            'method_type_id' => $methodType->id,
             'location' => 'outdoor',
         ]);
         $tag = Tag::query()->create(['name' => 'Draußen']);
@@ -191,7 +187,6 @@ class MethodMetadataFieldsTest extends TestCase
         $response->assertInertia(fn ($page) => $page
             ->component('Methods/Show')
             ->where('method.shortDescription', 'Vorschau-Text')
-            ->where('method.methodType', 'Energizer')
             ->where('method.location', 'outdoor')
             ->where('method.tagNames.0', 'Draußen')
         );

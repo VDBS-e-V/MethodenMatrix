@@ -132,7 +132,6 @@ export default function MethodsShow({ method, canManage }) {
                 <MetaChip label="Gruppengröße" value={groupSizeLabel(method)} />
                 <MetaChip label="Sozialform" value={method.socialFormNames.join(', ') || '–'} />
                 <MetaChip label="Phase" value={method.phase || '–'} />
-                {method.methodType && <MetaChip label="Methodentyp" value={method.methodType} />}
                 {method.location && <MetaChip label="Durchführungsort" value={locationLabel(method)} />}
             </div>
 

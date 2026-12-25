@@ -82,7 +82,6 @@ final class MethodPdfService
             'title' => $title,
             'shortDescription' => $version->short_description,
             'phase' => $version->phase?->name,
-            'methodType' => $version->methodType?->name,
             'locationLabel' => MethodLabels::location($version),
             'durationLabel' => MethodLabels::duration($version),
             'groupSizeLabel' => MethodLabels::groupSize($version),

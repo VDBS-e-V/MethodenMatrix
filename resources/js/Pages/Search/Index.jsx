@@ -32,14 +32,13 @@ function groupSizeLabel(result) {
  * gespeichert (`preferredView`).
  */
 export default function SearchIndex({
-    filters, results, total, durationBudgets, groupSizeRanges, phases, socialForms, workshopSeries, methodTypes, locationOptions, preferredView,
+    filters, results, total, durationBudgets, groupSizeRanges, phases, socialForms, workshopSeries, locationOptions, preferredView,
 }) {
     const [form, setForm] = useState({
         q: filters.query || '',
         phaseIds: filters.phaseIds || [],
         socialFormIds: filters.socialFormIds || [],
         workshopSeriesIds: filters.workshopSeriesIds || [],
-        methodTypeIds: filters.methodTypeIds || [],
         locations: filters.locations || [],
         durationBudgets: filters.durationBudgets || [],
         // Spanne wird über ihre Untergrenze referenziert (je Spanne
@@ -56,7 +55,6 @@ export default function SearchIndex({
         || form.phaseIds.length > 0
         || form.socialFormIds.length > 0
         || form.workshopSeriesIds.length > 0
-        || form.methodTypeIds.length > 0
         || form.locations.length > 0
         || form.durationBudgets.length > 0
         || form.groupSizeMin,
@@ -76,7 +74,6 @@ export default function SearchIndex({
             phase_ids: form.phaseIds,
             social_form_ids: form.socialFormIds,
             workshop_series_ids: form.workshopSeriesIds,
-            method_type_ids: form.methodTypeIds,
             locations: form.locations,
             duration_budgets: form.durationBudgets,
             group_size_min: selectedGroupSizeRange?.min,
@@ -96,7 +93,6 @@ export default function SearchIndex({
         form.phaseIds.forEach((id) => params.append('phase_ids[]', id));
         form.socialFormIds.forEach((id) => params.append('social_form_ids[]', id));
         form.workshopSeriesIds.forEach((id) => params.append('workshop_series_ids[]', id));
-        form.methodTypeIds.forEach((id) => params.append('method_type_ids[]', id));
         form.locations.forEach((location) => params.append('locations[]', location));
         form.durationBudgets.forEach((budget) => params.append('duration_budgets[]', budget));
         if (selectedGroupSizeRange) {
@@ -114,7 +110,7 @@ export default function SearchIndex({
     // ins Leere läuft.
     function resetFilters() {
         setForm({
-            q: '', phaseIds: [], socialFormIds: [], workshopSeriesIds: [], methodTypeIds: [], locations: [],
+            q: '', phaseIds: [], socialFormIds: [], workshopSeriesIds: [], locations: [],
             durationBudgets: [], groupSizeMin: '', sort: '',
         });
         router.get('/suche', {}, { preserveState: true, replace: true });
@@ -162,10 +158,6 @@ export default function SearchIndex({
         form.workshopSeriesIds.length > 0 && {
             key: 'workshop-series',
             label: `Workshop-Reihe: ${workshopSeries.filter((series) => form.workshopSeriesIds.includes(series.id)).map((series) => series.name).join(', ')}`,
-        },
-        form.methodTypeIds.length > 0 && {
-            key: 'method-type',
-            label: `Methodentyp: ${methodTypes.filter((methodType) => form.methodTypeIds.includes(methodType.id)).map((methodType) => methodType.name).join(', ')}`,
         },
         form.locations.length > 0 && {
             key: 'location',
@@ -243,14 +235,6 @@ export default function SearchIndex({
                                     options={workshopSeries.map((series) => ({ value: series.id, label: series.name }))}
                                     selected={form.workshopSeriesIds}
                                     onChange={(workshopSeriesIds) => setForm({ ...form, workshopSeriesIds })}
-                                />
-
-                                <MultiSelect
-                                    name="filter-method-type"
-                                    legend="Methodentyp"
-                                    options={methodTypes.map((methodType) => ({ value: methodType.id, label: methodType.name }))}
-                                    selected={form.methodTypeIds}
-                                    onChange={(methodTypeIds) => setForm({ ...form, methodTypeIds })}
                                 />
 
                                 <Select

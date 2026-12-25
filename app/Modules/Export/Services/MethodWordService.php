@@ -73,9 +73,6 @@ final class MethodWordService
         $table->addCell(2500)->addText('Sozialform', ['bold' => true]);
         $table->addCell(6500)->addText($version->socialForms->pluck('name')->implode(', ') ?: '–');
         $table->addRow();
-        $table->addCell(2500)->addText('Methodentyp', ['bold' => true]);
-        $table->addCell(6500)->addText($version->methodType?->name ?: '–');
-        $table->addRow();
         $table->addCell(2500)->addText('Durchführungsort', ['bold' => true]);
         $table->addCell(6500)->addText(MethodLabels::location($version));
 

@@ -18,7 +18,7 @@ import Alert from '@/Components/Forms/Alert';
  * zusätzliches npm-Paket nötig, vollständig per Tastatur bedienbar
  * (siehe docs/DECISIONS.md).
  */
-export default function ReferenceDataIndex({ phases, socialForms, methodTypes }) {
+export default function ReferenceDataIndex({ phases, socialForms }) {
     const { status, errors } = usePage().props;
 
     return (
@@ -28,8 +28,8 @@ export default function ReferenceDataIndex({ phases, socialForms, methodTypes })
 
             <h1 className="text-2xl font-semibold text-gray-900">Referenzdaten verwalten</h1>
             <p className="mt-1 text-sm text-gray-600">
-                Phasen, Sozialformen und Methodentypen sind globale Listen, die bei allen Methoden zur
-                Auswahl stehen.
+                Phasen und Sozialformen sind globale Listen, die bei allen Methoden zur Auswahl
+                stehen.
             </p>
 
             {status && (
@@ -41,7 +41,6 @@ export default function ReferenceDataIndex({ phases, socialForms, methodTypes })
             <div className="mt-8 grid gap-8 md:grid-cols-2">
                 <PhasesSection phases={phases} errors={errors} />
                 <SocialFormsSection socialForms={socialForms} errors={errors} />
-                <MethodTypesSection methodTypes={methodTypes} errors={errors} />
             </div>
         </PublicLayout>
     );
@@ -236,93 +235,6 @@ function SocialFormsSection({ socialForms, errors }) {
                     value={newName}
                     onChange={(event) => setNewName(event.target.value)}
                     placeholder="Neue Sozialform"
-                />
-                <Button type="submit" variant="primary">
-                    Hinzufügen
-                </Button>
-            </form>
-            {errors?.name && <p className="vdbs-field__message vdbs-field__message--error mt-1">{errors.name}</p>}
-        </section>
-    );
-}
-
-function MethodTypesSection({ methodTypes, errors }) {
-    const [newName, setNewName] = useState('');
-
-    function rename(methodType) {
-        const name = window.prompt('Neuer Name des Methodentyps:', methodType.name);
-
-        if (name === null || name.trim() === '' || name === methodType.name) {
-            return;
-        }
-
-        router.patch(`/referenzdaten/methodentypen/${methodType.id}`, { name }, { preserveScroll: true });
-    }
-
-    function remove(methodType) {
-        if (! window.confirm(`Methodentyp "${methodType.name}" wirklich löschen?`)) {
-            return;
-        }
-
-        router.delete(`/referenzdaten/methodentypen/${methodType.id}`, { preserveScroll: true });
-    }
-
-    function addMethodType(event) {
-        event.preventDefault();
-
-        if (newName.trim() === '') {
-            return;
-        }
-
-        router.post('/referenzdaten/methodentypen', { name: newName }, {
-            preserveScroll: true,
-            onSuccess: () => setNewName(''),
-        });
-    }
-
-    return (
-        <section>
-            <h2 className="text-lg font-semibold text-gray-900">Methodentypen</h2>
-            <p className="mt-1 text-sm text-gray-500">
-                Optionale Kategorisierung (z. B. Energizer, Kennenlernspiel, Reflexionsmethode) -
-                verwaltbare Liste, keine persönliche Reihenfolge, kein Pflichtfeld.
-            </p>
-
-            {errors?.methodType && (
-                <p className="vdbs-field__message vdbs-field__message--error mt-2">{errors.methodType}</p>
-            )}
-
-            <ul className="mt-4 divide-y divide-gray-200 rounded border border-gray-200 bg-white">
-                {methodTypes.map((methodType) => (
-                    <li key={methodType.id} className="flex items-center justify-between gap-3 px-4 py-3">
-                        <div>
-                            <p className="font-medium text-gray-900">{methodType.name}</p>
-                            <p className="text-xs text-gray-500">
-                                {methodType.methodsCount} {methodType.methodsCount === 1 ? 'Methodenstand' : 'Methodenstände'}
-                            </p>
-                        </div>
-                        <div className="flex items-center gap-1">
-                            <IconButton label="Umbenennen" onClick={() => rename(methodType)}>
-                                ✎
-                            </IconButton>
-                            <IconButton label="Löschen" onClick={() => remove(methodType)} disabled={methodType.methodsCount > 0}>
-                                🗑
-                            </IconButton>
-                        </div>
-                    </li>
-                ))}
-            </ul>
-
-            <form onSubmit={addMethodType} className="mt-4 flex items-end gap-2">
-                <Input
-                    name="method_type_name"
-                    id="field-new-method-type"
-                    label="Neuer Methodentyp"
-                    labelHidden
-                    className="mb-0 flex-1"
-                    value={newName}
-                    onChange={(event) => setNewName(event.target.value)}
-                    placeholder="Neuer Methodentyp"
                 />
                 <Button type="submit" variant="primary">
                     Hinzufügen

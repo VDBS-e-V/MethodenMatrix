@@ -1995,3 +1995,40 @@ Projektverantwortlichen - kein Merge ohne ausdrückliche Freigabe.
   neue `MetaChip`-Komponente auf Basis der vorhandenen `vdbs-badge`
   (Format "Label: Wert"), in einer umbrechenden Flex-Reihe.
 - `npm run build`: erfolgreich.
+
+## Methodentyp vollständig entfernt | implementiert
+
+- Rückmeldung: "Entferne, das bitte überall. Es ist sinnlos und wird nie
+  verwendet." (ausgelöst durch die Rückfrage, ob der leere Startbestand
+  eingespielt werden soll - Methodentyp war auf dieser Instanz 0 Zeilen).
+  Auf Rückfrage für vollständige Entfernung inkl. Datenbank entschieden
+  (Alternative wäre reine Code-Entfernung bei bestehender Datenbankspalte
+  gewesen).
+- **Datenbank:** neue Migration `2026_12_25_000001_remove_method_type`
+  entfernt `method_versions.method_type_id` sowie die Tabelle
+  `method_types` (0 betroffene Datensätze bestätigt vor Ausführung,
+  `down()` stellt beides wieder her). `short_description`/`location` aus
+  derselben M10-Migration bleiben unverändert bestehen.
+- **Backend:** Model `MethodType` gelöscht, `methodType()`-Relation auf
+  `MethodVersion` entfernt; Referenzdatenverwaltung (Service/Controller/
+  Routen), Suche (Filter, `MethodFilterRequest`), Methoden-Controller/
+  -Lifecycle/-PDF-Service, Export (CSV/XLSX/Word), Import (Validierung/
+  Vorlage/Dokumentation) sowie `DefaultReferenceDataSeeder` entsprechend
+  bereinigt.
+- **Frontend:** Filter auf `Search/Index.jsx`, Auswahlfeld auf
+  `Methods/Edit.jsx`, Chip auf `Methods/Show.jsx`, Verwaltungsabschnitt
+  auf `ReferenceData/Index.jsx` entfernt.
+- **Import/Export-Vertrag:** Formatversion bleibt bei 2 (reine
+  Spaltenreduzierung, `assertHeaderMatchesTemplate()`s Teilmengen-Prüfung
+  verzeiht auch eine entfernte Spalte - ältere Dateien mit
+  `methodentyp`-Spalte bleiben importierbar, Inhalt wird ignoriert).
+  `IMPORT_CONTRACT.md`/`EXPORT_CONTRACT.md`/`PROJECT_SPEC.md`/
+  `ROADMAP.md`/`CHANGELOG.md` entsprechend angepasst (ROADMAP.md als
+  Nachtrag zum historischen M10-Eintrag, CHANGELOG.md direkt bereinigt,
+  da Methodentyp nie über den Release-Workflow veröffentlicht wurde).
+- Betroffene Tests angepasst/entfernt (u. a. `ReferenceDataManagementTest`:
+  gesamter Methodentyp-CRUD-Block entfernt, da das Feature nicht mehr
+  existiert). `phpstan analyse` über `app`/`database`/`tests`: keine neuen
+  Fehler (nur vorbestehende, unabhängige Befunde: fehlendes `phpoffice/
+  phpword`-Paket, `env()`-Aufrufe in zwei Tests, Standard-Beispieltest).
+  `npm run lint`/`npm run build`: erfolgreich.

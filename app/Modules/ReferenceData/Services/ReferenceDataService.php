@@ -3,7 +3,6 @@
 namespace App\Modules\ReferenceData\Services;
 
 use App\Modules\Methods\Models\MethodVersion;
-use App\Modules\ReferenceData\Models\MethodType;
 use App\Modules\ReferenceData\Models\Phase;
 use App\Modules\ReferenceData\Models\PhasePreference;
 use App\Modules\ReferenceData\Models\SocialForm;
@@ -174,55 +173,5 @@ class ReferenceDataService
         }
 
         $socialForm->delete();
-    }
-
-    public function createMethodType(string $name): MethodType
-    {
-        $name = trim($name);
-
-        if ($name === '') {
-            throw new LogicException('Der Name des Methodentyps darf nicht leer sein.');
-        }
-
-        if (MethodType::query()->where('name', $name)->exists()) {
-            throw new LogicException('Es gibt bereits einen Methodentyp mit diesem Namen.');
-        }
-
-        return MethodType::query()->create(['name' => $name]);
-    }
-
-    public function renameMethodType(MethodType $methodType, string $name): void
-    {
-        $name = trim($name);
-
-        if ($name === '') {
-            throw new LogicException('Der Name des Methodentyps darf nicht leer sein.');
-        }
-
-        if (MethodType::query()->where('name', $name)->where('id', '!=', $methodType->id)->exists()) {
-            throw new LogicException('Es gibt bereits einen Methodentyp mit diesem Namen.');
-        }
-
-        $methodType->update(['name' => $name]);
-    }
-
-    /**
-     * Methodentypen duerfen nur geloescht werden, wenn kein Methodenstand
-     * mehr darauf verweist (`method_versions.method_type_id` ist
-     * ausserdem per `restrictOnDelete()` DB-seitig abgesichert, siehe
-     * Migration) - gleiches Prinzip wie bei Phase/SocialForm, obwohl der
-     * Methodentyp selbst kein Pflichtfeld ist.
-     *
-     * @throws LogicException
-     */
-    public function deleteMethodType(MethodType $methodType): void
-    {
-        $inUse = MethodVersion::query()->where('method_type_id', $methodType->id)->exists();
-
-        if ($inUse) {
-            throw new LogicException('Der Methodentyp wird noch von mindestens einem Methodenstand verwendet und kann nicht gelöscht werden.');
-        }
-
-        $methodType->delete();
     }
 }

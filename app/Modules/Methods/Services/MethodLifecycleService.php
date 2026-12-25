@@ -95,7 +95,7 @@ final class MethodLifecycleService
     /**
      * Entwurf speichern. Entwuerfe duerfen unvollstaendig sein - keine
      * Pflichtfeldpruefung hier (PROJECT_SPEC.md Abschnitt 4/5).
-     * `short_description`/`method_type_id`/`location` (M10) sind
+     * `short_description`/`location` (M10) sind
      * optionale Metadaten, keine Pflichtfelder - daher auch hier ohne
      * Besonderheit einfach mitgespeichert. `tagNames` loest
      * {@see TagService::resolveOrCreateMany()} auf und legt dabei bei
@@ -122,7 +122,6 @@ final class MethodLifecycleService
             'group_size_max' => $groupSizeNoMax ? null : ($data['group_size_max'] ?? null),
             'group_size_no_max' => $groupSizeNoMax,
             'phase_id' => $data['phase_id'] ?? null,
-            'method_type_id' => $data['method_type_id'] ?? null,
             'location' => $data['location'] ?? null,
             'updated_by' => $portalUserSub,
         ]);
@@ -293,7 +292,6 @@ final class MethodLifecycleService
             'group_size_max' => $source->group_size_max,
             'group_size_no_max' => $source->group_size_no_max,
             'phase_id' => $source->phase_id,
-            'method_type_id' => $source->method_type_id,
             'location' => $source->location,
         ];
 

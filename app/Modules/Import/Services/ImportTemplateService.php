@@ -21,6 +21,12 @@ final class ImportTemplateService
      * Spalten am Ende angehängt statt die bestehende Reihenfolge
      * umzusortieren - rückwärtskompatibel zu bereits heruntergeladenen
      * Formatversion-1-Vorlagen (siehe ImportDocumentationService-Docblock).
+     * `methodentyp` war eine dieser vier Spalten, wurde aber am
+     * 2026-12-25 vollstaendig entfernt (siehe docs/DECISIONS.md) - die
+     * Formatversion bleibt bei 2 (keine neue Spalte, nur eine entfernte;
+     * `assertHeaderMatchesTemplate()`s Teilmengen-Pruefung akzeptiert
+     * weiterhin auch aeltere Dateien mit einer "methodentyp"-Spalte,
+     * deren Inhalt wird beim Import schlicht ignoriert).
      *
      * @var list<string>
      */
@@ -28,7 +34,7 @@ final class ImportTemplateService
         'titel', 'material', 'durchfuehrung', 'dauer_min', 'dauer_max',
         'gruppengroesse_min', 'gruppengroesse_max', 'gruppengroesse_unbegrenzt',
         'sozialformen', 'phase', 'workshop_reihen',
-        'kurzbeschreibung', 'methodentyp', 'durchfuehrungsort', 'schlagwoerter',
+        'kurzbeschreibung', 'durchfuehrungsort', 'schlagwoerter',
     ];
 
     public function __construct(private readonly ImportDocumentationService $documentation) {}
@@ -83,9 +89,6 @@ final class ImportTemplateService
             [],
             ['Aktuelle Workshop-Reihen (unbekannte werden nach Bestätigung neu angelegt)'],
             ...array_map(static fn (string $name): array => [$name], $values['workshopSeries']),
-            [],
-            ['Aktuelle Methodentypen (genau ein Wert je Zeile in der Spalte "methodentyp")'],
-            ...array_map(static fn (string $name): array => [$name], $values['methodTypes']),
             [],
             ['Erlaubte Werte für "durchfuehrungsort"'],
             ['drinnen'],

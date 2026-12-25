@@ -5,7 +5,6 @@ namespace Tests\Feature\Import;
 use App\Modules\Methods\Models\Method;
 use App\Modules\Methods\Models\MethodVersion;
 use App\Modules\Methods\Models\Tag;
-use App\Modules\ReferenceData\Models\MethodType;
 use App\Modules\ReferenceData\Models\Phase;
 use App\Modules\ReferenceData\Models\SocialForm;
 use App\Modules\ReferenceData\Models\WorkshopSeries;
@@ -190,27 +189,25 @@ class ImportConfirmTest extends TestCase
     }
 
     /**
-     * M10 (docs/DECISIONS.md 2026-12-21, Formatversion 2): die vier neuen
-     * Spalten werden beim Import ebenso ausgewertet wie beim manuellen
+     * M10 (docs/DECISIONS.md 2026-12-21, Formatversion 2): die
+     * verbliebenen neuen Spalten (Methodentyp am 2026-12-25 wieder
+     * entfernt) werden beim Import ebenso ausgewertet wie beim manuellen
      * Speichern - unbekannte Schlagwörter werden dabei automatisch
-     * angelegt, ein unbekannter Methodentyp bleibt dagegen ein Fehler
-     * (siehe IMPORT_CONTRACT.md).
+     * angelegt (siehe IMPORT_CONTRACT.md).
      */
-    public function test_confirm_persists_the_four_new_metadata_columns_and_auto_creates_tags(): void
+    public function test_confirm_persists_the_new_metadata_columns_and_auto_creates_tags(): void
     {
-        $methodType = MethodType::query()->create(['name' => 'Energizer']);
         $this->loginAsPortalUser('sub-coord', ['coordination']);
 
         $columns = [
             'titel', 'material', 'durchfuehrung', 'dauer_min', 'dauer_max',
             'gruppengroesse_min', 'gruppengroesse_max', 'gruppengroesse_unbegrenzt',
             'sozialformen', 'phase', 'workshop_reihen', 'kurzbeschreibung',
-            'methodentyp', 'durchfuehrungsort', 'schlagwoerter',
+            'durchfuehrungsort', 'schlagwoerter',
         ];
         $row = [
             'titel' => 'Methode mit Metadaten',
             'kurzbeschreibung' => 'Kurze Vorschau',
-            'methodentyp' => 'Energizer',
             'durchfuehrungsort' => 'drinnen',
             'schlagwoerter' => 'Neu;Eis',
         ];
@@ -232,40 +229,9 @@ class ImportConfirmTest extends TestCase
 
         $draft = MethodVersion::query()->where('title', 'Methode mit Metadaten')->firstOrFail();
         $this->assertSame('Kurze Vorschau', $draft->short_description);
-        $this->assertSame($methodType->id, $draft->method_type_id);
         $this->assertSame('indoor', $draft->location);
         $this->assertSame(['Eis', 'Neu'], $draft->tags()->orderBy('tags.name')->pluck('name')->all());
         $this->assertSame(2, Tag::query()->count());
-    }
-
-    public function test_unknown_method_type_is_a_row_error(): void
-    {
-        $this->loginAsPortalUser('sub-coord', ['coordination']);
-
-        $columns = [
-            'titel', 'material', 'durchfuehrung', 'dauer_min', 'dauer_max',
-            'gruppengroesse_min', 'gruppengroesse_max', 'gruppengroesse_unbegrenzt',
-            'sozialformen', 'phase', 'workshop_reihen', 'kurzbeschreibung',
-            'methodentyp', 'durchfuehrungsort', 'schlagwoerter',
-        ];
-        $row = ['titel' => 'Zeile', 'methodentyp' => 'Unbekannt'];
-
-        $stream = fopen('php://temp', 'r+');
-        fwrite($stream, "\u{FEFF}");
-        fwrite($stream, "# format_version=2\n");
-        fputcsv($stream, $columns, ',', '"', '\\');
-        fputcsv($stream, array_map(static fn (string $c) => $row[$c] ?? '', $columns), ',', '"', '\\');
-        rewind($stream);
-        $content = stream_get_contents($stream);
-        fclose($stream);
-
-        $file = UploadedFile::fake()->createWithContent('import.csv', $content);
-        $response = $this->post('/import/hochladen', ['file' => $file]);
-        $batchId = trim((string) str((string) $response->headers->get('Location'))->after('/import/vorschau/'));
-
-        $this->post("/import/vorschau/{$batchId}/bestaetigen");
-
-        $this->assertSame(0, Method::query()->count());
     }
 
     public function test_cancel_creates_nothing(): void
