@@ -114,6 +114,15 @@ export function IconPlus(props) {
     );
 }
 
+export function IconX(props) {
+    return (
+        <svg {...iconProps(props)}>
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+        </svg>
+    );
+}
+
 export function IconSlidersHorizontal(props) {
     return (
         <svg {...iconProps(props)}>

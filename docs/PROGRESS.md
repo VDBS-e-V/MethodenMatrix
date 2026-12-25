@@ -1879,3 +1879,21 @@ Projektverantwortlichen - kein Merge ohne ausdrückliche Freigabe.
   (`<a>` mit Rahmen) darin war aber nur so hoch wie ihr Inhalt.
 - `quick-link.css`: `height: 100%` + `box-sizing: border-box` ergänzt.
 - `npm run build`: erfolgreich.
+
+## Suche: Mehrfachauswahl-Filter als Dropdown | implementiert
+
+- Wunsch: Filter in der Suche (Phase/Sozialform/Workshop-Reihe/
+  Methodentyp/Durchführungsort) als Dropdown statt Checkbox-Liste.
+- Auf Rückfrage für die funktionsgleiche Variante entschieden
+  (weiterhin Mehrfachauswahl möglich, kein Verlust gegenüber vorher).
+- Neue Komponente `MultiSelect.jsx`: geschlossenes Feld zeigt die
+  Auswahl als entfernbare Chips, Klick öffnet eine Checkbox-Liste
+  darunter. Nach dem Vorbild von `<x-vdbs.forms.multi-select>` im
+  Vereinsportal (CSS-Klassen übernommen, Farben auf MethodenMatrix-
+  Tokens übertragen), als eigenständige React-Komponente.
+- `Search/Index.jsx`: alle fünf `CheckboxGroup`-Filter auf `MultiSelect`
+  umgestellt. `CheckboxGroup` selbst bleibt unverändert (weiterhin auf
+  `Methods/Edit.jsx` in Verwendung).
+- Neues Icon `IconX` für den Chip-Entfernen-Knopf.
+- Fünf neue Komponententests (`MultiSelect.test.jsx`), alle 48 JS-Tests
+  grün. `npm run lint`/`npm run build`: erfolgreich.

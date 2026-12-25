@@ -4,7 +4,7 @@ import PublicLayout from '@/Layouts/PublicLayout';
 import SearchField from '@/Components/Forms/SearchField';
 import Input from '@/Components/Forms/Input';
 import Select from '@/Components/Forms/Select';
-import CheckboxGroup from '@/Components/Forms/CheckboxGroup';
+import MultiSelect from '@/Components/Forms/MultiSelect';
 import Button from '@/Components/Forms/Button';
 import Teaser from '@/Components/Teaser';
 import EmptyState from '@/Components/EmptyState';
@@ -22,10 +22,6 @@ function groupSizeLabel(result) {
     if (!result.groupSizeMin) return '–';
     if (result.groupSizeNoMax) return `ab ${result.groupSizeMin} Personen`;
     return `${result.groupSizeMin}–${result.groupSizeMax} Personen`;
-}
-
-function toggleId(list, id) {
-    return list.includes(id) ? list.filter((item) => item !== id) : [...list, id];
 }
 
 /**
@@ -146,44 +142,44 @@ export default function SearchIndex({
                 {showFilters && (
                     <div className="vdbs-card mt-4">
                         <div className="vdbs-card__body grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                            <CheckboxGroup
+                            <MultiSelect
                                 name="filter-phase"
                                 legend="Phase"
                                 options={phases.map((phase) => ({ value: phase.id, label: phase.name }))}
                                 selected={form.phaseIds}
-                                onToggle={(id) => setForm({ ...form, phaseIds: toggleId(form.phaseIds, id) })}
+                                onChange={(phaseIds) => setForm({ ...form, phaseIds })}
                             />
 
-                            <CheckboxGroup
+                            <MultiSelect
                                 name="filter-social-form"
                                 legend="Sozialform"
                                 options={socialForms.map((socialForm) => ({ value: socialForm.id, label: socialForm.name }))}
                                 selected={form.socialFormIds}
-                                onToggle={(id) => setForm({ ...form, socialFormIds: toggleId(form.socialFormIds, id) })}
+                                onChange={(socialFormIds) => setForm({ ...form, socialFormIds })}
                             />
 
-                            <CheckboxGroup
+                            <MultiSelect
                                 name="filter-workshop-series"
                                 legend="Workshop-Reihe"
                                 options={workshopSeries.map((series) => ({ value: series.id, label: series.name }))}
                                 selected={form.workshopSeriesIds}
-                                onToggle={(id) => setForm({ ...form, workshopSeriesIds: toggleId(form.workshopSeriesIds, id) })}
+                                onChange={(workshopSeriesIds) => setForm({ ...form, workshopSeriesIds })}
                             />
 
-                            <CheckboxGroup
+                            <MultiSelect
                                 name="filter-method-type"
                                 legend="Methodentyp"
                                 options={methodTypes.map((methodType) => ({ value: methodType.id, label: methodType.name }))}
                                 selected={form.methodTypeIds}
-                                onToggle={(id) => setForm({ ...form, methodTypeIds: toggleId(form.methodTypeIds, id) })}
+                                onChange={(methodTypeIds) => setForm({ ...form, methodTypeIds })}
                             />
 
-                            <CheckboxGroup
+                            <MultiSelect
                                 name="filter-location"
                                 legend="Durchführungsort"
                                 options={locationOptions}
                                 selected={form.locations}
-                                onToggle={(value) => setForm({ ...form, locations: toggleId(form.locations, value) })}
+                                onChange={(locations) => setForm({ ...form, locations })}
                             />
 
                             <div>
