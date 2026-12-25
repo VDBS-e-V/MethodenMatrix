@@ -1975,3 +1975,14 @@ Projektverantwortlichen - kein Merge ohne ausdrückliche Freigabe.
   `storage/app/installed.lock` danach sofort wiederhergestellt).
   `npm run lint`/`npm run build`/`npm run test` (48/48)/
   `phpstan analyse`: erfolgreich.
+
+## Suche: "Beides" bei Durchführungsort entfernt | implementiert
+
+- Rückmeldung: "Beides" als Auswahl bei Durchführungsort entfernen.
+- `locationOptions` auf "Drinnen"/"Draußen" reduziert.
+- Zusätzlich: Filterlogik lässt "Beides"-Methoden bei "Drinnen"/
+  "Draußen" weiterhin durch, damit die Entfernung der Option keine
+  vorher auffindbaren Methoden unauffindbar macht.
+- Neuer Regressionstest (reduzierte Optionsliste + "Beides" weiterhin
+  auffindbar). Alle 13 Search- und 8 Export-Tests erfolgreich.
+  `npm run build`/`phpstan analyse`: erfolgreich.

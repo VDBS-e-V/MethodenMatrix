@@ -59,10 +59,14 @@ class SearchController extends Controller
             'socialForms' => SocialForm::query()->orderBy('name')->get(['id', 'name']),
             'workshopSeries' => WorkshopSeries::query()->orderBy('name')->get(['id', 'name']),
             'methodTypes' => MethodType::query()->orderBy('name')->get(['id', 'name']),
+            // "Beides" als eigene Filteroption entfernt (Rückmeldung
+            // 2026-12-25) - Methoden mit dieser Einstufung bleiben über
+            // "Drinnen"/"Draußen" weiterhin auffindbar (siehe
+            // MethodSearchService::filteredQuery()), nur die explizite
+            // dritte Auswahlmöglichkeit entfällt.
             'locationOptions' => [
                 ['value' => MethodVersion::LOCATIONS[0], 'label' => 'Drinnen'],
                 ['value' => MethodVersion::LOCATIONS[1], 'label' => 'Draußen'],
-                ['value' => MethodVersion::LOCATIONS[2], 'label' => 'Beides'],
             ],
             'preferredView' => $this->preferences->resolveView($sub),
         ]);

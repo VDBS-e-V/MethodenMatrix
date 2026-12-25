@@ -192,7 +192,16 @@ final class MethodSearchService
         }
 
         if (! empty($filters['locations'])) {
-            $query->whereIn('location', $filters['locations']);
+            // "Beides" ist keine eigene Filteroption mehr (Rückmeldung
+            // 2026-12-25), eine so eingestufte Methode eignet sich aber
+            // weiterhin fuer "Drinnen" ebenso wie "Draussen" - bleibt
+            // daher bei jeder gewaehlten Option zusaetzlich sichtbar,
+            // damit die Entfernung der Option keine Methoden unauffindbar
+            // macht, die vorher ueber "Beides" gefunden wurden.
+            $query->where(
+                fn ($q) => $q->whereIn('location', $filters['locations'])
+                    ->orWhere('location', MethodVersion::LOCATIONS[2])
+            );
         }
 
         // Spannen-Überlappung statt Einzelwert-Treffer (Rückmeldung

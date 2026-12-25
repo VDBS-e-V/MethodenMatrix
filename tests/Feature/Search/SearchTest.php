@@ -275,6 +275,41 @@ class SearchTest extends TestCase
         );
     }
 
+    /**
+     * Rückmeldung 2026-12-25 (siehe docs/DECISIONS.md): "Beides" ist keine
+     * eigene Filteroption mehr (weder in `locationOptions` noch wählbar),
+     * eine so eingestufte Methode bleibt aber über "Drinnen" ebenso wie
+     * "Draußen" auffindbar - die Entfernung der Option darf keine
+     * vorher über "Beides" erreichbaren Methoden unauffindbar machen.
+     */
+    public function test_location_filter_still_finds_both_methods_without_the_removed_both_option(): void
+    {
+        $indoor = Method::factory()->create();
+        MethodVersion::factory()->published()->for($indoor)->create(['title' => 'Nur Drinnen', 'location' => 'indoor']);
+
+        $outdoor = Method::factory()->create();
+        MethodVersion::factory()->published()->for($outdoor)->create(['title' => 'Nur Draußen', 'location' => 'outdoor']);
+
+        $both = Method::factory()->create();
+        MethodVersion::factory()->published()->for($both)->create(['title' => 'Beides', 'location' => 'both']);
+
+        $this->loginAsPortalUser('sub-team', ['team']);
+
+        $this->get('/suche')->assertInertia(fn ($page) => $page
+            ->where('locationOptions', [
+                ['value' => 'indoor', 'label' => 'Drinnen'],
+                ['value' => 'outdoor', 'label' => 'Draußen'],
+            ])
+        );
+
+        $this->get('/suche?locations[]=indoor')->assertInertia(fn ($page) => $page
+            ->has('results', 2)
+            ->where('results', fn ($results) => collect($results)->pluck('title')->sort()->values()->all() === [
+                'Beides', 'Nur Drinnen',
+            ])
+        );
+    }
+
     public function test_preferred_view_defaults_to_table_and_can_be_saved(): void
     {
         $this->loginAsPortalUser('sub-team', ['team']);
