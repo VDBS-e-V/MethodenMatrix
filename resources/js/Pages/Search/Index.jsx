@@ -41,7 +41,7 @@ export default function SearchIndex({
         workshopSeriesIds: filters.workshopSeriesIds || [],
         methodTypeIds: filters.methodTypeIds || [],
         locations: filters.locations || [],
-        durationBudget: filters.durationBudget || '',
+        durationBudgets: filters.durationBudgets || [],
         // Spanne wird über ihre Untergrenze referenziert (je Spanne
         // eindeutig, siehe groupSizeRanges) - die zugehörige Obergrenze
         // wird beim Absenden aus groupSizeRanges nachgeschlagen.
@@ -58,7 +58,7 @@ export default function SearchIndex({
         || form.workshopSeriesIds.length > 0
         || form.methodTypeIds.length > 0
         || form.locations.length > 0
-        || form.durationBudget
+        || form.durationBudgets.length > 0
         || form.groupSizeMin,
     );
 
@@ -78,7 +78,7 @@ export default function SearchIndex({
             workshop_series_ids: form.workshopSeriesIds,
             method_type_ids: form.methodTypeIds,
             locations: form.locations,
-            duration_budget: form.durationBudget || undefined,
+            duration_budgets: form.durationBudgets,
             group_size_min: selectedGroupSizeRange?.min,
             group_size_max: selectedGroupSizeRange?.max ?? undefined,
             sort: form.sort || undefined,
@@ -98,7 +98,7 @@ export default function SearchIndex({
         form.workshopSeriesIds.forEach((id) => params.append('workshop_series_ids[]', id));
         form.methodTypeIds.forEach((id) => params.append('method_type_ids[]', id));
         form.locations.forEach((location) => params.append('locations[]', location));
-        if (form.durationBudget) params.set('duration_budget', form.durationBudget);
+        form.durationBudgets.forEach((budget) => params.append('duration_budgets[]', budget));
         if (selectedGroupSizeRange) {
             params.set('group_size_min', selectedGroupSizeRange.min);
             if (selectedGroupSizeRange.max !== null) params.set('group_size_max', selectedGroupSizeRange.max);
@@ -115,7 +115,7 @@ export default function SearchIndex({
     function resetFilters() {
         setForm({
             q: '', phaseIds: [], socialFormIds: [], workshopSeriesIds: [], methodTypeIds: [], locations: [],
-            durationBudget: '', groupSizeMin: '', sort: '',
+            durationBudgets: [], groupSizeMin: '', sort: '',
         });
         router.get('/suche', {}, { preserveState: true, replace: true });
     }
@@ -132,6 +132,51 @@ export default function SearchIndex({
                 : [...form.locations, value],
         });
     }
+
+    // Zeitbudget erlaubt jetzt ebenfalls Mehrfachauswahl (Rückmeldung
+    // 2026-12-25: "hier auch die Mehrfachauswahl ermöglichen, aber im
+    // gleich Design wie jetzt" - gemeint ist dasselbe Knopfreihen-Muster
+    // wie bei Durchführungsort), ODER-verknüpft auf dem Server.
+    function toggleDurationBudget(budget) {
+        setForm({
+            ...form,
+            durationBudgets: form.durationBudgets.includes(budget)
+                ? form.durationBudgets.filter((item) => item !== budget)
+                : [...form.durationBudgets, budget],
+        });
+    }
+
+    // Lesbare Kurzfassung der aktiven Filter als Badges, wenn der
+    // Filterbereich eingeklappt ist (Rückmeldung 2026-12-25) - beim
+    // Aufklappen wieder ausgeblendet, da die Auswahl dann direkt an den
+    // Feldern selbst sichtbar ist.
+    const activeFilterBadges = [
+        form.phaseIds.length > 0 && {
+            key: 'phase',
+            label: `Phase: ${phases.filter((phase) => form.phaseIds.includes(phase.id)).map((phase) => phase.name).join(', ')}`,
+        },
+        form.socialFormIds.length > 0 && {
+            key: 'social-form',
+            label: `Sozialform: ${socialForms.filter((socialForm) => form.socialFormIds.includes(socialForm.id)).map((socialForm) => socialForm.name).join(', ')}`,
+        },
+        form.workshopSeriesIds.length > 0 && {
+            key: 'workshop-series',
+            label: `Workshop-Reihe: ${workshopSeries.filter((series) => form.workshopSeriesIds.includes(series.id)).map((series) => series.name).join(', ')}`,
+        },
+        form.methodTypeIds.length > 0 && {
+            key: 'method-type',
+            label: `Methodentyp: ${methodTypes.filter((methodType) => form.methodTypeIds.includes(methodType.id)).map((methodType) => methodType.name).join(', ')}`,
+        },
+        form.locations.length > 0 && {
+            key: 'location',
+            label: `Durchführungsort: ${locationOptions.filter((option) => form.locations.includes(option.value)).map((option) => option.label).join(', ')}`,
+        },
+        form.durationBudgets.length > 0 && {
+            key: 'duration',
+            label: `Zeitbudget: ${form.durationBudgets.slice().sort((a, b) => a - b).map((budget) => `${budget} Min.`).join(', ')}`,
+        },
+        selectedGroupSizeRange && { key: 'group-size', label: `Gruppengröße: ${selectedGroupSizeRange.label}` },
+    ].filter(Boolean);
 
     function switchView(nextView) {
         setView(nextView);
@@ -155,19 +200,27 @@ export default function SearchIndex({
                     placeholder="Suchbegriff (Titel, Material, Durchführung)"
                 />
 
-                <div className="mt-3 flex items-center justify-between">
+                <div className="mt-3 flex flex-wrap items-center gap-3">
                     <Button variant="text" size="s" onClick={() => setShowFilters(!showFilters)}>
                         <span className="inline-flex items-center gap-2">
                             <IconSlidersHorizontal width={16} height={16} />
                             {showFilters ? 'Filter ausblenden' : 'Erweiterte Suche / Filter'}
                         </span>
                     </Button>
+
+                    {!showFilters && activeFilterBadges.length > 0 && (
+                        <div className="flex flex-wrap gap-2">
+                            {activeFilterBadges.map((badge) => (
+                                <span key={badge.key} className="vdbs-badge">{badge.label}</span>
+                            ))}
+                        </div>
+                    )}
                 </div>
 
                 {showFilters && (
                     <div className="vdbs-card mt-4">
                         <div className="vdbs-card__body">
-                            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                                 <MultiSelect
                                     name="filter-phase"
                                     legend="Phase"
@@ -212,29 +265,6 @@ export default function SearchIndex({
                             </div>
 
                             <div className="mt-6 border-t border-gray-200 pt-6">
-                                <p className="vdbs-fieldset__legend">Zeitbudget</p>
-                                <div className="vdbs-btn-group">
-                                    <Button
-                                        variant={form.durationBudget === '' ? 'primary' : 'secondary'}
-                                        size="s"
-                                        onClick={() => setForm({ ...form, durationBudget: '' })}
-                                    >
-                                        egal
-                                    </Button>
-                                    {durationBudgets.map((budget) => (
-                                        <Button
-                                            key={budget}
-                                            variant={form.durationBudget === budget ? 'primary' : 'secondary'}
-                                            size="s"
-                                            onClick={() => setForm({ ...form, durationBudget: budget })}
-                                        >
-                                            {budget} Min.
-                                        </Button>
-                                    ))}
-                                </div>
-                            </div>
-
-                            <div className="mt-6">
                                 <p className="vdbs-fieldset__legend">Durchführungsort</p>
                                 <div className="vdbs-btn-group">
                                     {locationOptions.map((option) => (
@@ -248,6 +278,26 @@ export default function SearchIndex({
                                         </Button>
                                     ))}
                                 </div>
+                            </div>
+
+                            <div className="mt-6">
+                                <p className="vdbs-fieldset__legend">Zeitbudget</p>
+                                <div className="vdbs-btn-group">
+                                    {durationBudgets.map((budget) => (
+                                        <Button
+                                            key={budget}
+                                            variant={form.durationBudgets.includes(budget) ? 'primary' : 'secondary'}
+                                            size="s"
+                                            onClick={() => toggleDurationBudget(budget)}
+                                        >
+                                            {budget} Min.
+                                        </Button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="mt-6 flex justify-end border-t border-gray-200 pt-6">
+                                <Button type="submit" variant="primary" size="s">Anwenden</Button>
                             </div>
                         </div>
                     </div>
@@ -326,7 +376,7 @@ export default function SearchIndex({
                         >
                             {result.timeWarning && (
                                 <p className="text-xs font-medium text-warning-text">
-                                    Höchstdauer liegt über dem gewählten Zeitbudget.
+                                    Höchstdauer passt zu keinem der gewählten Zeitbudgets.
                                 </p>
                             )}
                         </Teaser>

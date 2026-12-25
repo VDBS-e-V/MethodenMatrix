@@ -1949,3 +1949,29 @@ Projektverantwortlichen - kein Merge ohne ausdrückliche Freigabe.
 - Frage "Was ist Methodentyp?" im Chat beantwortet, keine Code-Änderung.
 - `npm run lint`/`npm run build`/`npm run test` (48/48): erfolgreich.
   Keine PHP-Datei geändert.
+
+## Suche: Anwenden-Knopf, Filter-Badges, 3-Spalten-Raster, Zeit-Mehrfachauswahl | implementiert
+
+- Vier Rückmeldungen: "Anwenden"-Knopf im Filterbereich; aktive Filter
+  bei eingeklapptem Bereich als Badges zeigen (bei aufgeklapptem Bereich
+  ausblenden); nur noch 3 Spalten im Filterraster; Durchführungsort und
+  Zeit tauschen, Zeit ebenfalls mehrfach auswählbar machen (gleiches
+  Design wie Durchführungsort).
+- "Anwenden"-Knopf (Submit) am Ende des Filterbereichs ergänzt.
+- Aktive-Filter-Badges (eine je Kategorie, "Label: Werte") neben dem
+  Umschalt-Knopf, nur sichtbar wenn Filterbereich eingeklappt.
+- Filterraster auf `lg:grid-cols-3` verkleinert.
+- Durchführungsort jetzt vor Zeitbudget. Zeitbudget von Einzelauswahl
+  ("egal" + ein Wert) auf Mehrfachauswahl im selben Knopfreihen-Design
+  umgestellt.
+- **Backend geändert:** `durationBudgets` (Liste) ersetzt `durationBudget`
+  (Einzelwert) in `MethodSearchService`/`MethodFilterRequest`. Sichtbarkeit
+  reduziert sich auf einen Vergleich gegen das größte gewählte Budget;
+  Warnung je Treffer: warnt, außer die Methode passt vollständig in
+  mindestens eines der gewählten Budgets - reduziert sich bei einem
+  Budget exakt auf die bisherige, verbindliche M05-A03-Regel.
+- Neuer Test für die Mehrfachauswahl-Kombination. Alle 12 Search- und
+  8 Export-Tests erfolgreich (OPENSSL_CONF-Umgehung,
+  `storage/app/installed.lock` danach sofort wiederhergestellt).
+  `npm run lint`/`npm run build`/`npm run test` (48/48)/
+  `phpstan analyse`: erfolgreich.

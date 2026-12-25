@@ -104,7 +104,7 @@ class SearchTest extends TestCase
 
         $this->loginAsPortalUser('sub-team', ['team']);
 
-        $this->get('/suche?duration_budget=20')->assertInertia(fn ($page) => $page
+        $this->get('/suche?duration_budgets[]=20')->assertInertia(fn ($page) => $page
             ->has('results', 3)
             ->where('results', fn ($results) => collect($results)->pluck('title')->sort()->values()->all() === [
                 '10-20', '15-25', '20-40',
@@ -112,6 +112,34 @@ class SearchTest extends TestCase
             ->where('results', fn ($results) => collect($results)->firstWhere('title', '10-20')['timeWarning'] === false)
             ->where('results', fn ($results) => collect($results)->firstWhere('title', '15-25')['timeWarning'] === true)
             ->where('results', fn ($results) => collect($results)->firstWhere('title', '20-40')['timeWarning'] === true)
+        );
+    }
+
+    /**
+     * Rückmeldung 2026-12-25 (siehe docs/DECISIONS.md): Zeitbudget erlaubt
+     * jetzt Mehrfachauswahl, ODER-verknüpft wie die übrigen Mehrfachwert-
+     * Filter. Budgets 10 und 45 gewählt: "Mittel" passt nur zum größeren
+     * Budget (45), aber vollständig und daher ohne Warnung - zeigt, dass
+     * die Warnung je Treffer anhand des am besten passenden gewählten
+     * Budgets berechnet wird, nicht nur gegen ein einzelnes Budget.
+     */
+    public function test_duration_budgets_multi_select_is_or_combined_with_per_budget_warning(): void
+    {
+        $this->createMethodWithDuration('Kurz', 5, 8);
+        $this->createMethodWithDuration('Mittel', 12, 30);
+        $this->createMethodWithDuration('Lang mit Warnung', 40, 50);
+        $this->createMethodWithDuration('Zu lang', 50, 60);
+
+        $this->loginAsPortalUser('sub-team', ['team']);
+
+        $this->get('/suche?duration_budgets[]=10&duration_budgets[]=45')->assertInertia(fn ($page) => $page
+            ->has('results', 3)
+            ->where('results', fn ($results) => collect($results)->pluck('title')->sort()->values()->all() === [
+                'Kurz', 'Lang mit Warnung', 'Mittel',
+            ])
+            ->where('results', fn ($results) => collect($results)->firstWhere('title', 'Kurz')['timeWarning'] === false)
+            ->where('results', fn ($results) => collect($results)->firstWhere('title', 'Mittel')['timeWarning'] === false)
+            ->where('results', fn ($results) => collect($results)->firstWhere('title', 'Lang mit Warnung')['timeWarning'] === true)
         );
     }
 

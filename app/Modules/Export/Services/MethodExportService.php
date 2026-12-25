@@ -39,8 +39,9 @@ final class MethodExportService
      *     phaseIds?: list<int>,
      *     socialFormIds?: list<int>,
      *     workshopSeriesIds?: list<int>,
-     *     durationBudget?: ?int,
-     *     groupSize?: ?int,
+     *     durationBudgets?: list<int>,
+     *     groupSizeMin?: ?int,
+     *     groupSizeMax?: ?int,
      *     sort?: ?string,
      * }  $filters
      */

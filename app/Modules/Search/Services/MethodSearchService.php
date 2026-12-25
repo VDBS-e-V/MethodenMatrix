@@ -11,18 +11,26 @@ use Illuminate\Database\Eloquent\Builder;
  * + `status=published`) - Entwürfe und archivierte Methoden dürfen laut
  * Spezifikation in keiner regulären Liste auftauchen.
  *
- * **Zeitbudgetfilter** (verbindlich, Testfall M05-A03):
- * - Mindestdauer über Budget → ausblenden (Query-Filter).
- * - Mindestdauer innerhalb, Höchstdauer über Budget → anzeigen mit
+ * **Zeitbudgetfilter** (verbindlich, Testfall M05-A03 - ursprünglich für
+ * genau ein Budget beschrieben, seit der Mehrfachauswahl 2026-12-25
+ * gilt die Regel je gewähltem Budget, siehe unten):
+ * - Mindestdauer über alle gewählten Budgets → ausblenden (Query-Filter,
+ *   reduziert sich auf einen Vergleich gegen das größte gewählte Budget,
+ *   da "Mindestdauer passt zu irgendeinem Budget" gleichbedeutend ist
+ *   mit "Mindestdauer passt zum größten Budget").
+ * - Mindestdauer passt zu mindestens einem Budget, aber zu keinem
+ *   gewählten Budget passt auch die Höchstdauer → anzeigen mit
  *   Warnhinweis (`timeWarning`, in PHP berechnet statt in SQL, da die
  *   Warnung pro Treffer transportiert werden muss).
- * - Höchstdauer innerhalb Budget → anzeigen ohne Warnhinweis.
+ * - Mindest- und Höchstdauer passen gemeinsam zu mindestens einem
+ *   gewählten Budget → anzeigen ohne Warnhinweis.
  *
  * **Filterkombination** (O12, als kleine Entscheidung ohne weitere
  * Rückfrage umgesetzt, siehe docs/DECISIONS.md): Mehrfachwerte innerhalb
- * eines Filters (Phasen/Sozialformen/Workshop-Reihen) sind ODER-verknüpft
- * (`whereIn`), unterschiedliche Filter sind UND-verknüpft
- * (PROJECT_SPEC.md Abschnitt 3, als Vorschlag markiert).
+ * eines Filters (Phasen/Sozialformen/Workshop-Reihen, seit 2026-12-25
+ * auch Zeitbudget/Durchführungsort) sind ODER-verknüpft (`whereIn` bzw.
+ * die oben beschriebene Zeitbudget-Regel), unterschiedliche Filter sind
+ * UND-verknüpft (PROJECT_SPEC.md Abschnitt 3, als Vorschlag markiert).
  */
 final class MethodSearchService
 {
@@ -59,7 +67,7 @@ final class MethodSearchService
      *     workshopSeriesIds?: list<int>,
      *     methodTypeIds?: list<int>,
      *     locations?: list<string>,
-     *     durationBudget?: ?int,
+     *     durationBudgets?: list<int>,
      *     groupSizeMin?: ?int,
      *     groupSizeMax?: ?int,
      *     sort?: ?string,
@@ -110,9 +118,16 @@ final class MethodSearchService
             'socialFormNames' => $version->socialForms->pluck('name')->values()->all(),
             'workshopSeriesNames' => $version->method->workshopSeries->pluck('name')->values()->all(),
             'tagNames' => $version->tags->pluck('name')->values()->all(),
-            'timeWarning' => ($filters['durationBudget'] ?? null) !== null
+            // Mehrfachauswahl (seit 2026-12-25): Warnung nur, wenn die
+            // Methode unter KEINEM gewählten Budget vollständig hineinpasst
+            // (weder Mindest- noch Höchstdauer über das jeweilige Budget
+            // hinaus) - reduziert sich bei genau einem gewählten Budget auf
+            // die ursprüngliche Einzelbudget-Regel (Testfall M05-A03).
+            'timeWarning' => ! empty($filters['durationBudgets'])
                 && $version->duration_max_minutes !== null
-                && $version->duration_max_minutes > $filters['durationBudget'],
+                && ! collect($filters['durationBudgets'])->contains(
+                    fn ($budget) => $version->duration_min_minutes <= $budget && $version->duration_max_minutes <= $budget
+                ),
             'updatedAt' => $version->updated_at?->toIso8601String(),
         ]);
 
@@ -134,7 +149,7 @@ final class MethodSearchService
      *     workshopSeriesIds?: list<int>,
      *     methodTypeIds?: list<int>,
      *     locations?: list<string>,
-     *     durationBudget?: ?int,
+     *     durationBudgets?: list<int>,
      *     groupSizeMin?: ?int,
      *     groupSizeMax?: ?int,
      *     sort?: ?string,
@@ -199,14 +214,18 @@ final class MethodSearchService
             $query->where('group_size_min', '<=', $rangeMax);
         }
 
-        $budget = $filters['durationBudget'] ?? null;
+        $budgets = $filters['durationBudgets'] ?? [];
 
-        if ($budget !== null) {
-            // Mindestdauer ueber Budget wird ausgeblendet; alles mit
-            // Mindestdauer innerhalb des Budgets bleibt sichtbar (die
-            // Warnung bei ueberschrittener Hoechstdauer wird unten je
-            // Treffer berechnet, nicht hier gefiltert).
-            $query->where('duration_min_minutes', '<=', $budget);
+        if (! empty($budgets)) {
+            // Mehrfachauswahl, ODER-verknuepft: eine Mindestdauer passt
+            // bereits, wenn sie zu IRGENDEINEM gewaehlten Budget passt -
+            // das ist gleichbedeutend mit einem Vergleich gegen das
+            // groesste gewaehlte Budget (kleinere Budgets koennen keine
+            // zusaetzliche Methode durchlassen, die das groesste nicht
+            // schon durchlaesst). Die Warnung bei ueberschrittener
+            // Hoechstdauer wird unten je Treffer berechnet, nicht hier
+            // gefiltert.
+            $query->where('duration_min_minutes', '<=', max($budgets));
         }
 
         return $this->applySort($query, $text, $filters['sort'] ?? null);
