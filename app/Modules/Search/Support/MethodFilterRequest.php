@@ -22,7 +22,8 @@ final class MethodFilterRequest
      *     methodTypeIds: list<int>,
      *     locations: list<string>,
      *     durationBudget: ?int,
-     *     groupSize: ?int,
+     *     groupSizeMin: ?int,
+     *     groupSizeMax: ?int,
      *     sort: ?string,
      * }
      */
@@ -36,7 +37,8 @@ final class MethodFilterRequest
             'methodTypeIds' => self::intList($request, 'method_type_ids'),
             'locations' => self::stringList($request, 'locations'),
             'durationBudget' => $request->integer('duration_budget') ?: null,
-            'groupSize' => $request->integer('group_size') ?: null,
+            'groupSizeMin' => $request->integer('group_size_min') ?: null,
+            'groupSizeMax' => $request->integer('group_size_max') ?: null,
             'sort' => $request->string('sort')->toString() ?: null,
         ];
     }

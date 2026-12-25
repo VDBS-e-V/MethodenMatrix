@@ -54,7 +54,7 @@ class SearchController extends Controller
             'results' => $result['results'],
             'total' => $result['total'],
             'durationBudgets' => MethodSearchService::DURATION_BUDGETS,
-            'groupSizes' => MethodSearchService::GROUP_SIZES,
+            'groupSizeRanges' => MethodSearchService::GROUP_SIZE_RANGES,
             'phases' => Phase::query()->orderBy('sort_order')->get(['id', 'name']),
             'socialForms' => SocialForm::query()->orderBy('name')->get(['id', 'name']),
             'workshopSeries' => WorkshopSeries::query()->orderBy('name')->get(['id', 'name']),

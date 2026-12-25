@@ -1913,3 +1913,25 @@ Projektverantwortlichen - kein Merge ohne ausdrückliche Freigabe.
   `npm run build`/`phpstan analyse`: erfolgreich. PHPUnit lokal nicht
   ausführbar (vorbestehendes OpenSSL-Umgebungsproblem, unabhängig von
   dieser Änderung).
+
+## Suche: Gruppengröße als Spannen-Dropdown, Hinweistext weg | implementiert
+
+- Rückmeldung: Hinweistext weglassen; Auswahl soll eine Spanne sein
+  ("nicht immer klar, wie viele Teilnehmer dabei sind") statt Einzelwert.
+- Neue Konstante `MethodSearchService::GROUP_SIZE_RANGES` (fünf Spannen,
+  letzte nach oben offen), ersetzt `GROUP_SIZES`. Inertia-Prop jetzt
+  `groupSizeRanges`.
+- Filterlogik auf echte Bereichsüberlappung umgestellt (`groupSizeMin`/
+  `groupSizeMax` statt `groupSize`): eine Methode passt, wenn sich ihr
+  Bereich mit der gewählten Spanne überschneidet, nicht nur bei einem
+  einzelnen Treffer-Punkt. `MethodFilterRequest`/Export entsprechend
+  mitgezogen.
+- Gruppengrößen-Tests ersetzt (Überlappung, offene Spanne), neuer Test
+  für den `groupSizeRanges`-Prop.
+- OpenSSL-Problem aus dem vorigen Testlauf diesmal per `OPENSSL_CONF`-
+  Umgebungsvariable (zeigt auf die PHP-eigene `openssl.cnf`, keine
+  globale Änderung) umgangen: alle 11 Search- und 8 Export-Tests liefen
+  erfolgreich. `storage/app/installed.lock` dabei bewusst sofort nach
+  jedem Lauf neu gesetzt (sonst erneut gesperrte Installation, siehe
+  Vorfall vom selben Tag). `npm run lint`/`npm run build`/
+  `phpstan analyse`: erfolgreich.

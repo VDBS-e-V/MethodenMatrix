@@ -32,7 +32,7 @@ function groupSizeLabel(result) {
  * gespeichert (`preferredView`).
  */
 export default function SearchIndex({
-    filters, results, total, durationBudgets, groupSizes, phases, socialForms, workshopSeries, methodTypes, locationOptions, preferredView,
+    filters, results, total, durationBudgets, groupSizeRanges, phases, socialForms, workshopSeries, methodTypes, locationOptions, preferredView,
 }) {
     const [form, setForm] = useState({
         q: filters.query || '',
@@ -42,7 +42,10 @@ export default function SearchIndex({
         methodTypeIds: filters.methodTypeIds || [],
         locations: filters.locations || [],
         durationBudget: filters.durationBudget || '',
-        groupSize: filters.groupSize || '',
+        // Spanne wird über ihre Untergrenze referenziert (je Spanne
+        // eindeutig, siehe groupSizeRanges) - die zugehörige Obergrenze
+        // wird beim Absenden aus groupSizeRanges nachgeschlagen.
+        groupSizeMin: filters.groupSizeMin != null ? String(filters.groupSizeMin) : '',
         sort: filters.sort || '',
     });
     const [view, setView] = useState(preferredView);
@@ -56,8 +59,14 @@ export default function SearchIndex({
         || form.methodTypeIds.length > 0
         || form.locations.length > 0
         || form.durationBudget
-        || form.groupSize,
+        || form.groupSizeMin,
     );
+
+    // Die Spanne selbst (Unter-/Obergrenze) wird nur über ihre
+    // Untergrenze im Formularstatus gehalten (einzelner Select-Wert) und
+    // hier anhand von groupSizeRanges nachgeschlagen - max ist bei der
+    // letzten, nach oben offenen Spanne null ("ab X Personen").
+    const selectedGroupSizeRange = groupSizeRanges.find((range) => String(range.min) === form.groupSizeMin);
 
     function apply(event) {
         event?.preventDefault();
@@ -70,7 +79,8 @@ export default function SearchIndex({
             method_type_ids: form.methodTypeIds,
             locations: form.locations,
             duration_budget: form.durationBudget || undefined,
-            group_size: form.groupSize || undefined,
+            group_size_min: selectedGroupSizeRange?.min,
+            group_size_max: selectedGroupSizeRange?.max ?? undefined,
             sort: form.sort || undefined,
         }, { preserveState: true, replace: true });
     }
@@ -89,7 +99,10 @@ export default function SearchIndex({
         form.methodTypeIds.forEach((id) => params.append('method_type_ids[]', id));
         form.locations.forEach((location) => params.append('locations[]', location));
         if (form.durationBudget) params.set('duration_budget', form.durationBudget);
-        if (form.groupSize) params.set('group_size', form.groupSize);
+        if (selectedGroupSizeRange) {
+            params.set('group_size_min', selectedGroupSizeRange.min);
+            if (selectedGroupSizeRange.max !== null) params.set('group_size_max', selectedGroupSizeRange.max);
+        }
         if (form.sort) params.set('sort', form.sort);
 
         return `/export/methoden?${params.toString()}`;
@@ -102,7 +115,7 @@ export default function SearchIndex({
     function resetFilters() {
         setForm({
             q: '', phaseIds: [], socialFormIds: [], workshopSeriesIds: [], methodTypeIds: [], locations: [],
-            durationBudget: '', groupSize: '', sort: '',
+            durationBudget: '', groupSizeMin: '', sort: '',
         });
         router.get('/suche', {}, { preserveState: true, replace: true });
     }
@@ -183,14 +196,13 @@ export default function SearchIndex({
                                 />
 
                                 <Select
-                                    name="group_size"
+                                    name="group_size_min"
                                     id="field-filter-group-size"
                                     label="Gruppengröße"
                                     placeholder="Bitte wählen"
-                                    hint="Die Größe, die am ehesten passt - gesucht wird nach allen Methoden, deren hinterlegter Bereich diese Größe einschließt."
-                                    options={groupSizes.map((size) => ({ value: String(size), label: `${size} Personen` }))}
-                                    value={form.groupSize}
-                                    onChange={(event) => setForm({ ...form, groupSize: event.target.value })}
+                                    options={groupSizeRanges.map((range) => ({ value: String(range.min), label: range.label }))}
+                                    value={form.groupSizeMin}
+                                    onChange={(event) => setForm({ ...form, groupSizeMin: event.target.value })}
                                 />
                             </div>
 

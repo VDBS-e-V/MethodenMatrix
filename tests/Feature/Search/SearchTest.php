@@ -115,46 +115,82 @@ class SearchTest extends TestCase
         );
     }
 
-    public function test_group_size_filter_respects_range_and_no_max_flag(): void
+    /**
+     * Rückmeldung 2026-12-25 (siehe docs/DECISIONS.md): "Die Auswahl soll
+     * eine Spanne sein. Es ist nicht immer klar, wie viele Teilnehmer
+     * dabei sind." - der Filter nimmt daher eine Spanne entgegen
+     * (groupSizeMin/groupSizeMax) statt eines Einzelwerts und prüft auf
+     * Überlappung mit dem hinterlegten Bereich je Methode, nicht nur
+     * darauf, ob ein einzelner Punkt darin liegt.
+     */
+    public function test_group_size_range_filter_matches_on_overlap_with_the_methods_own_range(): void
     {
+        $tooSmall = Method::factory()->create();
+        MethodVersion::factory()->published()->for($tooSmall)->create([
+            'title' => 'Kleine Gruppe', 'group_size_min' => 2, 'group_size_max' => 5, 'group_size_no_max' => false,
+        ]);
+
         $fits = Method::factory()->create();
         MethodVersion::factory()->published()->for($fits)->create([
-            'title' => 'Passt', 'group_size_min' => 4, 'group_size_max' => 12, 'group_size_no_max' => false,
+            'title' => 'Mittel', 'group_size_min' => 6, 'group_size_max' => 15, 'group_size_no_max' => false,
         ]);
 
-        $tooSmallGroup = Method::factory()->create();
-        MethodVersion::factory()->published()->for($tooSmallGroup)->create([
-            'title' => 'Zu grosse Mindestgruppe', 'group_size_min' => 20, 'group_size_max' => 30, 'group_size_no_max' => false,
-        ]);
-
-        $noMax = Method::factory()->create();
-        MethodVersion::factory()->published()->for($noMax)->create([
-            'title' => 'Ohne Obergrenze', 'group_size_min' => 5, 'group_size_max' => null, 'group_size_no_max' => true,
+        $tooHighMinimum = Method::factory()->create();
+        MethodVersion::factory()->published()->for($tooHighMinimum)->create([
+            'title' => 'Groß ohne Obergrenze', 'group_size_min' => 20, 'group_size_max' => null, 'group_size_no_max' => true,
         ]);
 
         $this->loginAsPortalUser('sub-team', ['team']);
 
-        $this->get('/suche?group_size=8')->assertInertia(fn ($page) => $page
-            ->has('results', 2)
-            ->where('results', fn ($results) => collect($results)->pluck('title')->sort()->values()->all() === [
-                'Ohne Obergrenze', 'Passt',
-            ])
+        // Spanne "6-15": "Kleine Gruppe" passt nicht (ihr Maximum 5 reicht
+        // für die Untergrenze 6 nicht), "Groß ohne Obergrenze" passt trotz
+        // fehlender Obergrenze nicht (ihr Minimum 20 liegt über der
+        // gewählten Obergrenze 15) - nur "Mittel" überlappt tatsächlich.
+        $this->get('/suche?group_size_min=6&group_size_max=15')->assertInertia(fn ($page) => $page
+            ->has('results', 1)
+            ->where('results.0.title', 'Mittel')
+        );
+    }
+
+    /**
+     * Die letzte Spanne ist bewusst nach oben offen ("ab X Personen",
+     * groupSizeMax === null) - dann darf keine Obergrenzen-Prüfung
+     * stattfinden, nur Methoden mit zu geringem Maximum fallen weiterhin
+     * raus.
+     */
+    public function test_group_size_range_filter_without_upper_bound_only_checks_the_lower_bound(): void
+    {
+        $tooSmall = Method::factory()->create();
+        MethodVersion::factory()->published()->for($tooSmall)->create([
+            'title' => 'Mittel', 'group_size_min' => 6, 'group_size_max' => 15, 'group_size_no_max' => false,
+        ]);
+
+        $fits = Method::factory()->create();
+        MethodVersion::factory()->published()->for($fits)->create([
+            'title' => 'Groß ohne Obergrenze', 'group_size_min' => 20, 'group_size_max' => null, 'group_size_no_max' => true,
+        ]);
+
+        $this->loginAsPortalUser('sub-team', ['team']);
+
+        $this->get('/suche?group_size_min=20')->assertInertia(fn ($page) => $page
+            ->has('results', 1)
+            ->where('results.0.title', 'Groß ohne Obergrenze')
         );
     }
 
     /**
      * Rückmeldung 2026-12-25 (siehe docs/DECISIONS.md): Gruppengröße ist im
-     * Frontend ein Dropdown mit vorgefertigten Werten statt einer freien
-     * Zahleneingabe - die Filterlogik selbst (siehe Test oben) ändert sich
-     * dadurch nicht, nur die zur Auswahl angebotenen Werte kommen jetzt als
-     * eigener Inertia-Prop von der Konstante MethodSearchService::GROUP_SIZES.
+     * Frontend ein Dropdown mit vorgefertigten Spannen statt einer freien
+     * Zahleneingabe - die zur Auswahl angebotenen Spannen kommen als
+     * eigener Inertia-Prop von der Konstante
+     * MethodSearchService::GROUP_SIZE_RANGES.
      */
-    public function test_group_sizes_prop_matches_the_preset_constant(): void
+    public function test_group_size_ranges_prop_matches_the_preset_constant(): void
     {
         $this->loginAsPortalUser('sub-team', ['team']);
 
         $this->get('/suche')->assertInertia(fn ($page) => $page
-            ->where('groupSizes', MethodSearchService::GROUP_SIZES)
+            ->where('groupSizeRanges', MethodSearchService::GROUP_SIZE_RANGES)
         );
     }
 

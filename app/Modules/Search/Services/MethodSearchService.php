@@ -30,17 +30,26 @@ final class MethodSearchService
     public const DURATION_BUDGETS = [10, 20, 30, 45, 60];
 
     /**
-     * Vorgefertigte Gruppengrößen für den Filter (Rückmeldung 2026-12-25,
-     * siehe docs/DECISIONS.md: Dropdown mit "der Größe, die am ehesten
-     * passt" statt freier Zahleneingabe) - analog zu DURATION_BUDGETS kein
-     * Spezifikationswert aus PROJECT_SPEC.md, sondern ein naheliegender,
-     * über die Referenzdatenverwaltung nicht änderbarer Vorschlag
-     * (deckt Partnerarbeit bis Großgruppe/Klassenstärke ab). Die
-     * Filterlogik selbst (`group_size_min`/`group_size_max`-Bereich,
-     * siehe filteredQuery()) ändert sich dadurch nicht - der gewählte
-     * Wert wird unverändert als einzelne Zahl übergeben.
+     * Vorgefertigte Gruppengrößen-Spannen für den Filter (Rückmeldung
+     * 2026-12-25, siehe docs/DECISIONS.md: "Die Auswahl soll eine Spanne
+     * sein. Es ist nicht immer klar, wie viele Teilnehmer dabei sind." -
+     * löst die zunächst als Einzelwerte umgesetzte Fassung vom selben Tag
+     * ab, bei der genau eine Zahl gewählt wurde). `max: null` steht für
+     * "und mehr" (letzte Spanne, nach oben offen). Analog zu
+     * DURATION_BUDGETS kein Spezifikationswert aus PROJECT_SPEC.md,
+     * sondern ein naheliegender, über die Referenzdatenverwaltung nicht
+     * änderbarer Vorschlag (deckt Partnerarbeit bis Großgruppe/
+     * Klassenstärke ab).
+     *
+     * @var list<array{min: int, max: ?int, label: string}>
      */
-    public const GROUP_SIZES = [2, 4, 6, 10, 15, 20, 25, 30, 40];
+    public const GROUP_SIZE_RANGES = [
+        ['min' => 1, 'max' => 5, 'label' => 'bis 5 Personen'],
+        ['min' => 6, 'max' => 10, 'label' => '6–10 Personen'],
+        ['min' => 11, 'max' => 20, 'label' => '11–20 Personen'],
+        ['min' => 21, 'max' => 30, 'label' => '21–30 Personen'],
+        ['min' => 30, 'max' => null, 'label' => 'ab 30 Personen'],
+    ];
 
     /**
      * @param  array{
@@ -51,7 +60,8 @@ final class MethodSearchService
      *     methodTypeIds?: list<int>,
      *     locations?: list<string>,
      *     durationBudget?: ?int,
-     *     groupSize?: ?int,
+     *     groupSizeMin?: ?int,
+     *     groupSizeMax?: ?int,
      *     sort?: ?string,
      * }  $filters
      * @return array{results: list<array{
@@ -125,7 +135,8 @@ final class MethodSearchService
      *     methodTypeIds?: list<int>,
      *     locations?: list<string>,
      *     durationBudget?: ?int,
-     *     groupSize?: ?int,
+     *     groupSizeMin?: ?int,
+     *     groupSizeMax?: ?int,
      *     sort?: ?string,
      * }  $filters
      * @return Builder<MethodVersion>
@@ -169,10 +180,23 @@ final class MethodSearchService
             $query->whereIn('location', $filters['locations']);
         }
 
-        if (! empty($filters['groupSize'])) {
-            $groupSize = (int) $filters['groupSize'];
-            $query->where('group_size_min', '<=', $groupSize)
-                ->where(fn ($q) => $q->where('group_size_no_max', true)->orWhere('group_size_max', '>=', $groupSize));
+        // Spannen-Überlappung statt Einzelwert-Treffer (Rückmeldung
+        // 2026-12-25: "nicht immer klar, wie viele Teilnehmer dabei
+        // sind"): eine Methode passt, sobald sich ihr hinterlegter
+        // Bereich mit der gewählten Spanne überschneidet - unteres Ende
+        // der Methode darf die Obergrenze der Spanne nicht überschreiten,
+        // oberes Ende der Methode (bzw. "ohne Obergrenze") muss die
+        // Untergrenze der Spanne erreichen. Eine offene Spanne ("und
+        // mehr", groupSizeMax === null) hat keine Obergrenze zu prüfen.
+        $rangeMin = $filters['groupSizeMin'] ?? null;
+        $rangeMax = $filters['groupSizeMax'] ?? null;
+
+        if ($rangeMin !== null) {
+            $query->where(fn ($q) => $q->where('group_size_no_max', true)->orWhere('group_size_max', '>=', $rangeMin));
+        }
+
+        if ($rangeMax !== null) {
+            $query->where('group_size_min', '<=', $rangeMax);
         }
 
         $budget = $filters['durationBudget'] ?? null;
