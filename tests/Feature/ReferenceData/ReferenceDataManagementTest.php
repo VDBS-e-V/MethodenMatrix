@@ -192,5 +192,4 @@ class ReferenceDataManagementTest extends TestCase
 
         $this->assertDatabaseMissing('social_forms', ['id' => $socialForm->id]);
     }
-
 }
