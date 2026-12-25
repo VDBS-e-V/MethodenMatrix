@@ -1832,3 +1832,10 @@ CI grün) - kein Merge ohne ausdrückliche Freigabe.
 - `quick-link.css`: Rotation entfernt, Kachelrand einheitlich `--color-lila`.
 - `npm run build`: erfolgreich.
 - docs/DECISIONS.md entsprechend ergänzt (2026-12-25).
+
+## Startseite: Schlichte Liste statt Kacheln | implementiert
+
+- Rückmeldung zu den lila Kacheln: überzeugt nicht. Auf Rückfrage gewählt: Zeilenliste.
+- `quick-links.css`: einspaltig, Trennlinie oben.
+- `quick-link.css`: Text links, Pfeil rechts, Trennlinie darunter, Hover Markenlila.
+- `npm run build`: erfolgreich.

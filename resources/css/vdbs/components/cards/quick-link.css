@@ -1,35 +1,35 @@
 /*
- * Kachel für gleichrangige Auswahllisten (Startseite: Workshop-Reihen,
+ * Eintrag für gleichrangige Auswahllisten (Startseite: Workshop-Reihen,
  * Phasen; künftig ggf. ähnliche Listen).
  *
- * Markenakzent als linker statt oberer Rand (Issue #75, Rückmeldung zum
- * Screenshot von PR #73: "Lass uns bitte eher mit einem Rand auf der
- * linken Seite arbeiten").
- *
- * Einheitlicher Markenakzent in Lila (Corporate Design 2026-12). Die
- * frühere Farbrotation mit den Gruppenfarben ist entfernt: Gruppenfarben
- * sind laut Token-Doku nur für Kategorien/Diagramme gedacht. Entscheidung
- * des Projektverantwortlichen am 2026-12-25, siehe docs/DECISIONS.md.
+ * Schlichte Zeilenliste statt Kacheln (Entscheidung des
+ * Projektverantwortlichen am 2026-12-25, siehe docs/DECISIONS.md): Text
+ * links, Pfeil rechts, Trennlinie darunter, Hover in Markenlila.
  */
 
 .vdbs-quick-link__link {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
     gap: var(--space-2);
-    min-height: 4.5rem;
-    padding: var(--space-3) var(--space-4);
-    border-left: 8px solid var(--color-lila);
-    background: var(--color-surface);
+    min-height: 3.25rem;
+    padding: var(--space-3) var(--space-2);
+    border-bottom: 1px solid var(--color-border);
     color: var(--color-text);
-    font-weight: var(--font-weight-bold);
-    text-align: center;
+    font-weight: var(--font-weight-medium);
     text-decoration: none;
-    transition: background-color var(--transition-fast);
+    transition: color var(--transition-fast);
 }
 
-.vdbs-quick-link__link:hover { background: var(--color-surface-mint); color: var(--color-text); }
+.vdbs-quick-link__link::after {
+    content: "\203A";
+    flex: 0 0 auto;
+    font-size: var(--font-size-h4);
+    line-height: 1;
+    color: var(--color-lila);
+}
+
+.vdbs-quick-link__link:hover { color: var(--color-lila); text-decoration: underline; }
 
 .vdbs-quick-link__icon { flex: 0 0 auto; }
 .vdbs-quick-link__label { overflow-wrap: anywhere; }
-
