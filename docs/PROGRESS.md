@@ -1795,6 +1795,26 @@ IMPORT_CONTRACT.md/EXPORT_CONTRACT.md Formatversion 2).
 **Nächster Schritt:** Rückmeldung an den Projektverantwortlichen (PR #77,
 CI grün) - kein Merge ohne ausdrückliche Freigabe.
 
+## Startseite-Kacheln: Markenakzent als linker statt oberer Rand (Issue #75) | implementiert
+
+- `quick-link.css`: `border-top` zu `border-left` geändert, Rest der Komponente unverändert.
+- `npm run build`/`lint`/`test`: erfolgreich (43/43 Tests).
+- Visuell per Headless-Chrome-Screenshot geprüft.
+- docs/DECISIONS.md entsprechend ergänzt (2026-12-21).
+
+## Startseite-Kacheln: Farbrotation wieder eingeführt | implementiert
+
+- Direkte Rückmeldung bei Live-Abnahme (2026-12-24): Einheitsfarbe aus PR #73
+  lässt Kacheln nicht mehr unterscheidbar wirken.
+- `quick-link.css`: `.vdbs-quick-links__list li:nth-child(6n+1..6)` setzen
+  `border-left-color` auf `--color-group-1..6` (sechs CD-Farben, Token
+  weiterhin vorhanden), zyklisch alle 6 Einträge, auf demselben Branch wie
+  die Rand-links-Änderung (PR #78).
+- `npm run build`/`lint`: erfolgreich. `npm run test` nicht erneut nötig
+  (reine CSS-Änderung, keine JS-Logik betroffen, keine bestehenden Tests
+  prüfen Kachel-Farben).
+- Visuell per Headless-Chrome-Screenshot geprüft (9 Kacheln, Farbwechsel ab
+  Eintrag 7 bestätigt).
 ## Header-Titel: kleinere Schriftgröße | implementiert
 
 - Direkte Rückmeldung bei Live-Abnahme (2026-12-24): "MethodenMatrix" im
@@ -1805,3 +1825,33 @@ CI grün) - kein Merge ohne ausdrückliche Freigabe.
 - `npm run build`/`lint`: erfolgreich.
 - Visuell per Headless-Chrome-Screenshot geprüft.
 - docs/DECISIONS.md entsprechend ergänzt (2026-12-24).
+
+## Startseite-Kacheln: einheitlich Lila | implementiert
+
+- Rückmeldung: Gruppenfarben entsprechen nicht dem Corporate Design.
+- `quick-link.css`: Rotation entfernt, Kachelrand einheitlich `--color-lila`.
+- `npm run build`: erfolgreich.
+- docs/DECISIONS.md entsprechend ergänzt (2026-12-25).
+
+## Startseite: Schlichte Liste statt Kacheln | implementiert
+
+- Rückmeldung zu den lila Kacheln: überzeugt nicht. Auf Rückfrage gewählt: Zeilenliste.
+- `quick-links.css`: einspaltig, Trennlinie oben.
+- `quick-link.css`: Text links, Pfeil rechts, Trennlinie darunter, Hover Markenlila.
+- `npm run build`: erfolgreich.
+
+## Startseite: Kachelraster "Liste-im-Raster" | implementiert
+
+- Rückmeldung: Liste sieht gut aus, aber Grid (Spalten/Reihen) gewünscht.
+- `quick-links.css`: wieder 2/4-Spalten-Grid wie vor der Listen-Umstellung.
+- `quick-link.css`: Listen-Optik beibehalten (dünner Rahmen, Pfeil rechts,
+  Hover Markenlila), nur als Kachel statt Zeile.
+- `npm run build`: erfolgreich.
+
+## Startseite-Kacheln: gleiche Höhe je Zeile | implementiert
+
+- Rückmeldung: Kacheln einer Zeile müssen gleich groß sein.
+- Ursache: Grid-Item (`<li>`) wurde zwar gestreckt, die sichtbare Kachel
+  (`<a>` mit Rahmen) darin war aber nur so hoch wie ihr Inhalt.
+- `quick-link.css`: `height: 100%` + `box-sizing: border-box` ergänzt.
+- `npm run build`: erfolgreich.
