@@ -1897,3 +1897,19 @@ Projektverantwortlichen - kein Merge ohne ausdrückliche Freigabe.
 - Neues Icon `IconX` für den Chip-Entfernen-Knopf.
 - Fünf neue Komponententests (`MultiSelect.test.jsx`), alle 48 JS-Tests
   grün. `npm run lint`/`npm run build`: erfolgreich.
+
+## Suche: Zeitbudget unten, Gruppengröße als Dropdown | implementiert
+
+- Rückmeldung: Zeitbudget-Knöpfe brachen in der Grid-Zelle auf 3 Zeilen
+  um, sollten ganz unten in einer Zeile stehen; Gruppengröße sollte ein
+  Dropdown mit Auswahl statt freier Zahl werden.
+- `Search/Index.jsx`: Zeitbudget jetzt eigene volle Zeile unterhalb des
+  Filterrasters (Trennlinie, bestehendes `border-t`-Muster). Gruppengröße
+  jetzt `Select`-Dropdown, sechstes Feld im 4-Spalten-Raster.
+- Neue Konstante `MethodSearchService::GROUP_SIZES` (analog zu
+  `DURATION_BUDGETS`), neuer Inertia-Prop `groupSizes`. Bestehende
+  Min/Max-Filterlogik unverändert - nur die Werteauswahl ist neu.
+- Neuer Feature-Test für den `groupSizes`-Prop. `npm run lint`/
+  `npm run build`/`phpstan analyse`: erfolgreich. PHPUnit lokal nicht
+  ausführbar (vorbestehendes OpenSSL-Umgebungsproblem, unabhängig von
+  dieser Änderung).

@@ -7,6 +7,7 @@ use App\Modules\Methods\Models\MethodVersion;
 use App\Modules\ReferenceData\Models\Phase;
 use App\Modules\ReferenceData\Models\SocialForm;
 use App\Modules\ReferenceData\Models\WorkshopSeries;
+use App\Modules\Search\Services\MethodSearchService;
 use App\Support\Installer\InstallerLock;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\ActsAsPortalUser;
@@ -138,6 +139,22 @@ class SearchTest extends TestCase
             ->where('results', fn ($results) => collect($results)->pluck('title')->sort()->values()->all() === [
                 'Ohne Obergrenze', 'Passt',
             ])
+        );
+    }
+
+    /**
+     * Rückmeldung 2026-12-25 (siehe docs/DECISIONS.md): Gruppengröße ist im
+     * Frontend ein Dropdown mit vorgefertigten Werten statt einer freien
+     * Zahleneingabe - die Filterlogik selbst (siehe Test oben) ändert sich
+     * dadurch nicht, nur die zur Auswahl angebotenen Werte kommen jetzt als
+     * eigener Inertia-Prop von der Konstante MethodSearchService::GROUP_SIZES.
+     */
+    public function test_group_sizes_prop_matches_the_preset_constant(): void
+    {
+        $this->loginAsPortalUser('sub-team', ['team']);
+
+        $this->get('/suche')->assertInertia(fn ($page) => $page
+            ->where('groupSizes', MethodSearchService::GROUP_SIZES)
         );
     }
 

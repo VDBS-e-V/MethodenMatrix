@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import SearchField from '@/Components/Forms/SearchField';
-import Input from '@/Components/Forms/Input';
 import Select from '@/Components/Forms/Select';
 import MultiSelect from '@/Components/Forms/MultiSelect';
 import Button from '@/Components/Forms/Button';
@@ -33,7 +32,7 @@ function groupSizeLabel(result) {
  * gespeichert (`preferredView`).
  */
 export default function SearchIndex({
-    filters, results, total, durationBudgets, phases, socialForms, workshopSeries, methodTypes, locationOptions, preferredView,
+    filters, results, total, durationBudgets, groupSizes, phases, socialForms, workshopSeries, methodTypes, locationOptions, preferredView,
 }) {
     const [form, setForm] = useState({
         q: filters.query || '',
@@ -141,48 +140,61 @@ export default function SearchIndex({
 
                 {showFilters && (
                     <div className="vdbs-card mt-4">
-                        <div className="vdbs-card__body grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                            <MultiSelect
-                                name="filter-phase"
-                                legend="Phase"
-                                options={phases.map((phase) => ({ value: phase.id, label: phase.name }))}
-                                selected={form.phaseIds}
-                                onChange={(phaseIds) => setForm({ ...form, phaseIds })}
-                            />
+                        <div className="vdbs-card__body">
+                            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                                <MultiSelect
+                                    name="filter-phase"
+                                    legend="Phase"
+                                    options={phases.map((phase) => ({ value: phase.id, label: phase.name }))}
+                                    selected={form.phaseIds}
+                                    onChange={(phaseIds) => setForm({ ...form, phaseIds })}
+                                />
 
-                            <MultiSelect
-                                name="filter-social-form"
-                                legend="Sozialform"
-                                options={socialForms.map((socialForm) => ({ value: socialForm.id, label: socialForm.name }))}
-                                selected={form.socialFormIds}
-                                onChange={(socialFormIds) => setForm({ ...form, socialFormIds })}
-                            />
+                                <MultiSelect
+                                    name="filter-social-form"
+                                    legend="Sozialform"
+                                    options={socialForms.map((socialForm) => ({ value: socialForm.id, label: socialForm.name }))}
+                                    selected={form.socialFormIds}
+                                    onChange={(socialFormIds) => setForm({ ...form, socialFormIds })}
+                                />
 
-                            <MultiSelect
-                                name="filter-workshop-series"
-                                legend="Workshop-Reihe"
-                                options={workshopSeries.map((series) => ({ value: series.id, label: series.name }))}
-                                selected={form.workshopSeriesIds}
-                                onChange={(workshopSeriesIds) => setForm({ ...form, workshopSeriesIds })}
-                            />
+                                <MultiSelect
+                                    name="filter-workshop-series"
+                                    legend="Workshop-Reihe"
+                                    options={workshopSeries.map((series) => ({ value: series.id, label: series.name }))}
+                                    selected={form.workshopSeriesIds}
+                                    onChange={(workshopSeriesIds) => setForm({ ...form, workshopSeriesIds })}
+                                />
 
-                            <MultiSelect
-                                name="filter-method-type"
-                                legend="Methodentyp"
-                                options={methodTypes.map((methodType) => ({ value: methodType.id, label: methodType.name }))}
-                                selected={form.methodTypeIds}
-                                onChange={(methodTypeIds) => setForm({ ...form, methodTypeIds })}
-                            />
+                                <MultiSelect
+                                    name="filter-method-type"
+                                    legend="Methodentyp"
+                                    options={methodTypes.map((methodType) => ({ value: methodType.id, label: methodType.name }))}
+                                    selected={form.methodTypeIds}
+                                    onChange={(methodTypeIds) => setForm({ ...form, methodTypeIds })}
+                                />
 
-                            <MultiSelect
-                                name="filter-location"
-                                legend="Durchführungsort"
-                                options={locationOptions}
-                                selected={form.locations}
-                                onChange={(locations) => setForm({ ...form, locations })}
-                            />
+                                <MultiSelect
+                                    name="filter-location"
+                                    legend="Durchführungsort"
+                                    options={locationOptions}
+                                    selected={form.locations}
+                                    onChange={(locations) => setForm({ ...form, locations })}
+                                />
 
-                            <div>
+                                <Select
+                                    name="group_size"
+                                    id="field-filter-group-size"
+                                    label="Gruppengröße"
+                                    placeholder="Bitte wählen"
+                                    hint="Die Größe, die am ehesten passt - gesucht wird nach allen Methoden, deren hinterlegter Bereich diese Größe einschließt."
+                                    options={groupSizes.map((size) => ({ value: String(size), label: `${size} Personen` }))}
+                                    value={form.groupSize}
+                                    onChange={(event) => setForm({ ...form, groupSize: event.target.value })}
+                                />
+                            </div>
+
+                            <div className="mt-6 border-t border-gray-200 pt-6">
                                 <p className="vdbs-fieldset__legend">Zeitbudget</p>
                                 <div className="vdbs-btn-group mt-2">
                                     <Button
@@ -202,19 +214,6 @@ export default function SearchIndex({
                                             {budget} Min.
                                         </Button>
                                     ))}
-                                </div>
-
-                                <div className="mt-4">
-                                    <Input
-                                        name="group_size"
-                                        id="field-filter-group-size"
-                                        label="Gruppengröße"
-                                        type="number"
-                                        min="1"
-                                        value={form.groupSize}
-                                        onChange={(event) => setForm({ ...form, groupSize: event.target.value })}
-                                        placeholder="Personenzahl"
-                                    />
                                 </div>
                             </div>
                         </div>

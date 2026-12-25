@@ -30,6 +30,19 @@ final class MethodSearchService
     public const DURATION_BUDGETS = [10, 20, 30, 45, 60];
 
     /**
+     * Vorgefertigte Gruppengrößen für den Filter (Rückmeldung 2026-12-25,
+     * siehe docs/DECISIONS.md: Dropdown mit "der Größe, die am ehesten
+     * passt" statt freier Zahleneingabe) - analog zu DURATION_BUDGETS kein
+     * Spezifikationswert aus PROJECT_SPEC.md, sondern ein naheliegender,
+     * über die Referenzdatenverwaltung nicht änderbarer Vorschlag
+     * (deckt Partnerarbeit bis Großgruppe/Klassenstärke ab). Die
+     * Filterlogik selbst (`group_size_min`/`group_size_max`-Bereich,
+     * siehe filteredQuery()) ändert sich dadurch nicht - der gewählte
+     * Wert wird unverändert als einzelne Zahl übergeben.
+     */
+    public const GROUP_SIZES = [2, 4, 6, 10, 15, 20, 25, 30, 40];
+
+    /**
      * @param  array{
      *     query?: ?string,
      *     phaseIds?: list<int>,
