@@ -1986,3 +1986,12 @@ Projektverantwortlichen - kein Merge ohne ausdrückliche Freigabe.
 - Neuer Regressionstest (reduzierte Optionsliste + "Beides" weiterhin
   auffindbar). Alle 13 Search- und 8 Export-Tests erfolgreich.
   `npm run build`/`phpstan analyse`: erfolgreich.
+## Methoden-Detailseite: Kennzahlen als Chips | implementiert
+
+- Rückmeldung: die vier Kennzahlen-Zeilen (Dauer/Gruppengröße/Sozialform/
+  Phase) nehmen zu viel Platz ein, anderes Design gewünscht.
+- Aus drei Alternativen gewählt: kleine Chips statt Zeilen mit Trennlinien.
+- `Methods/Show.jsx`: `DetailItem`/`vdbs-detail-list--inline` ersetzt durch
+  neue `MetaChip`-Komponente auf Basis der vorhandenen `vdbs-badge`
+  (Format "Label: Wert"), in einer umbrechenden Flex-Reihe.
+- `npm run build`: erfolgreich.
