@@ -1815,4 +1815,13 @@ CI grün) - kein Merge ohne ausdrückliche Freigabe.
   prüfen Kachel-Farben).
 - Visuell per Headless-Chrome-Screenshot geprüft (9 Kacheln, Farbwechsel ab
   Eintrag 7 bestätigt).
+## Header-Titel: kleinere Schriftgröße | implementiert
+
+- Direkte Rückmeldung bei Live-Abnahme (2026-12-24): "MethodenMatrix" im
+  Header wirkte zu groß.
+- `header.css`: `.vdbs-header__title` von `--font-size-h3` auf
+  `--font-size-h5` (dieselbe kleinere Überschriftenebene, die das
+  Vereinsportal am 2026-12-20 für genau diesen Zweck ergänzt hat).
+- `npm run build`/`lint`: erfolgreich.
+- Visuell per Headless-Chrome-Screenshot geprüft.
 - docs/DECISIONS.md entsprechend ergänzt (2026-12-24).
