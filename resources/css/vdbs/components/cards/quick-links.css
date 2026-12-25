@@ -1,11 +1,14 @@
-/* Quick-Links (schlichte Zeilenliste) */
+/* Quick-Links (Kachelraster, "Liste-im-Raster"-Stil) */
 
 .vdbs-quick-links__list {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 0;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-3);
     margin: 0;
     padding: 0;
     list-style: none;
-    border-top: 1px solid var(--color-border);
+}
+
+@media (min-width: 768px) {
+    .vdbs-quick-links__list { grid-template-columns: repeat(4, 1fr); }
 }

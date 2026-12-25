@@ -1839,3 +1839,11 @@ CI grün) - kein Merge ohne ausdrückliche Freigabe.
 - `quick-links.css`: einspaltig, Trennlinie oben.
 - `quick-link.css`: Text links, Pfeil rechts, Trennlinie darunter, Hover Markenlila.
 - `npm run build`: erfolgreich.
+
+## Startseite: Kachelraster "Liste-im-Raster" | implementiert
+
+- Rückmeldung: Liste sieht gut aus, aber Grid (Spalten/Reihen) gewünscht.
+- `quick-links.css`: wieder 2/4-Spalten-Grid wie vor der Listen-Umstellung.
+- `quick-link.css`: Listen-Optik beibehalten (dünner Rahmen, Pfeil rechts,
+  Hover Markenlila), nur als Kachel statt Zeile.
+- `npm run build`: erfolgreich.

@@ -1,10 +1,13 @@
 /*
- * Eintrag für gleichrangige Auswahllisten (Startseite: Workshop-Reihen,
- * Phasen; künftig ggf. ähnliche Listen).
+ * Kachel für gleichrangige Auswahllisten im Raster (Startseite:
+ * Workshop-Reihen, Phasen; künftig ggf. ähnliche Listen).
  *
- * Schlichte Zeilenliste statt Kacheln (Entscheidung des
- * Projektverantwortlichen am 2026-12-25, siehe docs/DECISIONS.md): Text
- * links, Pfeil rechts, Trennlinie darunter, Hover in Markenlila.
+ * "Liste-im-Raster"-Stil (Entscheidung des Projektverantwortlichen am
+ * 2026-12-25, siehe docs/DECISIONS.md): dieselbe ruhige Optik wie die
+ * zuvor eingeführte Zeilenliste (dünner Rahmen statt Farbbalken, Pfeil
+ * rechts, Hover in Markenlila), nur als Kachel im Grid statt einspaltig
+ * - der Projektverantwortliche arbeitet an dieser Stelle lieber mit
+ * Spalten/Reihen.
  */
 
 .vdbs-quick-link__link {
@@ -12,13 +15,14 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
-    min-height: 3.25rem;
-    padding: var(--space-3) var(--space-2);
-    border-bottom: 1px solid var(--color-border);
+    min-height: 4.5rem;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
     color: var(--color-text);
     font-weight: var(--font-weight-medium);
     text-decoration: none;
-    transition: color var(--transition-fast);
+    transition: border-color var(--transition-fast), color var(--transition-fast);
 }
 
 .vdbs-quick-link__link::after {
@@ -29,7 +33,7 @@
     color: var(--color-lila);
 }
 
-.vdbs-quick-link__link:hover { color: var(--color-lila); text-decoration: underline; }
+.vdbs-quick-link__link:hover { border-color: var(--color-lila); color: var(--color-lila); }
 
 .vdbs-quick-link__icon { flex: 0 0 auto; }
 .vdbs-quick-link__label { overflow-wrap: anywhere; }
