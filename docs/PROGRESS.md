@@ -1879,3 +1879,13 @@ Projektverantwortlichen - kein Merge ohne ausdrückliche Freigabe.
   (`<a>` mit Rahmen) darin war aber nur so hoch wie ihr Inhalt.
 - `quick-link.css`: `height: 100%` + `box-sizing: border-box` ergänzt.
 - `npm run build`: erfolgreich.
+
+## Methoden-Detailseite: Kennzahlen als Chips | implementiert
+
+- Rückmeldung: die vier Kennzahlen-Zeilen (Dauer/Gruppengröße/Sozialform/
+  Phase) nehmen zu viel Platz ein, anderes Design gewünscht.
+- Aus drei Alternativen gewählt: kleine Chips statt Zeilen mit Trennlinien.
+- `Methods/Show.jsx`: `DetailItem`/`vdbs-detail-list--inline` ersetzt durch
+  neue `MetaChip`-Komponente auf Basis der vorhandenen `vdbs-badge`
+  (Format "Label: Wert"), in einer umbrechenden Flex-Reihe.
+- `npm run build`: erfolgreich.

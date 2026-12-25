@@ -31,18 +31,23 @@ function locationLabel(method) {
 
 /**
  * VDBS-Kartendesign (docs/DECISIONS.md, 2026-12-18): Seitenkopf
- * (`vdbs-page-header`), Kennzahlen als Inline-Detailliste
- * (`vdbs-detail-list--inline`) und Anhänge als Download-Karten
- * (`vdbs-download`) statt der vorherigen, rohen Tailwind-Auszeichnung -
- * analog zur bereits umgestellten Suche/Verwaltung. Rein optisch, keine
- * Verhaltensänderung.
+ * (`vdbs-page-header`) und Anhänge als Download-Karten (`vdbs-download`)
+ * statt der vorherigen, rohen Tailwind-Auszeichnung - analog zur bereits
+ * umgestellten Suche/Verwaltung. Rein optisch, keine Verhaltensänderung.
+ *
+ * Kennzahlen (Dauer, Gruppengröße, Sozialform, Phase, ...) als Chips
+ * statt der vorherigen, viel vertikalen Platz einnehmenden
+ * Inline-Detailliste mit Trennlinien je Zeile (Rückmeldung
+ * 2026-12-25, siehe docs/DECISIONS.md) - nutzt dieselbe
+ * `vdbs-badge`-Komponente wie die Schlagwörter weiter unten auf dieser
+ * Seite, mit "Label: Wert" als Chip-Text statt reinem Marken-/Kategorie-
+ * Namen.
  */
-function DetailItem({ label, value }) {
+function MetaChip({ label, value }) {
     return (
-        <div className="vdbs-detail-item">
-            <p className="vdbs-detail-item__label">{label}</p>
-            <p className="vdbs-detail-item__value">{value}</p>
-        </div>
+        <span className="vdbs-badge">
+            <span className="font-normal text-gray-500">{label}:</span>&nbsp;{value}
+        </span>
     );
 }
 
@@ -122,13 +127,13 @@ export default function MethodsShow({ method, canManage }) {
                 </div>
             </header>
 
-            <div className="vdbs-detail-list vdbs-detail-list--inline mt-6">
-                <DetailItem label="Dauer" value={durationLabel(method)} />
-                <DetailItem label="Gruppengröße" value={groupSizeLabel(method)} />
-                <DetailItem label="Sozialform" value={method.socialFormNames.join(', ') || '–'} />
-                <DetailItem label="Phase" value={method.phase || '–'} />
-                {method.methodType && <DetailItem label="Methodentyp" value={method.methodType} />}
-                {method.location && <DetailItem label="Durchführungsort" value={locationLabel(method)} />}
+            <div className="mt-6 flex flex-wrap gap-2">
+                <MetaChip label="Dauer" value={durationLabel(method)} />
+                <MetaChip label="Gruppengröße" value={groupSizeLabel(method)} />
+                <MetaChip label="Sozialform" value={method.socialFormNames.join(', ') || '–'} />
+                <MetaChip label="Phase" value={method.phase || '–'} />
+                {method.methodType && <MetaChip label="Methodentyp" value={method.methodType} />}
+                {method.location && <MetaChip label="Durchführungsort" value={locationLabel(method)} />}
             </div>
 
             {method.tagNames?.length > 0 && (
