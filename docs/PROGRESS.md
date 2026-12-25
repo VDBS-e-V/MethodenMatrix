@@ -1935,3 +1935,17 @@ Projektverantwortlichen - kein Merge ohne ausdrückliche Freigabe.
   jedem Lauf neu gesetzt (sonst erneut gesperrte Installation, siehe
   Vorfall vom selben Tag). `npm run lint`/`npm run build`/
   `phpstan analyse`: erfolgreich.
+
+## Suche: Abstand vereinheitlicht, Durchführungsort als Knopfreihe | implementiert
+
+- Rückmeldung: Abstand Titel/Feld überall gleich groß machen;
+  Durchführungsort (nur 3 Optionen) wie Zeitbudget unten als Knöpfe.
+- `.vdbs-fieldset__legend` (MultiSelect/CheckboxGroup) von `--space-2`
+  auf `--space-1` vereinheitlicht - passt jetzt zum bereits app-weiten
+  Abstand von `.vdbs-field` (Select/Input). Redundantes `mt-2` bei den
+  Zeitbudget-Knöpfen entfernt.
+- Durchführungsort aus dem Filterraster entfernt, als eigene Knopfreihe
+  unter Zeitbudget ergänzt - bleibt funktional Mehrfachauswahl.
+- Frage "Was ist Methodentyp?" im Chat beantwortet, keine Code-Änderung.
+- `npm run lint`/`npm run build`/`npm run test` (48/48): erfolgreich.
+  Keine PHP-Datei geändert.

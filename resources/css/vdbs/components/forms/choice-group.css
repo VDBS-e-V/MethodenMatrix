@@ -2,7 +2,11 @@
 
 .vdbs-fieldset { min-width: 0; margin: 0 0 var(--space-4); padding: 0; border: 0; }
 
-.vdbs-fieldset__legend { padding: 0; margin-bottom: var(--space-2); font-weight: var(--font-weight-bold); font-size: var(--font-size-small); }
+/* --space-1 statt --space-2 (Rückmeldung 2026-12-25: Abstand Titel/Feld
+   sollte überall gleich groß sein) - gleicht den Abstand an den von
+   .vdbs-field genutzten Grid-Gap zwischen Label und Control an (siehe
+   field.css), auf den Select/Input/Textarea u. a. bereits setzen. */
+.vdbs-fieldset__legend { padding: 0; margin-bottom: var(--space-1); font-weight: var(--font-weight-bold); font-size: var(--font-size-small); }
 
 .vdbs-fieldset > .vdbs-field__hint { margin-bottom: var(--space-2); }
 

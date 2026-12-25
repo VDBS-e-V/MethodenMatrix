@@ -120,6 +120,19 @@ export default function SearchIndex({
         router.get('/suche', {}, { preserveState: true, replace: true });
     }
 
+    // Durchführungsort bleibt Mehrfachauswahl (unverändert whereIn auf
+    // dem Server) - nur als Knopfreihe statt Dropdown dargestellt
+    // (Rückmeldung 2026-12-25: "wie Zeit unten einfügen, da ja nur drei
+    // zur Auswahl"), analog zum Zeitbudget-Muster direkt darunter.
+    function toggleLocation(value) {
+        setForm({
+            ...form,
+            locations: form.locations.includes(value)
+                ? form.locations.filter((item) => item !== value)
+                : [...form.locations, value],
+        });
+    }
+
     function switchView(nextView) {
         setView(nextView);
         router.put('/suche/ansicht', { view: nextView }, { preserveState: true, preserveScroll: true });
@@ -187,14 +200,6 @@ export default function SearchIndex({
                                     onChange={(methodTypeIds) => setForm({ ...form, methodTypeIds })}
                                 />
 
-                                <MultiSelect
-                                    name="filter-location"
-                                    legend="Durchführungsort"
-                                    options={locationOptions}
-                                    selected={form.locations}
-                                    onChange={(locations) => setForm({ ...form, locations })}
-                                />
-
                                 <Select
                                     name="group_size_min"
                                     id="field-filter-group-size"
@@ -208,7 +213,7 @@ export default function SearchIndex({
 
                             <div className="mt-6 border-t border-gray-200 pt-6">
                                 <p className="vdbs-fieldset__legend">Zeitbudget</p>
-                                <div className="vdbs-btn-group mt-2">
+                                <div className="vdbs-btn-group">
                                     <Button
                                         variant={form.durationBudget === '' ? 'primary' : 'secondary'}
                                         size="s"
@@ -224,6 +229,22 @@ export default function SearchIndex({
                                             onClick={() => setForm({ ...form, durationBudget: budget })}
                                         >
                                             {budget} Min.
+                                        </Button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="mt-6">
+                                <p className="vdbs-fieldset__legend">Durchführungsort</p>
+                                <div className="vdbs-btn-group">
+                                    {locationOptions.map((option) => (
+                                        <Button
+                                            key={option.value}
+                                            variant={form.locations.includes(option.value) ? 'primary' : 'secondary'}
+                                            size="s"
+                                            onClick={() => toggleLocation(option.value)}
+                                        >
+                                            {option.label}
                                         </Button>
                                     ))}
                                 </div>
