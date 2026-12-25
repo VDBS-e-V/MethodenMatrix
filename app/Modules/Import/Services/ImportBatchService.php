@@ -2,6 +2,8 @@
 
 namespace App\Modules\Import\Services;
 
+use App\Modules\Import\Models\ImportBatchLog;
+use App\Modules\Methods\Models\Tag;
 use App\Modules\Methods\Services\MethodLifecycleService;
 use App\Modules\ReferenceData\Models\WorkshopSeries;
 use App\Modules\ReferenceData\Services\WorkshopSeriesService;
@@ -83,15 +85,15 @@ final class ImportBatchService
         $this->recomputeDuplicates($rows);
 
         $batchId = (string) Str::uuid();
-        $this->store($batchId, $ownerSub, $rows);
+        $this->store($batchId, $ownerSub, $rows, $file->getClientOriginalName());
 
         return $batchId;
     }
 
-    /** @return array{owner: string, createdAt: string, rows: list<array<string, mixed>>}|null */
+    /** @return array{owner: string, createdAt: string, rows: list<array<string, mixed>>, originalFilename?: string|null}|null */
     public function find(string $batchId, string $ownerSub): ?array
     {
-        /** @var array{owner: string, createdAt: string, rows: list<array<string, mixed>>}|null $batch */
+        /** @var array{owner: string, createdAt: string, rows: list<array<string, mixed>>, originalFilename?: string|null}|null $batch */
         $batch = Cache::get($this->cacheKey($batchId));
 
         if ($batch === null || $batch['owner'] !== $ownerSub) {
@@ -103,7 +105,7 @@ final class ImportBatchService
 
     /**
      * @param  array<string, string>  $corrections
-     * @return array{owner: string, createdAt: string, rows: list<array<string, mixed>>}|null
+     * @return array{owner: string, createdAt: string, rows: list<array<string, mixed>>, originalFilename?: string|null}|null
      */
     public function updateRow(string $batchId, string $ownerSub, int $rowIndex, array $corrections): ?array
     {
@@ -125,12 +127,12 @@ final class ImportBatchService
         $batch['rows'][$rowIndex] = $this->freshRow($batch['rows'][$rowIndex]['row'], $raw, $validated['fields'], $validated['errors']);
 
         $this->recomputeDuplicates($batch['rows']);
-        $this->store($batchId, $ownerSub, $batch['rows']);
+        $this->store($batchId, $ownerSub, $batch['rows'], $batch['originalFilename'] ?? null);
 
         return $this->find($batchId, $ownerSub);
     }
 
-    /** @return array{owner: string, createdAt: string, rows: list<array<string, mixed>>}|null */
+    /** @return array{owner: string, createdAt: string, rows: list<array<string, mixed>>, originalFilename?: string|null}|null */
     public function decideRow(string $batchId, string $ownerSub, int $rowIndex, string $decision): ?array
     {
         if (! in_array($decision, [self::DECISION_IMPORT_ANYWAY, self::DECISION_SKIP], true)) {
@@ -144,7 +146,7 @@ final class ImportBatchService
         }
 
         $batch['rows'][$rowIndex]['decision'] = $decision;
-        $this->store($batchId, $ownerSub, $batch['rows']);
+        $this->store($batchId, $ownerSub, $batch['rows'], $batch['originalFilename'] ?? null);
 
         return $this->find($batchId, $ownerSub);
     }
@@ -189,6 +191,15 @@ final class ImportBatchService
         $skipped = [];
         $seriesCache = [];
         $createdWorkshopSeries = [];
+        // M10 (docs/DECISIONS.md 2026-12-21): Tags werden - anders als
+        // Workshop-Reihen - ohne eigene Verwaltung/Cache direkt von
+        // TagService::resolveOrCreateMany() je Zeile aufgeloest; die
+        // tatsaechlich neu angelegte Anzahl wird daher einfacher ueber
+        // die Differenz des Gesamtbestands vor/nach dem Lauf ermittelt,
+        // statt TagService um eine eigene Tracking-Rueckgabe zu
+        // erweitern (die auch vom manuellen Bearbeiten-Formular genutzt
+        // wird, wo diese Zahl nicht gebraucht wird).
+        $tagsCountBefore = Tag::query()->count();
 
         foreach ($rows as $row) {
             $skipReason = $this->skipReason($row);
@@ -218,12 +229,25 @@ final class ImportBatchService
             $created++;
         }
 
+        $createdTagsCount = Tag::query()->count() - $tagsCountBefore;
+        $createdWorkshopSeriesNames = array_values(array_unique($createdWorkshopSeries));
+
+        ImportBatchLog::query()->create([
+            'imported_by' => $ownerSub,
+            'original_filename' => $batch['originalFilename'] ?? null,
+            'total_rows' => count($rows),
+            'imported_count' => $created,
+            'skipped_count' => count($skipped),
+            'created_workshop_series_count' => count($createdWorkshopSeriesNames),
+            'created_tags_count' => $createdTagsCount,
+        ]);
+
         $this->discard($batchId, $ownerSub);
 
         return [
             'created' => $created,
             'skipped' => $skipped,
-            'createdWorkshopSeries' => array_values(array_unique($createdWorkshopSeries)),
+            'createdWorkshopSeries' => $createdWorkshopSeriesNames,
         ];
     }
 
@@ -307,12 +331,13 @@ final class ImportBatchService
     }
 
     /** @param  list<array<string, mixed>>  $rows */
-    private function store(string $batchId, string $ownerSub, array $rows): void
+    private function store(string $batchId, string $ownerSub, array $rows, ?string $originalFilename = null): void
     {
         Cache::put($this->cacheKey($batchId), [
             'owner' => $ownerSub,
             'createdAt' => now()->toIso8601String(),
             'rows' => $rows,
+            'originalFilename' => $originalFilename,
         ], now()->addMinutes(self::TTL_MINUTES));
     }
 

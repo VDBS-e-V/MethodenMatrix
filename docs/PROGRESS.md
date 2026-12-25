@@ -1795,6 +1795,22 @@ IMPORT_CONTRACT.md/EXPORT_CONTRACT.md Formatversion 2).
 **Nächster Schritt:** Rückmeldung an den Projektverantwortlichen (PR #77,
 CI grün) - kein Merge ohne ausdrückliche Freigabe.
 
+## M09 – Baustein 6: Import-Historie/Protokoll | getestet
+
+F-08 Import (ROADMAP.md M09 Baustein 6, "neue, rein additive Tabelle(n)").
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| Migration `import_batch_logs` | implementiert | 2026-12-21 | Additive Tabelle, keine Fremdschlüssel, kein Löschschutz (rein informativ). |
+| `ImportBatchLog`-Model | implementiert | 2026-12-21 | Unveränderlicher Zusammenfassungs-Eintrag je bestätigtem Lauf. |
+| `ImportBatchService::confirm()` | implementiert | 2026-12-21 | Schreibt genau einen Protokolleintrag je bestätigtem Lauf (importierende Person, Originaldateiname, Gesamt-/Importiert-/Übersprungen-Anzahl, Anzahl neu angelegter Workshop-Reihen/Schlagwörter); abgebrochene/verworfene Vorschauen erzeugen keinen Eintrag. Originaldateiname zusätzlich im Vorschau-Cache mitgeführt (`createFromUpload`/`updateRow`/`decideRow`). |
+| `ImportController::history()` + Route `/import/historie` | implementiert | 2026-12-21 | Gleiche Rollenschranke (`ensureManager()`) wie der übrige Importbereich; paginierte, neueste-zuerst Liste. |
+| Frontend `Import/Historie.jsx` | implementiert | 2026-12-21 | Tabelle (`vdbs-table`) + Paginierung (`vdbs-pagination`); deutsche Labels statt Laravels Standard-"Previous"/"Next" (keine Sprachdatei im Projekt). Verlinkt von `Import/Index.jsx`. |
+| Tests | getestet | 2026-12-21 | `ImportHistoryTest`: Rollenschranke, genau ein Eintrag je bestätigtem Lauf mit korrekten Zählern, kein Eintrag bei Abbruch, neueste-zuerst-Sortierung. CI (PR folgt) bestätigt alle vier Jobs grün. |
+| Lokale Verifikation | implementiert | 2026-12-21 | `npm run build`/`lint`/`test` (43/43) erfolgreich; `php -l` auf allen neuen/geänderten PHP-Dateien fehlerfrei. Volle `composer`-basierte Prüfung wie üblich nur in CI (kein funktionsfähiges `vendor/` in dieser Sandbox). |
+
+**Nächster Schritt:** PR öffnen, CI abwarten, danach Rückmeldung an den
+Projektverantwortlichen - kein Merge ohne ausdrückliche Freigabe.
 ## Startseite-Kacheln: Markenakzent als linker statt oberer Rand (Issue #75) | implementiert
 
 - `quick-link.css`: `border-top` zu `border-left` geändert, Rest der Komponente unverändert.
