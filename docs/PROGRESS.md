@@ -1803,3 +1803,79 @@ und Barrierefreiheit gemeinsam mit dem Vereinsportal zusammen und
 benennt die je Repository verbindliche Quelle sowie die bewusst
 dokumentierten Unterschiede (Semantik-Namen, Dark Mode, Gruppenfarben,
 Design-Werkzeuge, PDF-Export). Siehe docs/DECISIONS.md (2026-12-21).
+## M09 – Baustein 6: Import-Historie/Protokoll | getestet
+
+F-08 Import (ROADMAP.md M09 Baustein 6, "neue, rein additive Tabelle(n)").
+
+| Aufgabe | Status | Datum | Notiz |
+|---|---|---|---|
+| Migration `import_batch_logs` | implementiert | 2026-12-21 | Additive Tabelle, keine Fremdschlüssel, kein Löschschutz (rein informativ). |
+| `ImportBatchLog`-Model | implementiert | 2026-12-21 | Unveränderlicher Zusammenfassungs-Eintrag je bestätigtem Lauf. |
+| `ImportBatchService::confirm()` | implementiert | 2026-12-21 | Schreibt genau einen Protokolleintrag je bestätigtem Lauf (importierende Person, Originaldateiname, Gesamt-/Importiert-/Übersprungen-Anzahl, Anzahl neu angelegter Workshop-Reihen/Schlagwörter); abgebrochene/verworfene Vorschauen erzeugen keinen Eintrag. Originaldateiname zusätzlich im Vorschau-Cache mitgeführt (`createFromUpload`/`updateRow`/`decideRow`). |
+| `ImportController::history()` + Route `/import/historie` | implementiert | 2026-12-21 | Gleiche Rollenschranke (`ensureManager()`) wie der übrige Importbereich; paginierte, neueste-zuerst Liste. |
+| Frontend `Import/Historie.jsx` | implementiert | 2026-12-21 | Tabelle (`vdbs-table`) + Paginierung (`vdbs-pagination`); deutsche Labels statt Laravels Standard-"Previous"/"Next" (keine Sprachdatei im Projekt). Verlinkt von `Import/Index.jsx`. |
+| Tests | getestet | 2026-12-21 | `ImportHistoryTest`: Rollenschranke, genau ein Eintrag je bestätigtem Lauf mit korrekten Zählern, kein Eintrag bei Abbruch, neueste-zuerst-Sortierung. CI (PR folgt) bestätigt alle vier Jobs grün. |
+| Lokale Verifikation | implementiert | 2026-12-21 | `npm run build`/`lint`/`test` (43/43) erfolgreich; `php -l` auf allen neuen/geänderten PHP-Dateien fehlerfrei. Volle `composer`-basierte Prüfung wie üblich nur in CI (kein funktionsfähiges `vendor/` in dieser Sandbox). |
+
+**Nächster Schritt:** PR öffnen, CI abwarten, danach Rückmeldung an den
+Projektverantwortlichen - kein Merge ohne ausdrückliche Freigabe.
+## Startseite-Kacheln: Markenakzent als linker statt oberer Rand (Issue #75) | implementiert
+
+- `quick-link.css`: `border-top` zu `border-left` geändert, Rest der Komponente unverändert.
+- `npm run build`/`lint`/`test`: erfolgreich (43/43 Tests).
+- Visuell per Headless-Chrome-Screenshot geprüft.
+- docs/DECISIONS.md entsprechend ergänzt (2026-12-21).
+
+## Startseite-Kacheln: Farbrotation wieder eingeführt | implementiert
+
+- Direkte Rückmeldung bei Live-Abnahme (2026-12-24): Einheitsfarbe aus PR #73
+  lässt Kacheln nicht mehr unterscheidbar wirken.
+- `quick-link.css`: `.vdbs-quick-links__list li:nth-child(6n+1..6)` setzen
+  `border-left-color` auf `--color-group-1..6` (sechs CD-Farben, Token
+  weiterhin vorhanden), zyklisch alle 6 Einträge, auf demselben Branch wie
+  die Rand-links-Änderung (PR #78).
+- `npm run build`/`lint`: erfolgreich. `npm run test` nicht erneut nötig
+  (reine CSS-Änderung, keine JS-Logik betroffen, keine bestehenden Tests
+  prüfen Kachel-Farben).
+- Visuell per Headless-Chrome-Screenshot geprüft (9 Kacheln, Farbwechsel ab
+  Eintrag 7 bestätigt).
+## Header-Titel: kleinere Schriftgröße | implementiert
+
+- Direkte Rückmeldung bei Live-Abnahme (2026-12-24): "MethodenMatrix" im
+  Header wirkte zu groß.
+- `header.css`: `.vdbs-header__title` von `--font-size-h3` auf
+  `--font-size-h5` (dieselbe kleinere Überschriftenebene, die das
+  Vereinsportal am 2026-12-20 für genau diesen Zweck ergänzt hat).
+- `npm run build`/`lint`: erfolgreich.
+- Visuell per Headless-Chrome-Screenshot geprüft.
+- docs/DECISIONS.md entsprechend ergänzt (2026-12-24).
+
+## Startseite-Kacheln: einheitlich Lila | implementiert
+
+- Rückmeldung: Gruppenfarben entsprechen nicht dem Corporate Design.
+- `quick-link.css`: Rotation entfernt, Kachelrand einheitlich `--color-lila`.
+- `npm run build`: erfolgreich.
+- docs/DECISIONS.md entsprechend ergänzt (2026-12-25).
+
+## Startseite: Schlichte Liste statt Kacheln | implementiert
+
+- Rückmeldung zu den lila Kacheln: überzeugt nicht. Auf Rückfrage gewählt: Zeilenliste.
+- `quick-links.css`: einspaltig, Trennlinie oben.
+- `quick-link.css`: Text links, Pfeil rechts, Trennlinie darunter, Hover Markenlila.
+- `npm run build`: erfolgreich.
+
+## Startseite: Kachelraster "Liste-im-Raster" | implementiert
+
+- Rückmeldung: Liste sieht gut aus, aber Grid (Spalten/Reihen) gewünscht.
+- `quick-links.css`: wieder 2/4-Spalten-Grid wie vor der Listen-Umstellung.
+- `quick-link.css`: Listen-Optik beibehalten (dünner Rahmen, Pfeil rechts,
+  Hover Markenlila), nur als Kachel statt Zeile.
+- `npm run build`: erfolgreich.
+
+## Startseite-Kacheln: gleiche Höhe je Zeile | implementiert
+
+- Rückmeldung: Kacheln einer Zeile müssen gleich groß sein.
+- Ursache: Grid-Item (`<li>`) wurde zwar gestreckt, die sichtbare Kachel
+  (`<a>` mit Rahmen) darin war aber nur so hoch wie ihr Inhalt.
+- `quick-link.css`: `height: 100%` + `box-sizing: border-box` ergänzt.
+- `npm run build`: erfolgreich.

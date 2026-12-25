@@ -60,6 +60,11 @@ eigene Version getaggt (Status laut docs/PROGRESS.md in Klammern).
   vergeben, automatisch angelegt, ohne eigene Verwaltungsoberfläche).
   Neue Filter in der Suche, Ergänzung in PDF-/Word-Einzelexport sowie im
   Import-/Export-Schema (Formatversion 2, rückwärtskompatibel).
+- Import-Historie/Protokoll (M09 Baustein 6, 2026-12-21, *getestet*):
+  neue, schreibgeschützte Übersicht `/import/historie` mit einer Zeile
+  je bestätigtem Importlauf (importierende Person, Datei, Zeilen-/
+  Importiert-/Übersprungen-Anzahl, neu angelegte Workshop-Reihen/
+  Schlagwörter).
 
 ### Geändert
 

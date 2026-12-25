@@ -208,7 +208,8 @@ eigener PR:
 3. Sammel-PDF (Mehrfachauswahl auf der Methodenübersicht).
 4. Word-Export (.docx) einer Einzelmethode.
 5. Import: bessere Fehlerbehandlung/Vorschau (ohne Vertragsänderung).
-6. Import: Historie/Protokoll (neue, rein additive Tabelle(n)).
+6. Import: Historie/Protokoll (neue, rein additive Tabelle(n)) -
+   umgesetzt (siehe docs/DECISIONS.md, 2026-12-21).
 7. Import: zusätzliche Felder/Spalten - die hier aufgeworfene Frage
    wurde als eigener Meilenstein M10 geklärt (siehe unten) und ist damit
    erledigt.
