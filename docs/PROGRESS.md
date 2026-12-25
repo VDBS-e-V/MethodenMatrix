@@ -1795,6 +1795,14 @@ IMPORT_CONTRACT.md/EXPORT_CONTRACT.md Formatversion 2).
 **Nächster Schritt:** Rückmeldung an den Projektverantwortlichen (PR #77,
 CI grün) - kein Merge ohne ausdrückliche Freigabe.
 
+## Web-Design-Paket: repo-übergreifende Übersicht (Issue #74) | implementiert
+
+Neue Datei `docs/WEB_DESIGN_PAKET.md` (rein dokumentarisch, keine
+Code-Änderung): fasst Markenfarben, Typografie, Logos, Token-Architektur
+und Barrierefreiheit gemeinsam mit dem Vereinsportal zusammen und
+benennt die je Repository verbindliche Quelle sowie die bewusst
+dokumentierten Unterschiede (Semantik-Namen, Dark Mode, Gruppenfarben,
+Design-Werkzeuge, PDF-Export). Siehe docs/DECISIONS.md (2026-12-21).
 ## M09 – Baustein 6: Import-Historie/Protokoll | getestet
 
 F-08 Import (ROADMAP.md M09 Baustein 6, "neue, rein additive Tabelle(n)").
