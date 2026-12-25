@@ -1847,3 +1847,11 @@ CI grün) - kein Merge ohne ausdrückliche Freigabe.
 - `quick-link.css`: Listen-Optik beibehalten (dünner Rahmen, Pfeil rechts,
   Hover Markenlila), nur als Kachel statt Zeile.
 - `npm run build`: erfolgreich.
+
+## Startseite-Kacheln: gleiche Höhe je Zeile | implementiert
+
+- Rückmeldung: Kacheln einer Zeile müssen gleich groß sein.
+- Ursache: Grid-Item (`<li>`) wurde zwar gestreckt, die sichtbare Kachel
+  (`<a>` mit Rahmen) darin war aber nur so hoch wie ihr Inhalt.
+- `quick-link.css`: `height: 100%` + `box-sizing: border-box` ergänzt.
+- `npm run build`: erfolgreich.
