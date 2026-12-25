@@ -1825,3 +1825,10 @@ CI grün) - kein Merge ohne ausdrückliche Freigabe.
 - `npm run build`/`lint`: erfolgreich.
 - Visuell per Headless-Chrome-Screenshot geprüft.
 - docs/DECISIONS.md entsprechend ergänzt (2026-12-24).
+
+## Startseite-Kacheln: einheitlich Lila | implementiert
+
+- Rückmeldung: Gruppenfarben entsprechen nicht dem Corporate Design.
+- `quick-link.css`: Rotation entfernt, Kachelrand einheitlich `--color-lila`.
+- `npm run build`: erfolgreich.
+- docs/DECISIONS.md entsprechend ergänzt (2026-12-25).

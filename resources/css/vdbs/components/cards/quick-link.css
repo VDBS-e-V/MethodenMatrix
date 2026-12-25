@@ -6,15 +6,10 @@
  * Screenshot von PR #73: "Lass uns bitte eher mit einem Rand auf der
  * linken Seite arbeiten").
  *
- * Farbrotation je Kachel (--color-group-1..6, zyklisch alle 6 Einträge)
- * wieder eingeführt - direkte Rückmeldung bei der Live-Abnahme am
- * 2026-12-24 ("Farben bei den Elementen lassen sich nicht
- * unterscheiden"), siehe docs/DECISIONS.md. Das revidiert die
- * Einheitsfarben-Entscheidung vom 2026-12-19: die dort beschriebene
- * Begründung (Skalierung über 6 Einträge hinaus) gilt unverändert - die
- * Farbe wiederholt sich ab Eintrag 7, Unterscheidung bleibt daher primär
- * über den Text, Farbe ist nur zusätzliche Orientierungshilfe. Empfohlene
- * Einträge weiterhin zusätzlich über das Stern-Symbol markiert.
+ * Einheitlicher Markenakzent in Lila (Corporate Design 2026-12). Die
+ * frühere Farbrotation mit den Gruppenfarben ist entfernt: Gruppenfarben
+ * sind laut Token-Doku nur für Kategorien/Diagramme gedacht. Entscheidung
+ * des Projektverantwortlichen am 2026-12-25, siehe docs/DECISIONS.md.
  */
 
 .vdbs-quick-link__link {
@@ -24,7 +19,7 @@
     gap: var(--space-2);
     min-height: 4.5rem;
     padding: var(--space-3) var(--space-4);
-    border-left: 8px solid var(--color-secondary);
+    border-left: 8px solid var(--color-lila);
     background: var(--color-surface);
     color: var(--color-text);
     font-weight: var(--font-weight-bold);
@@ -38,9 +33,3 @@
 .vdbs-quick-link__icon { flex: 0 0 auto; }
 .vdbs-quick-link__label { overflow-wrap: anywhere; }
 
-.vdbs-quick-links__list li:nth-child(6n+1) .vdbs-quick-link__link { border-left-color: var(--color-group-1); }
-.vdbs-quick-links__list li:nth-child(6n+2) .vdbs-quick-link__link { border-left-color: var(--color-group-2); }
-.vdbs-quick-links__list li:nth-child(6n+3) .vdbs-quick-link__link { border-left-color: var(--color-group-3); }
-.vdbs-quick-links__list li:nth-child(6n+4) .vdbs-quick-link__link { border-left-color: var(--color-group-4); }
-.vdbs-quick-links__list li:nth-child(6n+5) .vdbs-quick-link__link { border-left-color: var(--color-group-5); }
-.vdbs-quick-links__list li:nth-child(6n+6) .vdbs-quick-link__link { border-left-color: var(--color-group-6); }
