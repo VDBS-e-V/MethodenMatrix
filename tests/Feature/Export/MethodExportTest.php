@@ -91,7 +91,7 @@ class MethodExportTest extends TestCase
         $this->assertStringContainsString(
             'titel,material,durchfuehrung,dauer_min,dauer_max,gruppengroesse_min,gruppengroesse_max,'
             .'gruppengroesse_unbegrenzt,sozialformen,phase,workshop_reihen,kurzbeschreibung,methodentyp,'
-            .'durchfuehrungsort,schlagwoerter,status,zuletzt_geaendert',
+            .'durchfuehrungsort,schlagwoerter,material_nicht_erforderlich,status,zuletzt_geaendert',
             $content
         );
         $this->assertStringContainsString('Beispielmethode', $content);

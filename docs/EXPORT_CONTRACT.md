@@ -33,9 +33,11 @@ wählbar durch die exportierende Person.
 `titel`, `material`, `durchfuehrung`, `dauer_min`, `dauer_max`,
 `gruppengroesse_min`, `gruppengroesse_max`, `gruppengroesse_unbegrenzt`,
 `sozialformen`, `phase`, `workshop_reihen`, `kurzbeschreibung`,
-`methodentyp`, `durchfuehrungsort`, `schlagwoerter`. Formatversion `2`
-(M10, docs/DECISIONS.md 2026-12-21, siehe IMPORT_CONTRACT.md für die vier
-neuen Spalten), gleiche Konvention wie beim Import
+`methodentyp`, `durchfuehrungsort`, `schlagwoerter`,
+`material_nicht_erforderlich`. Formatversion `3` (zuletzt
+docs/DECISIONS.md 2026-12-26, siehe IMPORT_CONTRACT.md für die
+fünfzehnte Spalte; davor Formatversion 2, M10, docs/DECISIONS.md
+2026-12-21), gleiche Konvention wie beim Import
 (Infoblatt/Kommentarzelle in XLSX, auskommentierte erste Zeile in CSV).
 CSV: UTF-8 mit BOM, Komma als Feldtrennzeichen, Mehrfachwerte mit
 Semikolon (siehe IMPORT_CONTRACT.md).

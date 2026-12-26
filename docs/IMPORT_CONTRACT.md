@@ -17,13 +17,16 @@ berücksichtigen.
 `titel`, `material`, `durchfuehrung`, `dauer_min`, `dauer_max`,
 `gruppengroesse_min`, `gruppengroesse_max`, `gruppengroesse_unbegrenzt`,
 `sozialformen`, `phase`, `workshop_reihen`, `kurzbeschreibung`,
-`methodentyp`, `durchfuehrungsort`, `schlagwoerter`. Formatversion `2`
-(M10, docs/DECISIONS.md 2026-12-21 "Metadaten-Erweiterung Methoden" -
-die vier zuletzt genannten Spalten kamen mit dieser Formatversion hinzu;
-rückwärtskompatibel, eine mit Formatversion 1 heruntergeladene Vorlage
-bleibt importierbar, die vier neuen Felder bleiben dabei einfach leer),
-in XLSX als Infoblatt/Kommentarzelle, in CSV als auskommentierte erste
-Zeile (`# format_version=2`, beim Einlesen übersprungen).
+`methodentyp`, `durchfuehrungsort`, `schlagwoerter`,
+`material_nicht_erforderlich`. Formatversion `3` (zuletzt
+docs/DECISIONS.md 2026-12-26 "Import: material_nicht_erforderlich" -
+die zuletzt genannte Spalte kam mit dieser Formatversion hinzu; davor
+Formatversion 2, M10, docs/DECISIONS.md 2026-12-21 "Metadaten-Erweiterung
+Methoden"). Jede Formatversion ist rückwärtskompatibel zu älteren
+heruntergeladenen Vorlagen - neu hinzugekommene Felder bleiben dabei
+einfach leer, in XLSX als Infoblatt/Kommentarzelle, in CSV als
+auskommentierte erste Zeile (`# format_version=3`, beim Einlesen
+übersprungen).
 
 Mehrfachwerte (`sozialformen`, `workshop_reihen`, `schlagwoerter`) mit
 Semikolon innerhalb eines Felds. CSV: UTF-8 mit BOM, **Komma** als
@@ -46,6 +49,14 @@ fachlichen Pflichtfelder aus PROJECT_SPEC.md Abschnitt 4):
   bei `workshop_reihen`, da Schlagwörter keine eigene
   Verwaltungsoberfläche mit Lösch-/Umbenennungsworkflow haben, siehe
   docs/DECISIONS.md).
+
+**Die fünfzehnte Spalte** (Formatversion 3, ebenfalls optionale Metadaten):
+
+- `material_nicht_erforderlich`: `ja`/`nein` (leer = `nein`), entspricht
+  dem gleichnamigen Schalter im Methoden-Editor. Bei `ja` wird ein
+  trotzdem ausgefülltes `material`-Feld beim Import ignoriert statt
+  einen Fehler zu erzeugen - analog zu `gruppengroesse_max`, das bei
+  gesetztem `gruppengroesse_unbegrenzt` ebenfalls ignoriert wird.
 
 ## Validierung
 

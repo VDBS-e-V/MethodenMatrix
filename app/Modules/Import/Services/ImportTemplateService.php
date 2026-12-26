@@ -21,6 +21,8 @@ final class ImportTemplateService
      * Spalten am Ende angehängt statt die bestehende Reihenfolge
      * umzusortieren - rückwärtskompatibel zu bereits heruntergeladenen
      * Formatversion-1-Vorlagen (siehe ImportDocumentationService-Docblock).
+     * Formatversion 3 (docs/DECISIONS.md 2026-12-26): ebenso angehängte
+     * fünfzehnte Spalte `material_nicht_erforderlich`.
      *
      * @var list<string>
      */
@@ -29,6 +31,7 @@ final class ImportTemplateService
         'gruppengroesse_min', 'gruppengroesse_max', 'gruppengroesse_unbegrenzt',
         'sozialformen', 'phase', 'workshop_reihen',
         'kurzbeschreibung', 'methodentyp', 'durchfuehrungsort', 'schlagwoerter',
+        'material_nicht_erforderlich',
     ];
 
     public function __construct(private readonly ImportDocumentationService $documentation) {}

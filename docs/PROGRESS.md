@@ -2052,3 +2052,20 @@ Projektverantwortlichen - kein Merge ohne ausdrückliche Freigabe.
   lokal 56/56 grün. `phpstan analyse`: keine neuen Fehler.
   `./vendor/bin/pint --test`: grün. `npm run lint`/`npm run build`:
   erfolgreich.
+
+## Import: material_nicht_erforderlich | implementiert
+
+- Wunsch: Import soll die Option "Kein Material" unterstützen
+  (entspricht `material_not_required` im Editor).
+- Neue, fünfzehnte Spalte `material_nicht_erforderlich` (ja/nein),
+  Formatversion 2 -> 3 (neue Spalte ans Ende angehängt,
+  rückwärtskompatibel). Bei "ja" wird ein trotzdem ausgefülltes
+  `material`-Feld ignoriert statt einen Fehler zu erzeugen.
+- Export-Gegenstück ergänzt (`MethodExportService`), da
+  EXPORT_CONTRACT.md das Exportschema ausdrücklich identisch zum
+  Importschema vorschreibt ("damit rückimportierbar").
+- IMPORT_CONTRACT.md/EXPORT_CONTRACT.md aktualisiert.
+- 4 neue Unit-Tests (`ImportRowValidatorTest`), 2 bestehende Tests an
+  neue Spalte/Formatversion angepasst. Import-/Export-/Unit-Suite
+  lokal 63/63 grün. `phpstan analyse`: keine neuen Fehler.
+  `./vendor/bin/pint --test`: grün.

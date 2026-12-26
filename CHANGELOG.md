@@ -68,6 +68,9 @@ eigene Version getaggt (Status laut docs/PROGRESS.md in Klammern).
   je bestätigtem Importlauf (importierende Person, Datei, Zeilen-/
   Importiert-/Übersprungen-Anzahl, neu angelegte Workshop-Reihen/
   Schlagwörter).
+- Import/Export: neue Spalte `material_nicht_erforderlich`
+  (Formatversion 3, rückwärtskompatibel) - entspricht dem "kein
+  Material erforderlich"-Schalter im Editor.
 
 ### Geändert
 
