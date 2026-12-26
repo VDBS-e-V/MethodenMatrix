@@ -46,11 +46,13 @@ function StatTile({ label, value, href, icon: Icon }) {
  * Betriebs-Unterseiten sind bewusst nicht Teil dieser Übersicht (siehe
  * app/Modules/Management/README.md).
  */
-export default function ManagementIndex({ counts, recentlyEdited, attachmentMaxSizeMb, pdfTemplate }) {
+export default function ManagementIndex({ counts, recentlyEdited, attachmentMaxSizeMb, pdfTemplate, wordTemplate }) {
     const { errors } = usePage().props;
     const [maxSizeMb, setMaxSizeMb] = useState(attachmentMaxSizeMb);
     const [templateFile, setTemplateFile] = useState(null);
     const [uploadingTemplate, setUploadingTemplate] = useState(false);
+    const [wordTemplateFile, setWordTemplateFile] = useState(null);
+    const [uploadingWordTemplate, setUploadingWordTemplate] = useState(false);
 
     function saveAttachmentLimit(event) {
         event.preventDefault();
@@ -77,6 +79,28 @@ export default function ManagementIndex({ counts, recentlyEdited, attachmentMaxS
 
     function deletePdfTemplate() {
         router.delete('/verwaltung/pdf-vorlage', { preserveScroll: true });
+    }
+
+    function uploadWordTemplate(event) {
+        event.preventDefault();
+        if (!wordTemplateFile) return;
+
+        const formData = new FormData();
+        formData.append('file', wordTemplateFile);
+
+        setUploadingWordTemplate(true);
+        router.post('/verwaltung/word-vorlage', formData, {
+            forceFormData: true,
+            preserveScroll: true,
+            onFinish: () => {
+                setUploadingWordTemplate(false);
+                setWordTemplateFile(null);
+            },
+        });
+    }
+
+    function deleteWordTemplate() {
+        router.delete('/verwaltung/word-vorlage', { preserveScroll: true });
     }
 
     return (
@@ -176,6 +200,95 @@ export default function ManagementIndex({ counts, recentlyEdited, attachmentMaxS
                         />
                         <Button type="submit" variant="secondary" disabled={!templateFile || uploadingTemplate}>
                             {pdfTemplate ? 'Ersetzen' : 'Hochladen'}
+                        </Button>
+                    </form>
+                </div>
+            </div>
+
+            <div className="vdbs-card mt-6 max-w-xl">
+                <div className="vdbs-card__body">
+                    <h2 className="vdbs-card__title text-lg font-semibold text-gray-900">Word-Vorlage (Platzhalter für den Word-Export)</h2>
+                    <p className="mt-1 text-sm text-gray-600">
+                        Eigene .docx-Datei mit Platzhaltern - Sie bestimmen Layout und Position frei in Word, das
+                        System setzt beim Export die echten Werte je Methode ein. Ohne hinterlegte Vorlage bleibt das
+                        bisherige, fest aufgebaute Layout.
+                    </p>
+
+                    <p className="mt-2 text-sm text-gray-600">
+                        Enthält die Beispielvorlage bereits alle Platzhalter in einem sinnvollen Layout. Einfach in
+                        Word anpassen (Texte/Überschriften/Reihenfolge nach Wunsch ändern, Platzhalter dabei
+                        unverändert stehen lassen) und wieder hochladen.
+                    </p>
+                    <a
+                        href="/verwaltung/word-vorlage/beispiel"
+                        className="vdbs-btn vdbs-btn--tertiary vdbs-btn--form-outline vdbs-btn--size-s mt-2"
+                    >
+                        Beispielvorlage herunterladen (.docx)
+                    </a>
+
+                    <details className="mt-2 text-sm text-gray-600">
+                        <summary className="cursor-pointer font-medium text-gray-700">Verfügbare Platzhalter</summary>
+                        <ul className="mt-2 list-disc space-y-1 pl-5">
+                            <li><code>{'${titel}'}</code> – Titel</li>
+                            <li><code>{'${kurzbeschreibung}'}</code> – Kurzbeschreibung</li>
+                            <li><code>{'${phase}'}</code> – Phase</li>
+                            <li><code>{'${dauer}'}</code> – Dauer</li>
+                            <li><code>{'${gruppengroesse}'}</code> – Gruppengröße</li>
+                            <li><code>{'${sozialformen}'}</code> – Sozialformen (kommagetrennt)</li>
+                            <li><code>{'${durchfuehrungsort}'}</code> – Durchführungsort</li>
+                            <li><code>{'${schlagwoerter}'}</code> – Schlagwörter (kommagetrennt)</li>
+                            <li><code>{'${material}'}</code> – Material (reiner Text, Formatierung geht verloren)</li>
+                            <li><code>{'${durchfuehrung}'}</code> – Durchführung (reiner Text, Formatierung geht verloren)</li>
+                            <li><code>{'${entwurfshinweis}'}</code> – „ENTWURF – nicht veröffentlicht&rdquo; bei einer Entwurfsvorschau, sonst leer</li>
+                        </ul>
+                        <p className="mt-2">
+                            Jeder Platzhalter darf mehrfach, einmal oder gar nicht in der Vorlage vorkommen.
+                        </p>
+                        <p className="mt-2 font-medium text-gray-700">Wichtig beim Eintippen in Word:</p>
+                        <ul className="mt-1 list-disc space-y-1 pl-5">
+                            <li>
+                                Am besten aus dieser Liste oder der Beispielvorlage kopieren, nicht neu abtippen.
+                                Word kann einen Platzhalter beim Tippen unbemerkt in mehrere Textabschnitte
+                                aufteilen (z. B. durch Autokorrektur oder einen Formatwechsel mittendrin) - er wird
+                                dann nicht erkannt und bleibt unverändert im exportierten Dokument stehen.
+                            </li>
+                            <li>
+                                Tritt das auf: den kompletten Platzhalter markieren, löschen und neu eintippen
+                                (am Stück, ohne während des Tippens Formatierung zu ändern).
+                            </li>
+                            <li>
+                                Nach dem Hochladen einmal einen Test-Export einer Methode ziehen und prüfen, ob
+                                noch ein <code>{'${...}'}</code>-Text sichtbar ist.
+                            </li>
+                        </ul>
+                    </details>
+
+                    {wordTemplate ? (
+                        <div className="mt-3 flex items-center justify-between gap-3 rounded border border-gray-200 bg-gray-50 p-3 text-sm">
+                            <span className="text-gray-800">
+                                {wordTemplate.originalFilename}
+                                <span className="ml-2 text-xs text-gray-500">{formatBytes(wordTemplate.sizeBytes)}</span>
+                            </span>
+                            <Button type="button" variant="tertiary" onClick={deleteWordTemplate}>
+                                Entfernen
+                            </Button>
+                        </div>
+                    ) : (
+                        <p className="mt-2 text-sm text-gray-500">Aktuell keine Vorlage hinterlegt.</p>
+                    )}
+
+                    <form onSubmit={uploadWordTemplate} className="mt-3 flex items-end gap-2">
+                        <FileInput
+                            name="file"
+                            id="field-word-template"
+                            label="Word-Vorlage hochladen"
+                            labelHidden
+                            accept="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                            error={errors?.file}
+                            onChange={(e) => setWordTemplateFile(e.target.files?.[0] ?? null)}
+                        />
+                        <Button type="submit" variant="secondary" disabled={!wordTemplateFile || uploadingWordTemplate}>
+                            {wordTemplate ? 'Ersetzen' : 'Hochladen'}
                         </Button>
                     </form>
                 </div>

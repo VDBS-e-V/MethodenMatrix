@@ -1879,3 +1879,217 @@ Projektverantwortlichen - kein Merge ohne ausdrückliche Freigabe.
   (`<a>` mit Rahmen) darin war aber nur so hoch wie ihr Inhalt.
 - `quick-link.css`: `height: 100%` + `box-sizing: border-box` ergänzt.
 - `npm run build`: erfolgreich.
+
+## Suche: Mehrfachauswahl-Filter als Dropdown | implementiert
+
+- Wunsch: Filter in der Suche (Phase/Sozialform/Workshop-Reihe/
+  Methodentyp/Durchführungsort) als Dropdown statt Checkbox-Liste.
+- Auf Rückfrage für die funktionsgleiche Variante entschieden
+  (weiterhin Mehrfachauswahl möglich, kein Verlust gegenüber vorher).
+- Neue Komponente `MultiSelect.jsx`: geschlossenes Feld zeigt die
+  Auswahl als entfernbare Chips, Klick öffnet eine Checkbox-Liste
+  darunter. Nach dem Vorbild von `<x-vdbs.forms.multi-select>` im
+  Vereinsportal (CSS-Klassen übernommen, Farben auf MethodenMatrix-
+  Tokens übertragen), als eigenständige React-Komponente.
+- `Search/Index.jsx`: alle fünf `CheckboxGroup`-Filter auf `MultiSelect`
+  umgestellt. `CheckboxGroup` selbst bleibt unverändert (weiterhin auf
+  `Methods/Edit.jsx` in Verwendung).
+- Neues Icon `IconX` für den Chip-Entfernen-Knopf.
+- Fünf neue Komponententests (`MultiSelect.test.jsx`), alle 48 JS-Tests
+  grün. `npm run lint`/`npm run build`: erfolgreich.
+
+## Suche: Zeitbudget unten, Gruppengröße als Dropdown | implementiert
+
+- Rückmeldung: Zeitbudget-Knöpfe brachen in der Grid-Zelle auf 3 Zeilen
+  um, sollten ganz unten in einer Zeile stehen; Gruppengröße sollte ein
+  Dropdown mit Auswahl statt freier Zahl werden.
+- `Search/Index.jsx`: Zeitbudget jetzt eigene volle Zeile unterhalb des
+  Filterrasters (Trennlinie, bestehendes `border-t`-Muster). Gruppengröße
+  jetzt `Select`-Dropdown, sechstes Feld im 4-Spalten-Raster.
+- Neue Konstante `MethodSearchService::GROUP_SIZES` (analog zu
+  `DURATION_BUDGETS`), neuer Inertia-Prop `groupSizes`. Bestehende
+  Min/Max-Filterlogik unverändert - nur die Werteauswahl ist neu.
+- Neuer Feature-Test für den `groupSizes`-Prop. `npm run lint`/
+  `npm run build`/`phpstan analyse`: erfolgreich. PHPUnit lokal nicht
+  ausführbar (vorbestehendes OpenSSL-Umgebungsproblem, unabhängig von
+  dieser Änderung).
+
+## Suche: Gruppengröße als Spannen-Dropdown, Hinweistext weg | implementiert
+
+- Rückmeldung: Hinweistext weglassen; Auswahl soll eine Spanne sein
+  ("nicht immer klar, wie viele Teilnehmer dabei sind") statt Einzelwert.
+- Neue Konstante `MethodSearchService::GROUP_SIZE_RANGES` (fünf Spannen,
+  letzte nach oben offen), ersetzt `GROUP_SIZES`. Inertia-Prop jetzt
+  `groupSizeRanges`.
+- Filterlogik auf echte Bereichsüberlappung umgestellt (`groupSizeMin`/
+  `groupSizeMax` statt `groupSize`): eine Methode passt, wenn sich ihr
+  Bereich mit der gewählten Spanne überschneidet, nicht nur bei einem
+  einzelnen Treffer-Punkt. `MethodFilterRequest`/Export entsprechend
+  mitgezogen.
+- Gruppengrößen-Tests ersetzt (Überlappung, offene Spanne), neuer Test
+  für den `groupSizeRanges`-Prop.
+- OpenSSL-Problem aus dem vorigen Testlauf diesmal per `OPENSSL_CONF`-
+  Umgebungsvariable (zeigt auf die PHP-eigene `openssl.cnf`, keine
+  globale Änderung) umgangen: alle 11 Search- und 8 Export-Tests liefen
+  erfolgreich. `storage/app/installed.lock` dabei bewusst sofort nach
+  jedem Lauf neu gesetzt (sonst erneut gesperrte Installation, siehe
+  Vorfall vom selben Tag). `npm run lint`/`npm run build`/
+  `phpstan analyse`: erfolgreich.
+
+## Suche: Abstand vereinheitlicht, Durchführungsort als Knopfreihe | implementiert
+
+- Rückmeldung: Abstand Titel/Feld überall gleich groß machen;
+  Durchführungsort (nur 3 Optionen) wie Zeitbudget unten als Knöpfe.
+- `.vdbs-fieldset__legend` (MultiSelect/CheckboxGroup) von `--space-2`
+  auf `--space-1` vereinheitlicht - passt jetzt zum bereits app-weiten
+  Abstand von `.vdbs-field` (Select/Input). Redundantes `mt-2` bei den
+  Zeitbudget-Knöpfen entfernt.
+- Durchführungsort aus dem Filterraster entfernt, als eigene Knopfreihe
+  unter Zeitbudget ergänzt - bleibt funktional Mehrfachauswahl.
+- Frage "Was ist Methodentyp?" im Chat beantwortet, keine Code-Änderung.
+- `npm run lint`/`npm run build`/`npm run test` (48/48): erfolgreich.
+  Keine PHP-Datei geändert.
+
+## Suche: Anwenden-Knopf, Filter-Badges, 3-Spalten-Raster, Zeit-Mehrfachauswahl | implementiert
+
+- Vier Rückmeldungen: "Anwenden"-Knopf im Filterbereich; aktive Filter
+  bei eingeklapptem Bereich als Badges zeigen (bei aufgeklapptem Bereich
+  ausblenden); nur noch 3 Spalten im Filterraster; Durchführungsort und
+  Zeit tauschen, Zeit ebenfalls mehrfach auswählbar machen (gleiches
+  Design wie Durchführungsort).
+- "Anwenden"-Knopf (Submit) am Ende des Filterbereichs ergänzt.
+- Aktive-Filter-Badges (eine je Kategorie, "Label: Werte") neben dem
+  Umschalt-Knopf, nur sichtbar wenn Filterbereich eingeklappt.
+- Filterraster auf `lg:grid-cols-3` verkleinert.
+- Durchführungsort jetzt vor Zeitbudget. Zeitbudget von Einzelauswahl
+  ("egal" + ein Wert) auf Mehrfachauswahl im selben Knopfreihen-Design
+  umgestellt.
+- **Backend geändert:** `durationBudgets` (Liste) ersetzt `durationBudget`
+  (Einzelwert) in `MethodSearchService`/`MethodFilterRequest`. Sichtbarkeit
+  reduziert sich auf einen Vergleich gegen das größte gewählte Budget;
+  Warnung je Treffer: warnt, außer die Methode passt vollständig in
+  mindestens eines der gewählten Budgets - reduziert sich bei einem
+  Budget exakt auf die bisherige, verbindliche M05-A03-Regel.
+- Neuer Test für die Mehrfachauswahl-Kombination. Alle 12 Search- und
+  8 Export-Tests erfolgreich (OPENSSL_CONF-Umgehung,
+  `storage/app/installed.lock` danach sofort wiederhergestellt).
+  `npm run lint`/`npm run build`/`npm run test` (48/48)/
+  `phpstan analyse`: erfolgreich.
+
+## Suche: "Beides" bei Durchführungsort entfernt | implementiert
+
+- Rückmeldung: "Beides" als Auswahl bei Durchführungsort entfernen.
+- `locationOptions` auf "Drinnen"/"Draußen" reduziert.
+- Zusätzlich: Filterlogik lässt "Beides"-Methoden bei "Drinnen"/
+  "Draußen" weiterhin durch, damit die Entfernung der Option keine
+  vorher auffindbaren Methoden unauffindbar macht.
+- Neuer Regressionstest (reduzierte Optionsliste + "Beides" weiterhin
+  auffindbar). Alle 13 Search- und 8 Export-Tests erfolgreich.
+  `npm run build`/`phpstan analyse`: erfolgreich.
+## Methoden-Detailseite: Kennzahlen als Chips | implementiert
+
+- Rückmeldung: die vier Kennzahlen-Zeilen (Dauer/Gruppengröße/Sozialform/
+  Phase) nehmen zu viel Platz ein, anderes Design gewünscht.
+- Aus drei Alternativen gewählt: kleine Chips statt Zeilen mit Trennlinien.
+- `Methods/Show.jsx`: `DetailItem`/`vdbs-detail-list--inline` ersetzt durch
+  neue `MetaChip`-Komponente auf Basis der vorhandenen `vdbs-badge`
+  (Format "Label: Wert"), in einer umbrechenden Flex-Reihe.
+- `npm run build`: erfolgreich.
+
+## Methodentyp vollständig entfernt | implementiert
+
+- Rückmeldung: "Entferne, das bitte überall. Es ist sinnlos und wird nie
+  verwendet." (ausgelöst durch die Rückfrage, ob der leere Startbestand
+  eingespielt werden soll - Methodentyp war auf dieser Instanz 0 Zeilen).
+  Auf Rückfrage für vollständige Entfernung inkl. Datenbank entschieden
+  (Alternative wäre reine Code-Entfernung bei bestehender Datenbankspalte
+  gewesen).
+- **Datenbank:** neue Migration `2026_12_25_000001_remove_method_type`
+  entfernt `method_versions.method_type_id` sowie die Tabelle
+  `method_types` (0 betroffene Datensätze bestätigt vor Ausführung,
+  `down()` stellt beides wieder her). `short_description`/`location` aus
+  derselben M10-Migration bleiben unverändert bestehen.
+- **Backend:** Model `MethodType` gelöscht, `methodType()`-Relation auf
+  `MethodVersion` entfernt; Referenzdatenverwaltung (Service/Controller/
+  Routen), Suche (Filter, `MethodFilterRequest`), Methoden-Controller/
+  -Lifecycle/-PDF-Service, Export (CSV/XLSX/Word), Import (Validierung/
+  Vorlage/Dokumentation) sowie `DefaultReferenceDataSeeder` entsprechend
+  bereinigt.
+- **Frontend:** Filter auf `Search/Index.jsx`, Auswahlfeld auf
+  `Methods/Edit.jsx`, Chip auf `Methods/Show.jsx`, Verwaltungsabschnitt
+  auf `ReferenceData/Index.jsx` entfernt.
+- **Import/Export-Vertrag:** Formatversion bleibt bei 2 (reine
+  Spaltenreduzierung, `assertHeaderMatchesTemplate()`s Teilmengen-Prüfung
+  verzeiht auch eine entfernte Spalte - ältere Dateien mit
+  `methodentyp`-Spalte bleiben importierbar, Inhalt wird ignoriert).
+  `IMPORT_CONTRACT.md`/`EXPORT_CONTRACT.md`/`PROJECT_SPEC.md`/
+  `ROADMAP.md`/`CHANGELOG.md` entsprechend angepasst (ROADMAP.md als
+  Nachtrag zum historischen M10-Eintrag, CHANGELOG.md direkt bereinigt,
+  da Methodentyp nie über den Release-Workflow veröffentlicht wurde).
+- Betroffene Tests angepasst/entfernt (u. a. `ReferenceDataManagementTest`:
+  gesamter Methodentyp-CRUD-Block entfernt, da das Feature nicht mehr
+  existiert). `phpstan analyse` über `app`/`database`/`tests`: keine neuen
+  Fehler (nur vorbestehende, unabhängige Befunde: fehlendes `phpoffice/
+  phpword`-Paket, `env()`-Aufrufe in zwei Tests, Standard-Beispieltest).
+  `npm run lint`/`npm run build`: erfolgreich.
+
+## Word-Export: Platzhalter-Vorlage | implementiert
+
+- Ausgangsfrage: PDF-Deckblatt als Word statt PDF umsetzen, oder mehr
+  Gestaltungsoptionen für PDF. Davon abgeraten (Format nicht die
+  Ursache, Konvertierung bräuchte LibreOffice oder einen externen
+  Dienst). Auf Rückfrage präzisiert: Word-Vorlage mit **Platzhaltern**
+  für den ganzen Methoden-Export gewünscht, Ausgabeformat bleibt .docx.
+- Neue globale Einstellung `word_export_templates`
+  (Migration/Modell/`WordTemplateService`, exakt analog zur
+  PDF-Deckblatt-Vorlage) - Upload/Ersetzen/Entfernen einer .docx-Datei
+  mit Platzhaltern, 10-MB-Limit.
+- Neuer Service `MethodWordTemplateService`: setzt `${titel}`,
+  `${kurzbeschreibung}`, `${phase}`, `${dauer}`, `${gruppengroesse}`,
+  `${sozialformen}`, `${durchfuehrungsort}`, `${schlagwoerter}`,
+  `${material}`, `${durchfuehrung}`, `${entwurfshinweis}` mit
+  `PhpWord\TemplateProcessor` ein. `MethodWordService` nutzt die
+  Vorlage, sofern hinterlegt, sonst bleibt das bisherige Layout der
+  Rückfallpfad.
+- Verwaltungsoberfläche um eine zweite Karte analog zur PDF-Vorlage
+  ergänzt, inkl. ausklappbarer Platzhalter-Referenz.
+- **Bewusste Einschränkung:** Material/Durchführung werden auf reinen
+  Text reduziert (Absatz-/Listengrenzen bleiben als Word-Zeilenumbrüche
+  erhalten, Formatierung wie fett/Listen/Links geht verloren) - eine
+  robustere Rich-Text-Lösung ließ sich lokal nicht gegen die echte
+  PHPWord-Bibliothek testen (fehlende PHP-Erweiterung `gd` auf dieser
+  Maschine, Composer kann `phpoffice/phpword` deshalb nicht installieren
+  - Umgebungsproblem, kein Projektproblem, in CI vorhanden).
+- Neuer Feature-Test (`WordTemplateTest`) baut eine echte Vorlage per
+  PHPWord, prüft den erzeugten Export auf korrekt ersetzte Platzhalter
+  inkl. Zeilenumbruch und auf keine rohen Platzhalter mehr - ließ sich
+  aus demselben Grund nicht lokal ausführen, läuft in CI.
+- `phpstan analyse`: keine neuen Fehler außer der bereits dokumentierten
+  `phpoffice/phpword`-Lücke. `npm run lint`/`npm run build`: erfolgreich.
+
+## Word-Platzhalter-Vorlage: Beispielvorlage und Erklärungen | implementiert
+
+Nachtrag zum vorigen Abschnitt (siehe auch docs/DECISIONS.md,
+2026-12-26, "Word-Platzhalter-Vorlage: Beispielvorlage zum Download,
+mehr Erklärung in der Verwaltungsoberfläche").
+
+- `MethodWordTemplateService::buildSample()`: erzeugt eine fertige
+  Beispielvorlage (.docx) mit allen elf Platzhaltern in einem
+  sinnvollen Beispiel-Layout - lädt die Verwaltung sie unverändert
+  hoch, ergibt das bereits einen funktionierenden Export.
+- Neue Route `word-template.sample`
+  (`GET /verwaltung/word-vorlage/beispiel`, manager-gated) liefert die
+  Datei zum Download; Knopf dafür in `Management/Index.jsx` im bereits
+  etablierten Vorlagen-Download-Stil (vgl. `Import/Index.jsx`).
+- Ausklappbare Platzhalter-Referenz um einen Hinweis zur
+  Word-Autokorrektur ergänzt: `TemplateProcessor::setValue()` erkennt
+  einen Platzhalter nicht mehr, wenn Word ihn beim Tippen unbemerkt auf
+  mehrere Textläufe aufteilt - Empfehlung, aus der Beispielvorlage/Liste
+  zu kopieren statt abzutippen und nach dem Hochladen einen
+  Test-Export zu prüfen.
+- `docs/EXPORT_CONTRACT.md` Abschnitt 3 um denselben Hinweis als
+  Nachtrag ergänzt.
+- Gleiche Prüfgrenze wie zuvor: lokal nicht gegen die echte
+  PHPWord-Bibliothek ausführbar (`ext-gd` fehlt), nur `phpstan
+  analyse`/`npm run lint`/`npm run build` lokal geprüft, Verifikation
+  über den grünen CI-Lauf auf PR #82.

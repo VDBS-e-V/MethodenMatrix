@@ -54,7 +54,7 @@ class ImportHistoryTest extends TestCase
             'titel', 'material', 'durchfuehrung', 'dauer_min', 'dauer_max',
             'gruppengroesse_min', 'gruppengroesse_max', 'gruppengroesse_unbegrenzt',
             'sozialformen', 'phase', 'workshop_reihen', 'kurzbeschreibung',
-            'methodentyp', 'durchfuehrungsort', 'schlagwoerter',
+            'durchfuehrungsort', 'schlagwoerter',
         ];
         $rows = [
             ['titel' => 'Gueltige Zeile', 'sozialformen' => 'Plenum', 'phase' => 'Warm-up', 'workshop_reihen' => 'Neue Reihe', 'schlagwoerter' => 'Eis;Bewegung'],

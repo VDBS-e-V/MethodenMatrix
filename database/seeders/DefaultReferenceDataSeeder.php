@@ -2,25 +2,23 @@
 
 namespace Database\Seeders;
 
-use App\Modules\ReferenceData\Models\MethodType;
 use App\Modules\ReferenceData\Models\Phase;
 use App\Modules\ReferenceData\Models\SocialForm;
 use Illuminate\Database\Seeder;
 
 /**
- * Zentrale Standardwerte fuer Phasen, Sozialformen und Methodentypen
- * (F-09). Phasen/Sozialformen 1:1 aus PROJECT_SPEC.md Abschnitt 10
- * uebernommen. Keine Beispielmethoden oder sonstigen Testdaten
- * (AGENTS.md, docs/ROADMAP.md M01, docs/ACCEPTANCE_TESTS.md M01-A04:
- * "Standardwerte einmalig, null Beispielmethoden"). updateOrCreate +
- * eindeutiger name-Index (Migrationen) machen einen wiederholten
- * Installer-/Migrationslauf duplikatsicher.
+ * Zentrale Standardwerte fuer Phasen und Sozialformen (F-09), 1:1 aus
+ * PROJECT_SPEC.md Abschnitt 10 uebernommen. Keine Beispielmethoden oder
+ * sonstigen Testdaten (AGENTS.md, docs/ROADMAP.md M01,
+ * docs/ACCEPTANCE_TESTS.md M01-A04: "Standardwerte einmalig, null
+ * Beispielmethoden"). updateOrCreate + eindeutiger name-Index
+ * (Migrationen) machen einen wiederholten Installer-/Migrationslauf
+ * duplikatsicher.
  *
- * Methodentypen sind, anders als Phasen/Sozialformen, **keine**
- * PROJECT_SPEC.md-Vorgabe, sondern ein bewusst zurueckhaltender
- * Startbestand (M10, docs/DECISIONS.md 2026-12-21) - ueber die
- * Referenzdatenverwaltung jederzeit umbenennbar/erweiterbar/loeschbar,
- * kein Pflichtfeld.
+ * Methodentypen (M10, bewusst zurueckhaltender Startbestand ohne
+ * PROJECT_SPEC.md-Vorgabe) wurden hier bis 2026-12-25 ebenfalls
+ * geseedet - das Feature wurde an diesem Tag vollstaendig entfernt
+ * (siehe docs/DECISIONS.md: "sinnlos ... wird nie verwendet").
  */
 class DefaultReferenceDataSeeder extends Seeder
 {
@@ -42,16 +40,6 @@ class DefaultReferenceDataSeeder extends Seeder
         'Plenum',
     ];
 
-    /** @var list<string> */
-    private const METHOD_TYPES = [
-        'Energizer',
-        'Kennenlernspiel',
-        'Wissensvermittlung',
-        'Diskussion/Reflexion',
-        'Kreativmethode',
-        'Bewegungsspiel',
-    ];
-
     public function run(): void
     {
         foreach (self::PHASES as $index => $name) {
@@ -63,10 +51,6 @@ class DefaultReferenceDataSeeder extends Seeder
 
         foreach (self::SOCIAL_FORMS as $name) {
             SocialForm::query()->updateOrCreate(['name' => $name], []);
-        }
-
-        foreach (self::METHOD_TYPES as $name) {
-            MethodType::query()->updateOrCreate(['name' => $name], []);
         }
     }
 }

@@ -17,13 +17,18 @@ berücksichtigen.
 `titel`, `material`, `durchfuehrung`, `dauer_min`, `dauer_max`,
 `gruppengroesse_min`, `gruppengroesse_max`, `gruppengroesse_unbegrenzt`,
 `sozialformen`, `phase`, `workshop_reihen`, `kurzbeschreibung`,
-`methodentyp`, `durchfuehrungsort`, `schlagwoerter`. Formatversion `2`
-(M10, docs/DECISIONS.md 2026-12-21 "Metadaten-Erweiterung Methoden" -
-die vier zuletzt genannten Spalten kamen mit dieser Formatversion hinzu;
+`durchfuehrungsort`, `schlagwoerter`. Formatversion `2` (M10,
+docs/DECISIONS.md 2026-12-21 "Metadaten-Erweiterung Methoden" - die
+zuletzt genannten Spalten kamen mit dieser Formatversion hinzu;
 rückwärtskompatibel, eine mit Formatversion 1 heruntergeladene Vorlage
-bleibt importierbar, die vier neuen Felder bleiben dabei einfach leer),
-in XLSX als Infoblatt/Kommentarzelle, in CSV als auskommentierte erste
-Zeile (`# format_version=2`, beim Einlesen übersprungen).
+bleibt importierbar, die neuen Felder bleiben dabei einfach leer).
+`methodentyp` war ebenfalls Teil dieser Formatversion, wurde aber am
+2026-12-25 vollständig entfernt (siehe docs/DECISIONS.md) - die
+Formatversion bleibt dennoch bei 2 (reine Spaltenreduzierung, eine
+Importdatei mit einer "methodentyp"-Spalte bleibt importierbar, ihr
+Inhalt wird beim Einlesen einfach ignoriert). In XLSX als Infoblatt/
+Kommentarzelle, in CSV als auskommentierte erste Zeile
+(`# format_version=2`, beim Einlesen übersprungen).
 
 Mehrfachwerte (`sozialformen`, `workshop_reihen`, `schlagwoerter`) mit
 Semikolon innerhalb eines Felds. CSV: UTF-8 mit BOM, **Komma** als
@@ -31,14 +36,12 @@ Feldtrennzeichen (RFC 4180, Anführungszeichen bei Komma/Zeilenumbruch im
 Feld) - bewusst nicht Semikolon, da das sonst mit dem
 Mehrfachwerte-Trennzeichen kollidieren würde.
 
-**Die vier neuen Spalten** (M10, optionale Metadaten, keine der sechs
-fachlichen Pflichtfelder aus PROJECT_SPEC.md Abschnitt 4):
+**Die neuen Spalten** (M10, optionale Metadaten, keine der sechs
+fachlichen Pflichtfelder aus PROJECT_SPEC.md Abschnitt 4; `methodentyp`
+war ebenfalls Teil dieser Erweiterung, siehe Hinweis im Schema-Abschnitt
+oben):
 
 - `kurzbeschreibung`: Klartext ohne HTML, maximal 300 Zeichen.
-- `methodentyp`: genau ein Name aus der aktuellen, verwaltbaren
-  Methodentyp-Liste (analog zu `phase`) - unbekannter Wert ist ein
-  Fehler, keine automatische Neuanlage (anders als bei
-  `workshop_reihen`/`schlagwoerter`).
 - `durchfuehrungsort`: einer von `drinnen`/`draußen`/`beides`
   (Groß-/Kleinschreibung wird ignoriert), leer = keine Angabe.
 - `schlagwoerter`: Mehrfachwert, beliebige Namen - unbekannte Schlagwörter
@@ -50,7 +53,7 @@ fachlichen Pflichtfelder aus PROJECT_SPEC.md Abschnitt 4):
 ## Validierung
 
 - Unvollständige Angaben als Entwurf zulässig, ungültige Datentypen und
-  unbekannte Phasen/Sozialformen/Methodentypen als Fehler markieren.
+  unbekannte Phasen/Sozialformen als Fehler markieren.
 - Unbekannte Workshop-Reihen und Schlagwörter nach Anzeige in Vorschau und
   Bestätigung automatisch anlegen (Schlagwörter sogar ohne gesonderte
   Bestätigung, siehe Schema-Abschnitt oben).

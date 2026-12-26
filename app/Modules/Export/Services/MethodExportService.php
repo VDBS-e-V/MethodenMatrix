@@ -39,8 +39,9 @@ final class MethodExportService
      *     phaseIds?: list<int>,
      *     socialFormIds?: list<int>,
      *     workshopSeriesIds?: list<int>,
-     *     durationBudget?: ?int,
-     *     groupSize?: ?int,
+     *     durationBudgets?: list<int>,
+     *     groupSizeMin?: ?int,
+     *     groupSizeMax?: ?int,
      *     sort?: ?string,
      * }  $filters
      */
@@ -59,7 +60,6 @@ final class MethodExportService
             'phase' => $version->phase?->name,
             'workshop_reihen' => $version->method->workshopSeries->pluck('name')->implode(';'),
             'kurzbeschreibung' => $version->short_description,
-            'methodentyp' => $version->methodType?->name,
             'durchfuehrungsort' => MethodLabels::locationImportValue($version),
             'schlagwoerter' => $version->tags->pluck('name')->implode(';'),
             // Nur im Export (EXPORT_CONTRACT.md Abschnitt 1): filteredQuery()

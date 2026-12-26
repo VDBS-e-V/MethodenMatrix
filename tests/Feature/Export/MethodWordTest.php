@@ -5,7 +5,6 @@ namespace Tests\Feature\Export;
 use App\Modules\Methods\Models\Method;
 use App\Modules\Methods\Models\MethodVersion;
 use App\Modules\Methods\Models\Tag;
-use App\Modules\ReferenceData\Models\MethodType;
 use App\Support\Installer\InstallerLock;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\ActsAsPortalUser;
@@ -79,17 +78,16 @@ class MethodWordTest extends TestCase
     /**
      * M10 (docs/DECISIONS.md 2026-12-21): Word-Export bleibt "inhaltlich
      * deckungsgleich" zum Einzel-PDF (EXPORT_CONTRACT.md Abschnitt 3) -
-     * die vier neuen Metadatenfelder müssen daher ebenfalls enthalten sein.
+     * die verbliebenen neuen Metadatenfelder (Methodentyp am 2026-12-25
+     * wieder entfernt) müssen daher ebenfalls enthalten sein.
      */
-    public function test_published_word_export_contains_the_four_new_metadata_fields(): void
+    public function test_published_word_export_contains_the_new_metadata_fields(): void
     {
-        $methodType = MethodType::query()->create(['name' => 'Energizer']);
         $method = Method::factory()->create(['created_by' => 'sub-owner']);
         $version = MethodVersion::factory()->published()->for($method)->create([
             'created_by' => 'sub-owner',
             'updated_by' => 'sub-owner',
             'short_description' => 'Eine kurze Vorschau',
-            'method_type_id' => $methodType->id,
             'location' => 'outdoor',
         ]);
         $tag = Tag::query()->create(['name' => 'Draußen']);
@@ -108,7 +106,6 @@ class MethodWordTest extends TestCase
         @unlink($tmpFile);
 
         $this->assertStringContainsString('Eine kurze Vorschau', $documentXml);
-        $this->assertStringContainsString('Energizer', $documentXml);
         $this->assertStringContainsString('Drau', $documentXml); // "Draußen" (Export-Label)
         $this->assertStringContainsString('Schlagw', $documentXml);
     }

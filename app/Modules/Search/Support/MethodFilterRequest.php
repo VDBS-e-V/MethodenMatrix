@@ -19,10 +19,10 @@ final class MethodFilterRequest
      *     phaseIds: list<int>,
      *     socialFormIds: list<int>,
      *     workshopSeriesIds: list<int>,
-     *     methodTypeIds: list<int>,
      *     locations: list<string>,
-     *     durationBudget: ?int,
-     *     groupSize: ?int,
+     *     durationBudgets: list<int>,
+     *     groupSizeMin: ?int,
+     *     groupSizeMax: ?int,
      *     sort: ?string,
      * }
      */
@@ -33,10 +33,10 @@ final class MethodFilterRequest
             'phaseIds' => self::intList($request, 'phase_ids'),
             'socialFormIds' => self::intList($request, 'social_form_ids'),
             'workshopSeriesIds' => self::intList($request, 'workshop_series_ids'),
-            'methodTypeIds' => self::intList($request, 'method_type_ids'),
             'locations' => self::stringList($request, 'locations'),
-            'durationBudget' => $request->integer('duration_budget') ?: null,
-            'groupSize' => $request->integer('group_size') ?: null,
+            'durationBudgets' => self::intList($request, 'duration_budgets'),
+            'groupSizeMin' => $request->integer('group_size_min') ?: null,
+            'groupSizeMax' => $request->integer('group_size_max') ?: null,
             'sort' => $request->string('sort')->toString() ?: null,
         ];
     }

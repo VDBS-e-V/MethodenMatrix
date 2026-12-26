@@ -2,9 +2,8 @@ import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import SearchField from '@/Components/Forms/SearchField';
-import Input from '@/Components/Forms/Input';
 import Select from '@/Components/Forms/Select';
-import CheckboxGroup from '@/Components/Forms/CheckboxGroup';
+import MultiSelect from '@/Components/Forms/MultiSelect';
 import Button from '@/Components/Forms/Button';
 import Teaser from '@/Components/Teaser';
 import EmptyState from '@/Components/EmptyState';
@@ -24,10 +23,6 @@ function groupSizeLabel(result) {
     return `${result.groupSizeMin}–${result.groupSizeMax} Personen`;
 }
 
-function toggleId(list, id) {
-    return list.includes(id) ? list.filter((item) => item !== id) : [...list, id];
-}
-
 /**
  * F-02 Suche (M05, PROJECT_SPEC.md Abschnitt 3). Filter werden erst beim
  * Klick auf "Anwenden" angewendet (O12, als kleine Entscheidung
@@ -37,17 +32,19 @@ function toggleId(list, id) {
  * gespeichert (`preferredView`).
  */
 export default function SearchIndex({
-    filters, results, total, durationBudgets, phases, socialForms, workshopSeries, methodTypes, locationOptions, preferredView,
+    filters, results, total, durationBudgets, groupSizeRanges, phases, socialForms, workshopSeries, locationOptions, preferredView,
 }) {
     const [form, setForm] = useState({
         q: filters.query || '',
         phaseIds: filters.phaseIds || [],
         socialFormIds: filters.socialFormIds || [],
         workshopSeriesIds: filters.workshopSeriesIds || [],
-        methodTypeIds: filters.methodTypeIds || [],
         locations: filters.locations || [],
-        durationBudget: filters.durationBudget || '',
-        groupSize: filters.groupSize || '',
+        durationBudgets: filters.durationBudgets || [],
+        // Spanne wird über ihre Untergrenze referenziert (je Spanne
+        // eindeutig, siehe groupSizeRanges) - die zugehörige Obergrenze
+        // wird beim Absenden aus groupSizeRanges nachgeschlagen.
+        groupSizeMin: filters.groupSizeMin != null ? String(filters.groupSizeMin) : '',
         sort: filters.sort || '',
     });
     const [view, setView] = useState(preferredView);
@@ -58,11 +55,16 @@ export default function SearchIndex({
         || form.phaseIds.length > 0
         || form.socialFormIds.length > 0
         || form.workshopSeriesIds.length > 0
-        || form.methodTypeIds.length > 0
         || form.locations.length > 0
-        || form.durationBudget
-        || form.groupSize,
+        || form.durationBudgets.length > 0
+        || form.groupSizeMin,
     );
+
+    // Die Spanne selbst (Unter-/Obergrenze) wird nur über ihre
+    // Untergrenze im Formularstatus gehalten (einzelner Select-Wert) und
+    // hier anhand von groupSizeRanges nachgeschlagen - max ist bei der
+    // letzten, nach oben offenen Spanne null ("ab X Personen").
+    const selectedGroupSizeRange = groupSizeRanges.find((range) => String(range.min) === form.groupSizeMin);
 
     function apply(event) {
         event?.preventDefault();
@@ -72,10 +74,10 @@ export default function SearchIndex({
             phase_ids: form.phaseIds,
             social_form_ids: form.socialFormIds,
             workshop_series_ids: form.workshopSeriesIds,
-            method_type_ids: form.methodTypeIds,
             locations: form.locations,
-            duration_budget: form.durationBudget || undefined,
-            group_size: form.groupSize || undefined,
+            duration_budgets: form.durationBudgets,
+            group_size_min: selectedGroupSizeRange?.min,
+            group_size_max: selectedGroupSizeRange?.max ?? undefined,
             sort: form.sort || undefined,
         }, { preserveState: true, replace: true });
     }
@@ -91,10 +93,12 @@ export default function SearchIndex({
         form.phaseIds.forEach((id) => params.append('phase_ids[]', id));
         form.socialFormIds.forEach((id) => params.append('social_form_ids[]', id));
         form.workshopSeriesIds.forEach((id) => params.append('workshop_series_ids[]', id));
-        form.methodTypeIds.forEach((id) => params.append('method_type_ids[]', id));
         form.locations.forEach((location) => params.append('locations[]', location));
-        if (form.durationBudget) params.set('duration_budget', form.durationBudget);
-        if (form.groupSize) params.set('group_size', form.groupSize);
+        form.durationBudgets.forEach((budget) => params.append('duration_budgets[]', budget));
+        if (selectedGroupSizeRange) {
+            params.set('group_size_min', selectedGroupSizeRange.min);
+            if (selectedGroupSizeRange.max !== null) params.set('group_size_max', selectedGroupSizeRange.max);
+        }
         if (form.sort) params.set('sort', form.sort);
 
         return `/export/methoden?${params.toString()}`;
@@ -106,11 +110,65 @@ export default function SearchIndex({
     // ins Leere läuft.
     function resetFilters() {
         setForm({
-            q: '', phaseIds: [], socialFormIds: [], workshopSeriesIds: [], methodTypeIds: [], locations: [],
-            durationBudget: '', groupSize: '', sort: '',
+            q: '', phaseIds: [], socialFormIds: [], workshopSeriesIds: [], locations: [],
+            durationBudgets: [], groupSizeMin: '', sort: '',
         });
         router.get('/suche', {}, { preserveState: true, replace: true });
     }
+
+    // Durchführungsort bleibt Mehrfachauswahl (unverändert whereIn auf
+    // dem Server) - nur als Knopfreihe statt Dropdown dargestellt
+    // (Rückmeldung 2026-12-25: "wie Zeit unten einfügen, da ja nur drei
+    // zur Auswahl"), analog zum Zeitbudget-Muster direkt darunter.
+    function toggleLocation(value) {
+        setForm({
+            ...form,
+            locations: form.locations.includes(value)
+                ? form.locations.filter((item) => item !== value)
+                : [...form.locations, value],
+        });
+    }
+
+    // Zeitbudget erlaubt jetzt ebenfalls Mehrfachauswahl (Rückmeldung
+    // 2026-12-25: "hier auch die Mehrfachauswahl ermöglichen, aber im
+    // gleich Design wie jetzt" - gemeint ist dasselbe Knopfreihen-Muster
+    // wie bei Durchführungsort), ODER-verknüpft auf dem Server.
+    function toggleDurationBudget(budget) {
+        setForm({
+            ...form,
+            durationBudgets: form.durationBudgets.includes(budget)
+                ? form.durationBudgets.filter((item) => item !== budget)
+                : [...form.durationBudgets, budget],
+        });
+    }
+
+    // Lesbare Kurzfassung der aktiven Filter als Badges, wenn der
+    // Filterbereich eingeklappt ist (Rückmeldung 2026-12-25) - beim
+    // Aufklappen wieder ausgeblendet, da die Auswahl dann direkt an den
+    // Feldern selbst sichtbar ist.
+    const activeFilterBadges = [
+        form.phaseIds.length > 0 && {
+            key: 'phase',
+            label: `Phase: ${phases.filter((phase) => form.phaseIds.includes(phase.id)).map((phase) => phase.name).join(', ')}`,
+        },
+        form.socialFormIds.length > 0 && {
+            key: 'social-form',
+            label: `Sozialform: ${socialForms.filter((socialForm) => form.socialFormIds.includes(socialForm.id)).map((socialForm) => socialForm.name).join(', ')}`,
+        },
+        form.workshopSeriesIds.length > 0 && {
+            key: 'workshop-series',
+            label: `Workshop-Reihe: ${workshopSeries.filter((series) => form.workshopSeriesIds.includes(series.id)).map((series) => series.name).join(', ')}`,
+        },
+        form.locations.length > 0 && {
+            key: 'location',
+            label: `Durchführungsort: ${locationOptions.filter((option) => form.locations.includes(option.value)).map((option) => option.label).join(', ')}`,
+        },
+        form.durationBudgets.length > 0 && {
+            key: 'duration',
+            label: `Zeitbudget: ${form.durationBudgets.slice().sort((a, b) => a - b).map((budget) => `${budget} Min.`).join(', ')}`,
+        },
+        selectedGroupSizeRange && { key: 'group-size', label: `Gruppengröße: ${selectedGroupSizeRange.label}` },
+    ].filter(Boolean);
 
     function switchView(nextView) {
         setView(nextView);
@@ -134,92 +192,96 @@ export default function SearchIndex({
                     placeholder="Suchbegriff (Titel, Material, Durchführung)"
                 />
 
-                <div className="mt-3 flex items-center justify-between">
+                <div className="mt-3 flex flex-wrap items-center gap-3">
                     <Button variant="text" size="s" onClick={() => setShowFilters(!showFilters)}>
                         <span className="inline-flex items-center gap-2">
                             <IconSlidersHorizontal width={16} height={16} />
                             {showFilters ? 'Filter ausblenden' : 'Erweiterte Suche / Filter'}
                         </span>
                     </Button>
+
+                    {!showFilters && activeFilterBadges.length > 0 && (
+                        <div className="flex flex-wrap gap-2">
+                            {activeFilterBadges.map((badge) => (
+                                <span key={badge.key} className="vdbs-badge">{badge.label}</span>
+                            ))}
+                        </div>
+                    )}
                 </div>
 
                 {showFilters && (
                     <div className="vdbs-card mt-4">
-                        <div className="vdbs-card__body grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                            <CheckboxGroup
-                                name="filter-phase"
-                                legend="Phase"
-                                options={phases.map((phase) => ({ value: phase.id, label: phase.name }))}
-                                selected={form.phaseIds}
-                                onToggle={(id) => setForm({ ...form, phaseIds: toggleId(form.phaseIds, id) })}
-                            />
+                        <div className="vdbs-card__body">
+                            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                                <MultiSelect
+                                    name="filter-phase"
+                                    legend="Phase"
+                                    options={phases.map((phase) => ({ value: phase.id, label: phase.name }))}
+                                    selected={form.phaseIds}
+                                    onChange={(phaseIds) => setForm({ ...form, phaseIds })}
+                                />
 
-                            <CheckboxGroup
-                                name="filter-social-form"
-                                legend="Sozialform"
-                                options={socialForms.map((socialForm) => ({ value: socialForm.id, label: socialForm.name }))}
-                                selected={form.socialFormIds}
-                                onToggle={(id) => setForm({ ...form, socialFormIds: toggleId(form.socialFormIds, id) })}
-                            />
+                                <MultiSelect
+                                    name="filter-social-form"
+                                    legend="Sozialform"
+                                    options={socialForms.map((socialForm) => ({ value: socialForm.id, label: socialForm.name }))}
+                                    selected={form.socialFormIds}
+                                    onChange={(socialFormIds) => setForm({ ...form, socialFormIds })}
+                                />
 
-                            <CheckboxGroup
-                                name="filter-workshop-series"
-                                legend="Workshop-Reihe"
-                                options={workshopSeries.map((series) => ({ value: series.id, label: series.name }))}
-                                selected={form.workshopSeriesIds}
-                                onToggle={(id) => setForm({ ...form, workshopSeriesIds: toggleId(form.workshopSeriesIds, id) })}
-                            />
+                                <MultiSelect
+                                    name="filter-workshop-series"
+                                    legend="Workshop-Reihe"
+                                    options={workshopSeries.map((series) => ({ value: series.id, label: series.name }))}
+                                    selected={form.workshopSeriesIds}
+                                    onChange={(workshopSeriesIds) => setForm({ ...form, workshopSeriesIds })}
+                                />
 
-                            <CheckboxGroup
-                                name="filter-method-type"
-                                legend="Methodentyp"
-                                options={methodTypes.map((methodType) => ({ value: methodType.id, label: methodType.name }))}
-                                selected={form.methodTypeIds}
-                                onToggle={(id) => setForm({ ...form, methodTypeIds: toggleId(form.methodTypeIds, id) })}
-                            />
+                                <Select
+                                    name="group_size_min"
+                                    id="field-filter-group-size"
+                                    label="Gruppengröße"
+                                    placeholder="Bitte wählen"
+                                    options={groupSizeRanges.map((range) => ({ value: String(range.min), label: range.label }))}
+                                    value={form.groupSizeMin}
+                                    onChange={(event) => setForm({ ...form, groupSizeMin: event.target.value })}
+                                />
+                            </div>
 
-                            <CheckboxGroup
-                                name="filter-location"
-                                legend="Durchführungsort"
-                                options={locationOptions}
-                                selected={form.locations}
-                                onToggle={(value) => setForm({ ...form, locations: toggleId(form.locations, value) })}
-                            />
+                            <div className="mt-6 border-t border-gray-200 pt-6">
+                                <p className="vdbs-fieldset__legend">Durchführungsort</p>
+                                <div className="vdbs-btn-group">
+                                    {locationOptions.map((option) => (
+                                        <Button
+                                            key={option.value}
+                                            variant={form.locations.includes(option.value) ? 'primary' : 'secondary'}
+                                            size="s"
+                                            onClick={() => toggleLocation(option.value)}
+                                        >
+                                            {option.label}
+                                        </Button>
+                                    ))}
+                                </div>
+                            </div>
 
-                            <div>
+                            <div className="mt-6">
                                 <p className="vdbs-fieldset__legend">Zeitbudget</p>
-                                <div className="vdbs-btn-group mt-2">
-                                    <Button
-                                        variant={form.durationBudget === '' ? 'primary' : 'secondary'}
-                                        size="s"
-                                        onClick={() => setForm({ ...form, durationBudget: '' })}
-                                    >
-                                        egal
-                                    </Button>
+                                <div className="vdbs-btn-group">
                                     {durationBudgets.map((budget) => (
                                         <Button
                                             key={budget}
-                                            variant={form.durationBudget === budget ? 'primary' : 'secondary'}
+                                            variant={form.durationBudgets.includes(budget) ? 'primary' : 'secondary'}
                                             size="s"
-                                            onClick={() => setForm({ ...form, durationBudget: budget })}
+                                            onClick={() => toggleDurationBudget(budget)}
                                         >
                                             {budget} Min.
                                         </Button>
                                     ))}
                                 </div>
+                            </div>
 
-                                <div className="mt-4">
-                                    <Input
-                                        name="group_size"
-                                        id="field-filter-group-size"
-                                        label="Gruppengröße"
-                                        type="number"
-                                        min="1"
-                                        value={form.groupSize}
-                                        onChange={(event) => setForm({ ...form, groupSize: event.target.value })}
-                                        placeholder="Personenzahl"
-                                    />
-                                </div>
+                            <div className="mt-6 flex justify-end border-t border-gray-200 pt-6">
+                                <Button type="submit" variant="primary" size="s">Anwenden</Button>
                             </div>
                         </div>
                     </div>
@@ -298,7 +360,7 @@ export default function SearchIndex({
                         >
                             {result.timeWarning && (
                                 <p className="text-xs font-medium text-warning-text">
-                                    Höchstdauer liegt über dem gewählten Zeitbudget.
+                                    Höchstdauer passt zu keinem der gewählten Zeitbudgets.
                                 </p>
                             )}
                         </Teaser>

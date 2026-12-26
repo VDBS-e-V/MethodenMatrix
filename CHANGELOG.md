@@ -52,14 +52,16 @@ eigene Version getaggt (Status laut docs/PROGRESS.md in Klammern).
   Button-Rolle `activating`, H1 jetzt in der Markenfarbe Lila, Druckstile
   (`@media print`) nach Kap. 12 der Vorgabe, Gruppenfarben vereinheitlicht
   auf Lila.
-- Vier neue, optionale Metadatenfelder zu Methoden (M10, 2026-12-21,
+- Drei neue, optionale Metadatenfelder zu Methoden (M10, 2026-12-21,
   *implementiert*): Kurzbeschreibung (ersetzt als Vorschau-Teaser in der
   Suche den bisherigen reinen Durchführungs-Textausriss, sofern gesetzt),
-  Methodentyp (neue, zentral verwaltbare, aber optionale Referenzliste),
   Durchführungsort (drinnen/draußen/beides) und Schlagwörter (frei
   vergeben, automatisch angelegt, ohne eigene Verwaltungsoberfläche).
   Neue Filter in der Suche, Ergänzung in PDF-/Word-Einzelexport sowie im
-  Import-/Export-Schema (Formatversion 2, rückwärtskompatibel).
+  Import-/Export-Schema (Formatversion 2, rückwärtskompatibel). Ein
+  viertes Feld, Methodentyp, war Teil derselben Erweiterung, wurde aber
+  vor jeder Veröffentlichung am 2026-12-25 wieder vollständig entfernt
+  (siehe docs/DECISIONS.md) - daher hier nicht mehr aufgeführt.
 - Import-Historie/Protokoll (M09 Baustein 6, 2026-12-21, *getestet*):
   neue, schreibgeschützte Übersicht `/import/historie` mit einer Zeile
   je bestätigtem Importlauf (importierende Person, Datei, Zeilen-/

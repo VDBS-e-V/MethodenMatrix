@@ -35,13 +35,6 @@ Route::middleware(['web', RequiresPortalSession::class])->group(function () {
     Route::patch('/referenzdaten/sozialformen/{socialForm}', [ReferenceDataController::class, 'updateSocialForm'])->name('reference-data.social-forms.update');
     Route::delete('/referenzdaten/sozialformen/{socialForm}', [ReferenceDataController::class, 'destroySocialForm'])->name('reference-data.social-forms.destroy');
 
-    // F-09 Methodentyp (M10): verwaltbare, aber optionale Liste (siehe
-    // MethodType-Docblock) - gleiches Muster wie Sozialformen, keine
-    // eigene Reihenfolge.
-    Route::post('/referenzdaten/methodentypen', [ReferenceDataController::class, 'storeMethodType'])->name('reference-data.method-types.store');
-    Route::patch('/referenzdaten/methodentypen/{methodType}', [ReferenceDataController::class, 'updateMethodType'])->name('reference-data.method-types.update');
-    Route::delete('/referenzdaten/methodentypen/{methodType}', [ReferenceDataController::class, 'destroyMethodType'])->name('reference-data.method-types.destroy');
-
     // Die frühere Ansichtsseite (`GET /meine-phasenreihenfolge`) ist seit
     // der Einführung der Nutzereinstellungen Teil von
     // UserSettingsController::edit() (`/nutzereinstellungen`); diese

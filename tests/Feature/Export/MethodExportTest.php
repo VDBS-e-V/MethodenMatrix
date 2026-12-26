@@ -5,7 +5,6 @@ namespace Tests\Feature\Export;
 use App\Modules\Methods\Models\Method;
 use App\Modules\Methods\Models\MethodVersion;
 use App\Modules\Methods\Models\Tag;
-use App\Modules\ReferenceData\Models\MethodType;
 use App\Modules\ReferenceData\Models\Phase;
 use App\Modules\ReferenceData\Models\SocialForm;
 use App\Support\Installer\InstallerLock;
@@ -90,7 +89,7 @@ class MethodExportTest extends TestCase
         $this->assertStringStartsWith("\u{FEFF}", $content);
         $this->assertStringContainsString(
             'titel,material,durchfuehrung,dauer_min,dauer_max,gruppengroesse_min,gruppengroesse_max,'
-            .'gruppengroesse_unbegrenzt,sozialformen,phase,workshop_reihen,kurzbeschreibung,methodentyp,'
+            .'gruppengroesse_unbegrenzt,sozialformen,phase,workshop_reihen,kurzbeschreibung,'
             .'durchfuehrungsort,schlagwoerter,status,zuletzt_geaendert',
             $content
         );
@@ -101,20 +100,18 @@ class MethodExportTest extends TestCase
     }
 
     /**
-     * M10 (docs/DECISIONS.md 2026-12-21): die vier neuen Spalten werden
-     * mit den rückimportierbaren Rohwerten exportiert (z. B.
-     * `durchfuehrungsort` als "drinnen", nicht als Anzeigelabel "Drinnen"),
-     * damit der Export symmetrisch zum Import bleibt
-     * (EXPORT_CONTRACT.md).
+     * M10 (docs/DECISIONS.md 2026-12-21): die verbliebenen drei neuen
+     * Spalten (Methodentyp am 2026-12-25 wieder entfernt) werden mit den
+     * rückimportierbaren Rohwerten exportiert (z. B. `durchfuehrungsort`
+     * als "drinnen", nicht als Anzeigelabel "Drinnen"), damit der Export
+     * symmetrisch zum Import bleibt (EXPORT_CONTRACT.md).
      */
-    public function test_csv_export_contains_the_four_new_metadata_columns(): void
+    public function test_csv_export_contains_the_new_metadata_columns(): void
     {
-        $methodType = MethodType::query()->create(['name' => 'Energizer']);
         $method = Method::factory()->create();
         $version = MethodVersion::factory()->published()->for($method)->create([
             'title' => 'Beispielmethode',
             'short_description' => 'Kurze Vorschau',
-            'method_type_id' => $methodType->id,
             'location' => 'indoor',
         ]);
         $tag = Tag::query()->create(['name' => 'Draußen']);
@@ -125,7 +122,6 @@ class MethodExportTest extends TestCase
         $content = $this->get('/export/methoden?format=csv')->getContent();
 
         $this->assertStringContainsString('Kurze Vorschau', $content);
-        $this->assertStringContainsString('Energizer', $content);
         $this->assertStringContainsString('drinnen', $content);
         $this->assertStringContainsString('Draußen', $content);
     }

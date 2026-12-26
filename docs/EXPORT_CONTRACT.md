@@ -33,10 +33,11 @@ wählbar durch die exportierende Person.
 `titel`, `material`, `durchfuehrung`, `dauer_min`, `dauer_max`,
 `gruppengroesse_min`, `gruppengroesse_max`, `gruppengroesse_unbegrenzt`,
 `sozialformen`, `phase`, `workshop_reihen`, `kurzbeschreibung`,
-`methodentyp`, `durchfuehrungsort`, `schlagwoerter`. Formatversion `2`
-(M10, docs/DECISIONS.md 2026-12-21, siehe IMPORT_CONTRACT.md für die vier
-neuen Spalten), gleiche Konvention wie beim Import
-(Infoblatt/Kommentarzelle in XLSX, auskommentierte erste Zeile in CSV).
+`durchfuehrungsort`, `schlagwoerter`. Formatversion `2` (M10,
+docs/DECISIONS.md 2026-12-21, siehe IMPORT_CONTRACT.md für die neuen
+Spalten sowie die am 2026-12-25 wieder entfernte Spalte `methodentyp`),
+gleiche Konvention wie beim Import (Infoblatt/Kommentarzelle in XLSX,
+auskommentierte erste Zeile in CSV).
 CSV: UTF-8 mit BOM, Komma als Feldtrennzeichen, Mehrfachwerte mit
 Semikolon (siehe IMPORT_CONTRACT.md).
 
@@ -47,11 +48,13 @@ informativ und beim Reimport ignoriert): `status` (`Entwurf` /
 Vier der in PROJECT_SPEC.md Abschnitt 18 ("Langfristige Erweiterungen")
 genannten Felder (Kurzbeschreibung, Methodentyp, Durchführungsort,
 Schlagwörter) wurden per separater, ausdrücklicher Entscheidung des
-Projektverantwortlichen vorgezogen und sind seit Formatversion 2 (M10,
-docs/DECISIONS.md 2026-12-21) Teil dieses Schemas (siehe oben). **Keine**
-weiteren, noch nicht eingeführten Abschnitt-18-Felder vorwegnehmen (Autor/
-Quelle, Lizenz, Schwierigkeitsgrad, ...) - erst nach eigener, separater
-Entscheidung zur Einführung.
+Projektverantwortlichen vorgezogen und waren seit Formatversion 2 (M10,
+docs/DECISIONS.md 2026-12-21) Teil dieses Schemas; Methodentyp wurde am
+2026-12-25 auf ausdrücklichen Wunsch wieder vollständig entfernt (siehe
+docs/DECISIONS.md), die übrigen drei bleiben bestehen (siehe oben).
+**Keine** weiteren, noch nicht eingeführten Abschnitt-18-Felder
+vorwegnehmen (Autor/Quelle, Lizenz, Schwierigkeitsgrad, ...) - erst nach
+eigener, separater Entscheidung zur Einführung.
 
 HTML-Felder (`material`, `durchfuehrung`) werden als bereinigtes HTML
 (gleiche Allowlist wie Editor/Import) in die Zelle geschrieben, nicht als
@@ -74,12 +77,48 @@ im Ergebnis vermerkt statt den gesamten Sammel-PDF-Vorgang abzubrechen
 
 Einzelmethode als `.docx`, inhaltlich deckungsgleich zum Einzel-PDF
 (F-06): alle MVP-Felder, Phase und (seit M10) die optionalen Metadaten
-Kurzbeschreibung/Methodentyp/Durchführungsort/Schlagwörter, keine
-Workshop-Reihen, Bilder/Tabellen/Formatierungen übernehmen, Entwurf
-deutlich markiert. **Kein**
+Kurzbeschreibung/Durchführungsort/Schlagwörter, keine Workshop-Reihen,
+Bilder/Tabellen/Formatierungen übernehmen, Entwurf deutlich markiert.
+**Kein**
 QR-Code (ergibt in einem bearbeitbaren Format keinen Sinn) und **kein**
 automatisches Einbetten von PDF-Anhängen als Seiten (anders als beim
 PDF-Export) - Anhänge bleiben separat herunterladbar.
+
+**Word-Platzhalter-Vorlage** (2026-12-26, auf ausdrücklichen Wunsch des
+Projektverantwortlichen ergänzt, siehe docs/DECISIONS.md): Alternativ zum
+vorstehenden, fest aufgebauten Layout kann die Verwaltung unter
+`/verwaltung` eine einzelne, global gültige .docx-Datei mit Platzhaltern
+hinterlegen (ersetzt bei erneutem Upload die vorherige, kein Verlauf -
+gleiches Prinzip wie die PDF-Deckblatt-Vorlage in Abschnitt 4). Ist eine
+solche Vorlage hinterlegt, bestimmt **ausschließlich** sie Layout und
+Positionierung des Word-Exports; ohne hinterlegte Vorlage gilt weiterhin
+das oben beschriebene Layout. Verfügbare Platzhalter: `${titel}`,
+`${kurzbeschreibung}`, `${phase}`, `${dauer}`, `${gruppengroesse}`,
+`${sozialformen}`, `${durchfuehrungsort}`, `${schlagwoerter}`,
+`${material}`, `${durchfuehrung}`, `${entwurfshinweis}` (siehe
+Management/Index.jsx für die Dokumentation in der Verwaltungsoberfläche
+selbst). Jeder Platzhalter darf mehrfach, einmal oder gar nicht in der
+Vorlage vorkommen. **Bewusste Einschränkung:** `material`/`durchfuehrung`
+werden dabei auf reinen Text reduziert (Absatz-/Listenumbrüche bleiben
+als Zeilenumbrüche erhalten, Formatierung wie fett/Listen/Links geht
+verloren) - anders als im oben beschriebenen Standardlayout, das über
+`Html::addHtml()` echtes Rich Text überträgt.
+
+Nachtrag (2026-12-26, auf ausdrücklichen Wunsch des
+Projektverantwortlichen ergänzt): In der Verwaltungsoberfläche steht
+zusätzlich eine generierte Beispielvorlage zum Download bereit
+(`MethodWordTemplateService::buildSample()`, Route
+`word-template.sample`) - alle Platzhalter bereits in einem sinnvollen
+Beispiel-Layout, sodass sie nicht von Hand abgetippt werden müssen.
+Grund: Word-Autokorrektur bzw. ein Formatwechsel mitten im Tippen kann
+einen Platzhalter unbemerkt auf mehrere XML-Textläufe aufteilen - die
+`TemplateProcessor`-Ersetzung arbeitet auf dem rohen XML und erkennt den
+so aufgeteilten Platzhalter dann nicht mehr (er bleibt unverändert im
+Export stehen, kein Fehler, aber auch keine Ersetzung). Beim Kopieren aus
+der Beispielvorlage oder der Platzhalter-Liste in der
+Verwaltungsoberfläche tritt das nicht auf. Die Verwaltungsoberfläche
+weist auf dieses Risiko sowie auf einen empfohlenen Test-Export nach dem
+Hochladen hin.
 
 ## 4. PDF-Deckblatt-Vorlage
 

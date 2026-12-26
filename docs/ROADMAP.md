@@ -223,6 +223,14 @@ persönliche Freigabe vor Merge.
 
 ## M10 – Metadaten-Erweiterung Methoden (vorgezogen, siehe docs/DECISIONS.md 2026-12-21)
 
+**Nachtrag 2026-12-25:** Methodentyp (Feld, Referenzliste `method_types`,
+Verwaltungsseite, Suchfilter, Import-/Export-Spalte) wurde auf
+ausdrücklichen Wunsch des Projektverantwortlichen vollständig wieder
+entfernt (siehe docs/DECISIONS.md) - die übrigen drei hier beschriebenen
+Felder (Kurzbeschreibung, Durchführungsort, Schlagwörter) bleiben
+bestehen. Die Beschreibung unten ist der ursprüngliche, historische
+Umsetzungsstand.
+
 Auf ausdrückliche Beauftragung des Projektverantwortlichen vier der in
 PROJECT_SPEC.md Abschnitt 18 ("Langfristige Erweiterungen") gelisteten
 Zusatzfelder vorgezogen: Kurzbeschreibung, Methodentyp, Durchführungsort,

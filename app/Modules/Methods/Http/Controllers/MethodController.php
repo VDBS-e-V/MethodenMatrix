@@ -14,7 +14,6 @@ use App\Modules\Methods\Models\Tag;
 use App\Modules\Methods\Services\MethodLifecycleService;
 use App\Modules\Methods\Services\MethodLockService;
 use App\Modules\Methods\Support\InteractsWithDraftOwnership;
-use App\Modules\ReferenceData\Models\MethodType;
 use App\Modules\ReferenceData\Models\Phase;
 use App\Modules\ReferenceData\Models\SocialForm;
 use Illuminate\Http\JsonResponse;
@@ -101,7 +100,7 @@ class MethodController extends Controller
 
     public function show(Request $request, Method $method): Response
     {
-        $method->loadMissing('published.phase', 'published.socialForms', 'published.attachments', 'published.methodType', 'published.tags');
+        $method->loadMissing('published.phase', 'published.socialForms', 'published.attachments', 'published.tags');
 
         if ($method->published === null) {
             abort(404);
@@ -131,7 +130,6 @@ class MethodController extends Controller
             'method' => $this->presentVersion($draft, $method, lockToken: $lock['token']),
             'phases' => Phase::orderBy('sort_order')->get(['id', 'name']),
             'socialForms' => SocialForm::orderBy('name')->get(['id', 'name']),
-            'methodTypes' => MethodType::orderBy('name')->get(['id', 'name']),
             'allTagNames' => Tag::orderBy('name')->pluck('name'),
             'history' => $method->historicalVersions()->get()->filter->isAccessible()->values()->map(fn (MethodVersion $v) => [
                 'id' => $v->id,
@@ -163,7 +161,6 @@ class MethodController extends Controller
             'group_size_max' => ['nullable', 'integer', 'min:1'],
             'group_size_no_max' => ['nullable', 'boolean'],
             'phase_id' => ['nullable', 'integer', 'exists:phases,id'],
-            'method_type_id' => ['nullable', 'integer', 'exists:method_types,id'],
             'location' => ['nullable', 'string', Rule::in(MethodVersion::LOCATIONS)],
             'social_form_ids' => ['nullable', 'array'],
             'social_form_ids.*' => ['integer', 'exists:social_forms,id'],
@@ -365,8 +362,6 @@ class MethodController extends Controller
             'groupSizeNoMax' => $version->group_size_no_max,
             'phaseId' => $version->phase_id,
             'phase' => $version->phase?->name,
-            'methodTypeId' => $version->method_type_id,
-            'methodType' => $version->methodType?->name,
             'location' => $version->location,
             'socialFormIds' => $version->socialForms()->pluck('social_forms.id'),
             'socialFormNames' => $version->socialForms()->pluck('social_forms.name'),

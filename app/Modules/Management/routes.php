@@ -22,4 +22,7 @@ Route::middleware(['web', RequiresPortalSession::class])->name('management.')->g
     Route::put('/verwaltung/anhang-groessenlimit', [ManagementController::class, 'updateAttachmentSettings'])->name('attachment-settings.update');
     Route::post('/verwaltung/pdf-vorlage', [ManagementController::class, 'uploadPdfTemplate'])->name('pdf-template.upload');
     Route::delete('/verwaltung/pdf-vorlage', [ManagementController::class, 'deletePdfTemplate'])->name('pdf-template.delete');
+    Route::post('/verwaltung/word-vorlage', [ManagementController::class, 'uploadWordTemplate'])->name('word-template.upload');
+    Route::delete('/verwaltung/word-vorlage', [ManagementController::class, 'deleteWordTemplate'])->name('word-template.delete');
+    Route::get('/verwaltung/word-vorlage/beispiel', [ManagementController::class, 'downloadWordTemplateSample'])->name('word-template.sample');
 });

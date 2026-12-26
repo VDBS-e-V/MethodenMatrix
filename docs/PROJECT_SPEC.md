@@ -90,11 +90,14 @@ sichtbaren Versionsnummern.**
 
 **Zusätzliche optionale Metadaten (M10, vorgezogen aus Abschnitt 18, siehe
 docs/DECISIONS.md 2026-12-21):** Kurzbeschreibung (Klartext, max. 300
-Zeichen, erscheint als Vorschau in der Suche), Methodentyp (optional,
-genau einer aus verwaltbarer Liste, analog Phase), Durchführungsort
+Zeichen, erscheint als Vorschau in der Suche), Durchführungsort
 (optional, drinnen/draußen/beides), Schlagwörter (optional, beliebig
 viele, frei vergeben, bei Bedarf automatisch angelegt). Keines dieser
-vier Felder ist Teil der sechs fachlichen Pflichtfelder oben.
+Felder ist Teil der sechs fachlichen Pflichtfelder oben. Ein viertes
+Feld, Methodentyp (optional, genau einer aus verwaltbarer Liste, analog
+Phase), war ebenfalls Teil dieser Erweiterung, wurde aber am 2026-12-25
+auf ausdrücklichen Wunsch des Projektverantwortlichen vollständig
+entfernt (siehe docs/DECISIONS.md).
 
 ## 5. F-04 Erfassen und Bearbeiten
 
@@ -357,9 +360,12 @@ Meilensteinen in [ROADMAP.md](ROADMAP.md).
 
 ## 18. Langfristige Erweiterungen (nicht im MVP)
 
-Zusätzliche Metadaten: Kurzbeschreibung, Methodentyp, Durchführungsort und
-Schlagwörter wurden per M10 vorgezogen und sind in Abschnitt 4 beschrieben
-(siehe docs/DECISIONS.md 2026-12-21) - weiterhin offen: ausführliche
+Zusätzliche Metadaten: Kurzbeschreibung, Durchführungsort und
+Schlagwörter wurden per M10 vorgezogen und sind in Abschnitt 4
+beschrieben (siehe docs/DECISIONS.md 2026-12-21). Methodentyp war
+ebenfalls Teil dieser Vorziehung, wurde aber am 2026-12-25 wieder
+vollständig entfernt (siehe docs/DECISIONS.md) - weiterhin offen:
+ausführliche
 Beschreibung soweit ergänzend zur Durchführung, Lernziele, Altersgruppe,
 Vorbereitung, Reflexionsfragen, Varianten, besondere Hinweise,
 Autor/Quelle, Lizenz/Nutzungsrechte, Schwierigkeitsgrad, Barrierefreiheit,

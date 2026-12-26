@@ -4,7 +4,6 @@ namespace Tests\Feature\ReferenceData;
 
 use App\Modules\Methods\Models\Method;
 use App\Modules\Methods\Models\MethodVersion;
-use App\Modules\ReferenceData\Models\MethodType;
 use App\Modules\ReferenceData\Models\Phase;
 use App\Modules\ReferenceData\Models\SocialForm;
 use App\Support\Installer\InstallerLock;
@@ -192,73 +191,5 @@ class ReferenceDataManagementTest extends TestCase
         $this->delete("/referenzdaten/sozialformen/{$socialForm->id}")->assertSessionHasNoErrors();
 
         $this->assertDatabaseMissing('social_forms', ['id' => $socialForm->id]);
-    }
-
-    /**
-     * M10 (docs/DECISIONS.md 2026-12-21): Methodentyp ist - anders als
-     * Phase/Sozialform - ein optionales Feld, wird aber ansonsten identisch
-     * zentral verwaltet (gleiche Rollen, gleicher Löschschutz).
-     */
-    public function test_team_role_cannot_create_method_type(): void
-    {
-        $this->loginAsPortalUser('sub-team', ['team']);
-
-        $this->post('/referenzdaten/methodentypen', ['name' => 'Energizer'])->assertForbidden();
-        $this->assertDatabaseMissing('method_types', ['name' => 'Energizer']);
-    }
-
-    public function test_administration_can_create_method_type(): void
-    {
-        $this->loginAsPortalUser('sub-admin', ['administration']);
-
-        $this->post('/referenzdaten/methodentypen', ['name' => 'Energizer'])->assertSessionHasNoErrors();
-
-        $this->assertDatabaseHas('method_types', ['name' => 'Energizer']);
-    }
-
-    public function test_duplicate_method_type_name_is_rejected(): void
-    {
-        MethodType::query()->create(['name' => 'Energizer']);
-
-        $this->loginAsPortalUser('sub-admin', ['administration']);
-
-        $this->post('/referenzdaten/methodentypen', ['name' => 'Energizer'])
-            ->assertSessionHasErrors('name');
-    }
-
-    public function test_renaming_method_type_succeeds(): void
-    {
-        $methodType = MethodType::query()->create(['name' => 'Alt']);
-
-        $this->loginAsPortalUser('sub-admin', ['administration']);
-
-        $this->patch("/referenzdaten/methodentypen/{$methodType->id}", ['name' => 'Neu'])
-            ->assertSessionHasNoErrors();
-
-        $this->assertSame('Neu', $methodType->fresh()->name);
-    }
-
-    public function test_deleting_method_type_referenced_by_a_method_version_is_rejected(): void
-    {
-        $methodType = MethodType::query()->create(['name' => 'Energizer']);
-        $method = Method::factory()->create();
-        MethodVersion::factory()->for($method)->create(['method_type_id' => $methodType->id]);
-
-        $this->loginAsPortalUser('sub-admin', ['administration']);
-
-        $this->delete("/referenzdaten/methodentypen/{$methodType->id}")->assertSessionHasErrors('methodType');
-
-        $this->assertDatabaseHas('method_types', ['id' => $methodType->id]);
-    }
-
-    public function test_deleting_unused_method_type_succeeds(): void
-    {
-        $methodType = MethodType::query()->create(['name' => 'Energizer']);
-
-        $this->loginAsPortalUser('sub-admin', ['administration']);
-
-        $this->delete("/referenzdaten/methodentypen/{$methodType->id}")->assertSessionHasNoErrors();
-
-        $this->assertDatabaseMissing('method_types', ['id' => $methodType->id]);
     }
 }

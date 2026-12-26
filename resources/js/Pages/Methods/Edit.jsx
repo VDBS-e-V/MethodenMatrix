@@ -207,7 +207,7 @@ function AttachmentsPanel({ methodId, attachments, errors }) {
     );
 }
 
-export default function MethodsEdit({ method, phases, socialForms, methodTypes, allTagNames, history, errors, status }) {
+export default function MethodsEdit({ method, phases, socialForms, allTagNames, history, errors, status }) {
     const { data, setData, patch, processing } = useForm({
         lock_token: method.lockToken,
         title: method.title ?? '',
@@ -221,7 +221,6 @@ export default function MethodsEdit({ method, phases, socialForms, methodTypes, 
         group_size_max: method.groupSizeMax ?? '',
         group_size_no_max: method.groupSizeNoMax,
         phase_id: method.phaseId ?? '',
-        method_type_id: method.methodTypeId ?? '',
         location: method.location ?? '',
         social_form_ids: method.socialFormIds ?? [],
         tag_names: method.tagNames ?? [],
@@ -444,18 +443,6 @@ export default function MethodsEdit({ method, phases, socialForms, methodTypes, 
                         value={data.phase_id}
                         onChange={(e) => setData('phase_id', e.target.value)}
                         error={errors?.phase_id}
-                    />
-
-                    <Select
-                        name="method_type_id"
-                        id="field-method-type"
-                        label="Methodentyp"
-                        optional
-                        placeholder="– keiner –"
-                        options={methodTypes.map((methodType) => ({ value: methodType.id, label: methodType.name }))}
-                        value={data.method_type_id}
-                        onChange={(e) => setData('method_type_id', e.target.value)}
-                        error={errors?.method_type_id}
                     />
 
                     <Select
