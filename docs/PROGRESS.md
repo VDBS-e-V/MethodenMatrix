@@ -1960,3 +1960,22 @@ Projektverantwortlichen - kein Merge ohne ausdrückliche Freigabe.
   Text, spürbarer Abstand statt überstehender Buchstaben.
 - Bei echter Desktop-Breite (≥1100px) per Screenshot verifiziert.
 - `npm run lint`/`npm run build`: erfolgreich.
+
+## Fehlerseite: vorhandenes .vdbs-error-page-Markenelement eingesetzt | implementiert
+
+- Wunsch "Ergänze Fehlerseiten" im Anschluss an die Ribbon-Arbeit.
+- `.vdbs-error-page` existierte wie `.vdbs-highlight` bereits 1:1 aus
+  dem Vereinsportal übernommen, war aber unbenutzt - die Fehlerseite
+  (403/404/419/429/500/503) nutzte bislang nur eine eigene
+  Minimalgestaltung.
+- Jetzt: Eyebrow, Titel in NeulandFont/`--font-size-display` (hier von
+  der Komponente selbst als Hero-Kontext vorgesehen, kein
+  Zielkonflikt), Lead-/Stütztext, Aktionsreihe, große blasse
+  Hintergrund-Statusnummer, linker Rand nach Schweregrad
+  (info/warning/danger).
+- Eigene Einordnung: 404 info, 419/429 warning (selbst behebbar durch
+  Neuladen/Warten), 403/500/503 danger. Bei 419 zusätzlicher
+  "Seite neu laden"-Knopf.
+- Kein PHP geändert, keine bestehenden Tests betroffen.
+- Per Screenshot aller drei Akzentfarben verifiziert.
+- `npm run lint`/`npm run build`: erfolgreich.

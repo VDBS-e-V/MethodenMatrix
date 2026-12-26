@@ -74,6 +74,10 @@ eigene Version getaggt (Status laut docs/PROGRESS.md in Klammern).
   `.vdbs-highlight` (gedrehtes Mint-Band, NeulandFont); Header-Menü-Links
   zeigen dasselbe Band zusätzlich zur bestehenden Unterstreichung bei
   Hover/Fokus.
+- Fehlerseite (403/404/419/429/500/503) nutzt jetzt das
+  Corporate-Design-Markenelement `.vdbs-error-page` (Hero-Titel,
+  Schweregrad-Akzentfarbe, große Hintergrund-Statusnummer) statt der
+  bisherigen Minimalgestaltung.
 
 ### Behoben
 
