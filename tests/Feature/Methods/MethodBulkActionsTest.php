@@ -4,6 +4,8 @@ namespace Tests\Feature\Methods;
 
 use App\Modules\Methods\Models\Method;
 use App\Modules\Methods\Models\MethodVersion;
+use App\Modules\ReferenceData\Models\Phase;
+use App\Modules\ReferenceData\Models\SocialForm;
 use App\Support\Installer\InstallerLock;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\ActsAsPortalUser;
@@ -124,6 +126,67 @@ class MethodBulkActionsTest extends TestCase
 
         $this->assertNull(Method::find($own->id));
         $this->assertNotNull(Method::find($foreign->id));
+    }
+
+    public function test_bulk_open_draft_creates_drafts_from_published_methods(): void
+    {
+        $method = Method::factory()->create();
+        MethodVersion::factory()->published()->for($method)->create(['title' => 'Original']);
+
+        $this->loginAsPortalUser('sub-coordination', ['coordination']);
+
+        $this->post('/methoden/massenaktionen/entwurf-oeffnen', ['ids' => [$method->id]])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', '1 Methode als Entwurf geöffnet.');
+
+        $this->assertNotNull($method->fresh()->draft);
+        $this->assertNotNull($method->fresh()->published);
+    }
+
+    public function test_bulk_open_draft_skips_foreign_existing_drafts(): void
+    {
+        $method = Method::factory()->create(['created_by' => 'sub-owner']);
+        MethodVersion::factory()->published()->for($method)->create();
+        MethodVersion::factory()->for($method)->create(['created_by' => 'sub-owner', 'updated_by' => 'sub-owner']);
+
+        $this->loginAsPortalUser('sub-other', ['coordination']);
+
+        $this->post('/methoden/massenaktionen/entwurf-oeffnen', ['ids' => [$method->id]])
+            ->assertSessionHas('status', '0 Methoden als Entwurf geöffnet. 1 Auswahl übersprungen (nicht mehr zutreffend).');
+    }
+
+    public function test_bulk_publish_publishes_complete_drafts_and_skips_incomplete_ones(): void
+    {
+        $complete = Method::factory()->create(['created_by' => 'sub-coordination']);
+        MethodVersion::factory()->for($complete)->create([
+            'created_by' => 'sub-coordination',
+            'updated_by' => 'sub-coordination',
+            'title' => 'Fertig',
+            'short_description' => 'Kurz',
+            'phase_id' => Phase::factory()->create()->id,
+            'material_not_required' => true,
+            'durchfuehrung_html' => '<p>Ablauf</p>',
+            'duration_min_minutes' => 10,
+            'duration_max_minutes' => 20,
+            'group_size_min' => 2,
+            'group_size_max' => 6,
+            'group_size_no_max' => false,
+            'location' => 'indoor',
+        ]);
+
+        $complete->versions()->first()->socialForms()->attach(SocialForm::factory()->create()->id);
+
+        $incomplete = Method::factory()->create(['created_by' => 'sub-coordination']);
+        MethodVersion::factory()->for($incomplete)->create(['created_by' => 'sub-coordination', 'updated_by' => 'sub-coordination', 'title' => null]);
+
+        $this->loginAsPortalUser('sub-coordination', ['coordination']);
+
+        $this->post('/methoden/massenaktionen/veroeffentlichen', ['ids' => [$complete->id, $incomplete->id]])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', '1 Methode veröffentlicht. 1 Auswahl übersprungen (nicht mehr zutreffend).');
+
+        $this->assertNotNull($complete->fresh()->published);
+        $this->assertNull($incomplete->fresh()->published);
     }
 
     public function test_bulk_discard_requires_manager_role(): void

@@ -29,6 +29,8 @@ Route::middleware(['web', RequiresPortalSession::class])->name('methods.')->grou
     // daher wie oben beschrieben vor {method} registriert.
     Route::post('/methoden/massenaktionen/archivieren', [MethodController::class, 'bulkArchive'])->name('bulk-archive');
     Route::delete('/methoden/massenaktionen/entwuerfe', [MethodController::class, 'bulkDiscard'])->name('bulk-discard');
+    Route::post('/methoden/massenaktionen/veroeffentlichen', [MethodController::class, 'bulkPublish'])->name('bulk-publish');
+    Route::post('/methoden/massenaktionen/entwurf-oeffnen', [MethodController::class, 'bulkOpenDraft'])->name('bulk-open-draft');
 
     Route::get('/methoden/{method}', [MethodController::class, 'show'])->name('show');
     Route::get('/methoden/{method}/bearbeiten', [MethodController::class, 'edit'])->name('edit');

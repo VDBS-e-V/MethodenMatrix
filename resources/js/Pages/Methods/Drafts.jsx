@@ -45,6 +45,17 @@ export default function MethodsDrafts({ drafts }) {
         setSelected(allSelected ? [] : drafts.map((draft) => draft.methodId));
     }
 
+    function bulkPublish() {
+        if (selected.length === 0) {
+            return;
+        }
+
+        router.post('/methoden/massenaktionen/veroeffentlichen', { ids: selected }, {
+            preserveScroll: true,
+            onSuccess: () => setSelected([]),
+        });
+    }
+
     function bulkDiscard() {
         if (selected.length === 0) {
             return;
@@ -87,14 +98,24 @@ export default function MethodsDrafts({ drafts }) {
                                 {selected.length > 0 ? `${selected.length} ausgewählt` : 'Entwürfe für Massenverwaltung auswählen'}
                             </p>
                         </div>
-                        <button
-                            type="button"
-                            disabled={selected.length === 0}
-                            onClick={bulkDiscard}
-                            className="rounded bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                            Ausgewählte verwerfen
-                        </button>
+                        <div className="flex items-center gap-3">
+                            <button
+                                type="button"
+                                disabled={selected.length === 0}
+                                onClick={bulkPublish}
+                                className="rounded bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                Ausgewählte veröffentlichen
+                            </button>
+                            <button
+                                type="button"
+                                disabled={selected.length === 0}
+                                onClick={bulkDiscard}
+                                className="rounded bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                Ausgewählte verwerfen
+                            </button>
+                        </div>
                     </div>
                     <ul className="mt-3 divide-y divide-gray-200 rounded border border-gray-200 bg-white">
                         {drafts.map((draft) => (

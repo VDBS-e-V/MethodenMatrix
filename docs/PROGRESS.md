@@ -2023,3 +2023,16 @@ Projektverantwortlichen - kein Merge ohne ausdrückliche Freigabe.
 - Methodenübersicht und Entwürfe: Checkbox "Alle auswählen" über der
   Liste, mit Zustand "unbestimmt", wenn nur ein Teil ausgewählt ist.
 - `npm run lint`/`npm run build`: erfolgreich.
+
+## Massenaktionen: Entwurf/Fertig-Übergänge | implementiert
+
+- Methodenübersicht: "Ausgewählte als Entwurf bearbeiten" (Fertig ->
+  Entwurf) öffnet je Methode einen Entwurf über `openDraft()`; der
+  veröffentlichte Stand bleibt sichtbar. Fremde bestehende Entwürfe
+  werden übersprungen.
+- Entwurfsliste: "Ausgewählte veröffentlichen" (Entwurf -> Fertig) nutzt
+  `publish()`; unvollständige Entwürfe werden übersprungen.
+- Der Sammel-PDF-Download ist bereits vorhanden ("Als Sammel-PDF
+  exportieren") und unverändert.
+- 3 neue Tests in `MethodBulkActionsTest` (9 gesamt); Methods-/Management
+  lokal 51/51 grün, Lint, Build, Pint, PHPStan sauber.

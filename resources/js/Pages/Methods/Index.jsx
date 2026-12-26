@@ -68,6 +68,17 @@ export default function MethodsIndex({ methods, canManage }) {
         });
     }
 
+    function bulkOpenDraft() {
+        if (selected.length === 0) {
+            return;
+        }
+
+        router.post('/methoden/massenaktionen/entwurf-oeffnen', { ids: selected }, {
+            preserveScroll: true,
+            onSuccess: () => setSelected([]),
+        });
+    }
+
     // Sammel-PDF (F-11, M09, EXPORT_CONTRACT.md Abschnitt 2) - bewusst per
     // fetch() statt einem einfachen <a href>, damit ein teilweiser
     // Fehlschlag einzelner Methoden (X-Export-Skipped-Count-Header) der
@@ -152,14 +163,24 @@ export default function MethodsIndex({ methods, canManage }) {
                         <div className="flex items-center gap-3">
                             {batchPdfError && <p className="text-sm text-error">{batchPdfError}</p>}
                             {canManage && (
-                                <button
-                                    type="button"
-                                    disabled={selected.length === 0}
-                                    onClick={bulkArchive}
-                                    className="rounded bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 disabled:cursor-not-allowed disabled:opacity-50"
-                                >
-                                    Ausgewählte archivieren
-                                </button>
+                                <>
+                                    <button
+                                        type="button"
+                                        disabled={selected.length === 0}
+                                        onClick={bulkOpenDraft}
+                                        className="rounded bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 disabled:cursor-not-allowed disabled:opacity-50"
+                                    >
+                                        Ausgewählte als Entwurf bearbeiten
+                                    </button>
+                                    <button
+                                        type="button"
+                                        disabled={selected.length === 0}
+                                        onClick={bulkArchive}
+                                        className="rounded bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 disabled:cursor-not-allowed disabled:opacity-50"
+                                    >
+                                        Ausgewählte archivieren
+                                    </button>
+                                </>
                             )}
                             <button
                                 type="button"

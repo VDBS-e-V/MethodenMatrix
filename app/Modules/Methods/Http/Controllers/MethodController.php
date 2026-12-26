@@ -303,6 +303,81 @@ class MethodController extends Controller
     }
 
     /**
+     * Massenaktion Entwurf -> Fertig: veröffentlicht die ausgewählten
+     * Entwürfe. Unvollständige Entwürfe (ValidationException aus
+     * MethodLifecycleService::publish()) und nicht zutreffende Auswahlen
+     * werden übersprungen, nicht die ganze Anfrage abgebrochen.
+     */
+    public function bulkPublish(Request $request): RedirectResponse
+    {
+        $sub = $this->sub($request);
+        $roles = $this->roles($request);
+        $this->ensureManager($roles);
+
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer'],
+        ]);
+
+        $canManageForeign = RoleAuthorizer::canManageForeignDrafts($roles);
+        $published = 0;
+
+        foreach (Method::query()->whereIn('id', $data['ids'])->with('versions')->get() as $method) {
+            $draft = $method->versions->firstWhere('status', MethodVersion::STATUS_DRAFT);
+
+            if ($draft === null || ($draft->created_by !== $sub && ! $canManageForeign)) {
+                continue;
+            }
+
+            try {
+                $this->lifecycle->publish($draft, $sub);
+                $published++;
+            } catch (ValidationException) {
+                continue;
+            }
+        }
+
+        return redirect()->route('methods.drafts')
+            ->with('status', $this->summarizeBulkAction($published, count($data['ids']) - $published, 'veröffentlicht'));
+    }
+
+    /**
+     * Massenaktion Fertig -> Entwurf: öffnet zu jeder ausgewählten
+     * veröffentlichten Methode einen Entwurf (wie der Bearbeiten-Knopf).
+     * Der veröffentlichte Stand bleibt bis zum Veröffentlichen sichtbar.
+     * Methoden mit fremdem, bereits bestehendem Entwurf werden übersprungen.
+     */
+    public function bulkOpenDraft(Request $request): RedirectResponse
+    {
+        $sub = $this->sub($request);
+        $roles = $this->roles($request);
+        $this->ensureManager($roles);
+
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer'],
+        ]);
+
+        $opened = 0;
+
+        foreach (Method::query()->whereIn('id', $data['ids'])->notArchived()->get() as $method) {
+            if ($method->published === null) {
+                continue;
+            }
+
+            try {
+                $this->lifecycle->openDraft($method, $sub, $roles);
+                $opened++;
+            } catch (ForeignDraftException) {
+                continue;
+            }
+        }
+
+        return redirect()->route('methods.index')
+            ->with('status', $this->summarizeBulkAction($opened, count($data['ids']) - $opened, 'als Entwurf geöffnet'));
+    }
+
+    /**
      * Einheitliche Statusmeldung für die beiden obigen Massenaktionen -
      * benennt übersprungene Auswahlen explizit, statt sie stillschweigend
      * zu ignorieren (die anfragende Person soll merken, wenn z. B. eine
