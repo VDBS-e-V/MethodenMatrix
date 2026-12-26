@@ -17,6 +17,11 @@ import PublicLayout from '@/Layouts/PublicLayout';
  * ergaenzt um eine Mehrfachauswahl fuer das Sammel-PDF - bewusst fuer
  * alle Rollen mit Inhaltszugriff nutzbar (nicht nur canManage), da auch
  * das bestehende Einzel-PDF keine Verwaltungsrolle voraussetzt.
+ *
+ * Seit 2026-12-26 nutzt dieselbe Mehrfachauswahl zusaetzlich die
+ * Massenverwaltung ("Ausgewählte archivieren", nur canManage) - teilt
+ * sich den `selected`-Zustand mit dem Sammel-PDF-Export statt einer
+ * zweiten, eigenen Auswahl.
  */
 export default function MethodsIndex({ methods, canManage }) {
     const [selected, setSelected] = useState([]);
@@ -35,6 +40,25 @@ export default function MethodsIndex({ methods, canManage }) {
         setSelected((current) => (
             current.includes(methodId) ? current.filter((id) => id !== methodId) : [...current, methodId]
         ));
+    }
+
+    // Massenverwaltung (Ergänzung zur bereits bestehenden Mehrfachauswahl
+    // fürs Sammel-PDF): dieselbe Auswahl zusätzlich für eine echte
+    // Verwaltungsaktion nutzbar machen, statt jede Methode einzeln über
+    // die Zeilen-Schnellaktion zu archivieren.
+    function bulkArchive() {
+        if (selected.length === 0) {
+            return;
+        }
+
+        if (! window.confirm(`${selected.length} ausgewählte Methode(n) archivieren? Sie erscheinen danach nicht mehr in der regulären Suche.`)) {
+            return;
+        }
+
+        router.post('/methoden/massenaktionen/archivieren', { ids: selected }, {
+            preserveScroll: true,
+            onSuccess: () => setSelected([]),
+        });
     }
 
     // Sammel-PDF (F-11, M09, EXPORT_CONTRACT.md Abschnitt 2) - bewusst per
@@ -104,10 +128,20 @@ export default function MethodsIndex({ methods, canManage }) {
                 <>
                     <div className="mt-6 flex items-center justify-between">
                         <p className="text-sm text-gray-600">
-                            {selected.length > 0 ? `${selected.length} ausgewählt` : 'Methoden für ein Sammel-PDF auswählen'}
+                            {selected.length > 0 ? `${selected.length} ausgewählt` : 'Methoden für Sammel-PDF oder Massenverwaltung auswählen'}
                         </p>
                         <div className="flex items-center gap-3">
                             {batchPdfError && <p className="text-sm text-error">{batchPdfError}</p>}
+                            {canManage && (
+                                <button
+                                    type="button"
+                                    disabled={selected.length === 0}
+                                    onClick={bulkArchive}
+                                    className="rounded bg-gray-200 px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-300 disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    Ausgewählte archivieren
+                                </button>
+                            )}
                             <button
                                 type="button"
                                 disabled={selected.length === 0 || batchPdfLoading}
@@ -124,7 +158,7 @@ export default function MethodsIndex({ methods, canManage }) {
                                 <div className="flex items-center gap-3">
                                     <input
                                         type="checkbox"
-                                        aria-label={`"${method.title || '(ohne Titel)'}" für Sammel-PDF auswählen`}
+                                        aria-label={`"${method.title || '(ohne Titel)'}" auswählen`}
                                         checked={selected.includes(method.id)}
                                         onChange={() => toggleSelected(method.id)}
                                         className="h-4 w-4 rounded border-gray-300"

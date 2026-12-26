@@ -25,6 +25,11 @@ Route::middleware(['web', RequiresPortalSession::class])->name('methods.')->grou
     Route::get('/methoden/entwuerfe', [MethodController::class, 'drafts'])->name('drafts');
     Route::post('/methoden', [MethodController::class, 'store'])->name('store');
 
+    // Massenverwaltung (Methodenübersicht/Entwürfe): statische Pfade,
+    // daher wie oben beschrieben vor {method} registriert.
+    Route::post('/methoden/massenaktionen/archivieren', [MethodController::class, 'bulkArchive'])->name('bulk-archive');
+    Route::delete('/methoden/massenaktionen/entwuerfe', [MethodController::class, 'bulkDiscard'])->name('bulk-discard');
+
     Route::get('/methoden/{method}', [MethodController::class, 'show'])->name('show');
     Route::get('/methoden/{method}/bearbeiten', [MethodController::class, 'edit'])->name('edit');
     Route::patch('/methoden/{method}/entwurf', [MethodController::class, 'update'])->name('update');

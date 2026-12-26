@@ -2000,3 +2000,20 @@ Projektverantwortlichen - kein Merge ohne ausdrückliche Freigabe.
   (fehlendes `sodium`, zwei MySQL-Konfigurationstests).
 - `phpstan analyse`: keine neuen Fehler. `./vendor/bin/pint --test`:
   grün. `npm run build`: erfolgreich.
+
+## Massenverwaltung für Methoden und Entwürfe | implementiert
+
+- Methodenübersicht: bestehende Mehrfachauswahl (bisher nur Sammel-PDF)
+  teilt sich den Auswahlzustand jetzt mit "Ausgewählte archivieren"
+  (nur `canManage`).
+- Entwürfe: neue Mehrfachauswahl + "Ausgewählte verwerfen".
+- Zwei neue Routen/Controller-Methoden (`bulkArchive`/`bulkDiscard`),
+  nutzen dieselbe `MethodLifecycleService`-Logik wie die bestehenden
+  Einzelaktionen. Nicht (mehr) zutreffende Auswahlen werden
+  übersprungen statt die ganze Anfrage abzubrechen (Status meldet
+  erledigte und übersprungene Anzahl).
+- 6 neue Feature-Tests (`MethodBulkActionsTest`): Erfolgsfall,
+  Teilfehlschlag, Rollenprüfung je Aktion.
+- Gesamte Methods-/Management-Testsuite lokal: 48/48 grün.
+- `phpstan analyse`: keine neuen Fehler. `./vendor/bin/pint --test`:
+  grün. `npm run lint`/`npm run build`: erfolgreich.

@@ -217,6 +217,44 @@ class MethodController extends Controller
         return redirect()->route('methods.index')->with('status', 'Entwurf verworfen.');
     }
 
+    /**
+     * Massenverwaltung (M04-Ergänzung, Methodenübersicht): verwirft mehrere
+     * ausgewählte Entwürfe in einem Rutsch, statt jeden einzeln über die
+     * Zeilen-Schnellaktion. Anders als `discard()` bricht eine einzelne
+     * nicht (mehr) zutreffende ID (bereits verworfen, fremder Entwurf ohne
+     * Berechtigung) nicht die gesamte Anfrage ab, sondern wird übersprungen
+     * - konsistent zum bereits bestehenden Teilfehlschlag-Prinzip bei
+     * Sammel-PDF (EXPORT_CONTRACT.md) und Import (F-08).
+     */
+    public function bulkDiscard(Request $request): RedirectResponse
+    {
+        $sub = $this->sub($request);
+        $roles = $this->roles($request);
+        $this->ensureManager($roles);
+
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer'],
+        ]);
+
+        $canManageForeign = RoleAuthorizer::canManageForeignDrafts($roles);
+        $discarded = 0;
+
+        foreach (Method::query()->whereIn('id', $data['ids'])->with('versions')->get() as $method) {
+            $draft = $method->versions->firstWhere('status', MethodVersion::STATUS_DRAFT);
+
+            if ($draft === null || ($draft->created_by !== $sub && ! $canManageForeign)) {
+                continue;
+            }
+
+            $this->lifecycle->discardDraft($draft);
+            $discarded++;
+        }
+
+        return redirect()->route('methods.drafts')
+            ->with('status', $this->summarizeBulkAction($discarded, count($data['ids']) - $discarded, 'verworfen'));
+    }
+
     public function duplicate(Request $request, Method $method): RedirectResponse
     {
         $sub = $this->sub($request);
@@ -235,6 +273,52 @@ class MethodController extends Controller
         $this->lifecycle->archive($method);
 
         return back()->with('status', 'Archiviert.');
+    }
+
+    /**
+     * Massenverwaltung (M04-Ergänzung, Methodenübersicht): archiviert
+     * mehrere ausgewählte, veröffentlichte Methoden in einem Rutsch -
+     * dieselbe Mehrfachauswahl, die seit M09 bereits für das Sammel-PDF
+     * existiert (EXPORT_CONTRACT.md Abschnitt 2), jetzt zusätzlich für
+     * eine echte Verwaltungsaktion nutzbar. Bereits archivierte oder
+     * nicht (mehr) existierende IDs werden übersprungen statt die gesamte
+     * Anfrage abzubrechen (siehe bulkDiscard()).
+     */
+    public function bulkArchive(Request $request): RedirectResponse
+    {
+        $this->ensureManager($this->roles($request));
+
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer'],
+        ]);
+
+        $methods = Method::query()->whereIn('id', $data['ids'])->notArchived()->get();
+
+        foreach ($methods as $method) {
+            $this->lifecycle->archive($method);
+        }
+
+        return back()->with('status', $this->summarizeBulkAction($methods->count(), count($data['ids']) - $methods->count(), 'archiviert'));
+    }
+
+    /**
+     * Einheitliche Statusmeldung für die beiden obigen Massenaktionen -
+     * benennt übersprungene Auswahlen explizit, statt sie stillschweigend
+     * zu ignorieren (die anfragende Person soll merken, wenn z. B. eine
+     * bereits archivierte Methode in der Auswahl war).
+     */
+    private function summarizeBulkAction(int $done, int $skipped, string $verb): string
+    {
+        $summary = $done === 1 ? "1 Methode {$verb}." : "{$done} Methoden {$verb}.";
+
+        if ($skipped > 0) {
+            $summary .= $skipped === 1
+                ? ' 1 Auswahl übersprungen (nicht mehr zutreffend).'
+                : " {$skipped} Auswahlen übersprungen (nicht mehr zutreffend).";
+        }
+
+        return $summary;
     }
 
     public function unarchive(Request $request, Method $method): RedirectResponse

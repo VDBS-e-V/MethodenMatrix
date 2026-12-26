@@ -21,7 +21,8 @@ eigene Version getaggt (Status laut docs/PROGRESS.md in Klammern).
   historischen Ständen (60 Tage erreichbar); Erfassungs-/Bearbeitungsmaske
   mit lokalem Rich-Text-Editor und Bild-Upload; Vorschau, Veröffentlichen,
   Duplizieren, Archivieren, Löschen; Bearbeitungssperre mit
-  Konflikterkennung.
+  Konflikterkennung. Massenverwaltung auf Methodenübersicht ("Ausgewählte
+  archivieren") und Entwürfen ("Ausgewählte verwerfen").
 - Workshop-Reihen, Phasen- und Sozialform-Verwaltung sowie zentrale
   Verwaltungsübersicht (M04, *in Arbeit*).
 - Qualifikationsbasierte Startseite und Volltextsuche mit Filtern,
