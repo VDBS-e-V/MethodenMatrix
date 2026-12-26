@@ -1,5 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
+import Highlight from '@/Components/Highlight';
 import Button from '@/Components/Forms/Button';
 import { IconFileText, IconDownload } from '@/Components/Forms/icons';
 
@@ -81,7 +82,7 @@ export default function MethodsShow({ method, canManage }) {
             <header className="vdbs-page-header">
                 <div className="vdbs-page-header__main">
                     <div className="vdbs-page-header__text">
-                        <h1 className="vdbs-page-header__title">{method.title}</h1>
+                        <h1 className="vdbs-page-header__title"><Highlight>{method.title}</Highlight></h1>
                         {method.shortDescription && (
                             <p className="vdbs-page-header__lead">{method.shortDescription}</p>
                         )}

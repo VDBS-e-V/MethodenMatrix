@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminTabs from '@/Components/AdminTabs';
+import Highlight from '@/Components/Highlight';
 import PublicLayout from '@/Layouts/PublicLayout';
 
 /**
@@ -77,7 +78,7 @@ export default function MethodsIndex({ methods, canManage }) {
             <Head title="Methoden" />
             {canManage && <AdminTabs />}
             <div className="flex items-center justify-between">
-                <h1 className="text-2xl font-semibold text-gray-900">Methoden</h1>
+                <h1 className="inline-block"><Highlight>Methoden</Highlight></h1>
                 {canManage && (
                     <div className="flex gap-3">
                         <Link

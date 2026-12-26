@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Head, router, usePage } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
+import Highlight from '@/Components/Highlight';
 import Checkbox from '@/Components/Forms/Checkbox';
 import Button from '@/Components/Forms/Button';
 import Alert from '@/Components/Forms/Alert';
@@ -34,7 +35,7 @@ export default function AccountSettings({
         <PublicLayout>
             <Head title="Nutzereinstellungen" />
 
-            <h1 className="text-2xl font-semibold text-gray-900">Nutzereinstellungen</h1>
+            <h1 className="inline-block"><Highlight>Nutzereinstellungen</Highlight></h1>
             <p className="mt-1 text-sm text-gray-600">
                 Persönliche Anpassungen Ihrer eigenen Ansicht. Betrifft nie andere Personen und
                 nie den zentralen Standard.

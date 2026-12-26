@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import AdminTabs from '@/Components/AdminTabs';
+import Highlight from '@/Components/Highlight';
 import PublicLayout from '@/Layouts/PublicLayout';
 
 function formatDateTime(value) {
@@ -37,7 +38,7 @@ export default function ImportHistorie({ entries }) {
         <PublicLayout>
             <Head title="Importhistorie" />
             <AdminTabs />
-            <h1 className="text-2xl font-semibold text-gray-900">Importhistorie</h1>
+            <h1 className="inline-block"><Highlight>Importhistorie</Highlight></h1>
             <p className="mt-2 max-w-2xl text-sm text-gray-600">
                 Protokoll aller bestätigten Importläufe (Zusammenfassung je Lauf, keine Einzelzeilen). Abgebrochene
                 oder verworfene Vorschauen erscheinen hier nicht, da sie keine Methoden angelegt haben.

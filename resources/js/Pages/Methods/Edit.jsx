@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
+import Highlight from '@/Components/Highlight';
 import RichTextEditor from '@/Components/RichTextEditor';
 import Field from '@/Components/Forms/Field';
 import Input from '@/Components/Forms/Input';
@@ -282,7 +283,7 @@ export default function MethodsEdit({ method, phases, socialForms, methodTypes, 
         <PublicLayout wide>
             <Head title={method.title || 'Neue Methode'} />
             <div className="flex items-center justify-between gap-4">
-                <h1 className="text-2xl font-semibold text-gray-900">Methode bearbeiten</h1>
+                <h1 className="inline-block"><Highlight>Methode bearbeiten</Highlight></h1>
                 <div className="flex shrink-0 gap-3">
                     <a
                         href={`/methoden/${method.methodId}/entwurf/pdf-vorschau`}

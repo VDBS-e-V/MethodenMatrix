@@ -1905,3 +1905,22 @@ Projektverantwortlichen - kein Merge ohne ausdrückliche Freigabe.
 - Per Headless-Screenshot verifiziert (Hero-Titel-Rendering,
   Ribbon-Regel im kompilierten CSS-Bundle vorhanden).
 - `npm run lint`/`npm run build`: erfolgreich.
+
+## Ribbon-Markenelement: doch auf alle Seitentitel ausgeweitet | implementiert
+
+- Nachtrag zum vorigen Abschnitt (siehe docs/DECISIONS.md, 2026-12-26):
+  ausdrücklicher Folgeauftrag, die zuvor nur für den Hero-Titel
+  geltende Einschränkung aufzuheben.
+- Alle 15 übrigen Seitentitel (Suche, Verwaltung, Workshop-Reihen,
+  Methoden, Methoden-Detail, Methode bearbeiten, Entwürfe,
+  Methodenimport, Importvorschau, Importhistorie, Referenzdaten
+  verwalten, Archivierte Methoden, Nutzereinstellungen,
+  Dashboard-Begrüßung, Workshop-Reihen-Detail) jetzt ebenfalls in
+  `<Highlight>` gewrappt (NeulandFont, Mint-Band).
+- Bisherige feste Tailwind-Größe (`text-2xl`) dafür entfernt - die
+  Titel fallen auf die globale `--font-size-h1`-Regel zurück (32-48px
+  statt 24px), was die Lesbarkeit des Marker-Fonts gegenüber der
+  ursprünglich befürchteten kleinen Größe verbessert.
+- Per Screenshot mit einem bewusst langen Beispieltitel geprüft:
+  Umbruch über zwei Zeilen bleibt lesbar.
+- `npm run lint`/`npm run build`: erfolgreich.

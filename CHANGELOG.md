@@ -70,10 +70,10 @@ eigene Version getaggt (Status laut docs/PROGRESS.md in Klammern).
 
 - JS-Abhängigkeiten aktualisiert (u. a. ESLint 9, Flat Config) zur
   Behebung gemeldeter Dependabot-Funde.
-- Hero-Titel der öffentlichen Startseite nutzt jetzt das
-  Corporate-Design-Markenelement `.vdbs-highlight` (gedrehtes Mint-Band,
-  NeulandFont); Header-Menü-Links zeigen dasselbe Band zusätzlich zur
-  bestehenden Unterstreichung bei Hover/Fokus.
+- Alle Seitentitel nutzen jetzt das Corporate-Design-Markenelement
+  `.vdbs-highlight` (gedrehtes Mint-Band, NeulandFont); Header-Menü-Links
+  zeigen dasselbe Band zusätzlich zur bestehenden Unterstreichung bei
+  Hover/Fokus.
 
 ### Behoben
 

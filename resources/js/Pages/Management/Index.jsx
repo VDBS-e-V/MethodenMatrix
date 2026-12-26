@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import AdminTabs from '@/Components/AdminTabs';
+import Highlight from '@/Components/Highlight';
 import PublicLayout from '@/Layouts/PublicLayout';
 import Input from '@/Components/Forms/Input';
 import Button from '@/Components/Forms/Button';
@@ -85,7 +86,7 @@ export default function ManagementIndex({ counts, recentlyEdited, attachmentMaxS
             <AdminTabs />
 
             <div className="flex items-center justify-between gap-3">
-                <h1 className="text-2xl font-semibold text-gray-900">Verwaltung</h1>
+                <h1 className="inline-block"><Highlight>Verwaltung</Highlight></h1>
                 <Button variant="primary" onClick={() => router.post('/methoden')}>
                     + Neue Methode
                 </Button>

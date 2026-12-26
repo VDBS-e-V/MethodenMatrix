@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
+import Highlight from '@/Components/Highlight';
 import Input from '@/Components/Forms/Input';
 import Select from '@/Components/Forms/Select';
 import Button from '@/Components/Forms/Button';
@@ -21,7 +22,7 @@ export default function WorkshopSeriesShow({ series, methodsByPhase, candidateMe
 
             <div className="flex items-start justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-semibold text-gray-900">{series.name}</h1>
+                    <h1 className="inline-block"><Highlight>{series.name}</Highlight></h1>
                     {series.description && <p className="mt-1 text-sm text-gray-600">{series.description}</p>}
                 </div>
                 {canManage && <ManageSeriesActions series={series} />}

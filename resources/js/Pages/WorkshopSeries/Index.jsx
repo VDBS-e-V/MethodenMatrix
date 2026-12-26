@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Head, router, usePage } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
+import Highlight from '@/Components/Highlight';
 import Input from '@/Components/Forms/Input';
 import Textarea from '@/Components/Forms/Textarea';
 import Button from '@/Components/Forms/Button';
@@ -81,7 +82,7 @@ export default function WorkshopSeriesIndex({ series }) {
 
             <div className="flex items-start justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-semibold text-gray-900">Workshop-Reihen</h1>
+                    <h1 className="inline-block"><Highlight>Workshop-Reihen</Highlight></h1>
                     <p className="mt-1 text-sm text-gray-600">
                         Bündeln mehrere Methoden zu einer thematischen Reihe.
                     </p>
