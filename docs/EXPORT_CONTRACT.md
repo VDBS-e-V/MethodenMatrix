@@ -84,6 +84,26 @@ QR-Code (ergibt in einem bearbeitbaren Format keinen Sinn) und **kein**
 automatisches Einbetten von PDF-Anhängen als Seiten (anders als beim
 PDF-Export) - Anhänge bleiben separat herunterladbar.
 
+**Word-Platzhalter-Vorlage** (2026-12-26, auf ausdrücklichen Wunsch des
+Projektverantwortlichen ergänzt, siehe docs/DECISIONS.md): Alternativ zum
+vorstehenden, fest aufgebauten Layout kann die Verwaltung unter
+`/verwaltung` eine einzelne, global gültige .docx-Datei mit Platzhaltern
+hinterlegen (ersetzt bei erneutem Upload die vorherige, kein Verlauf -
+gleiches Prinzip wie die PDF-Deckblatt-Vorlage in Abschnitt 4). Ist eine
+solche Vorlage hinterlegt, bestimmt **ausschließlich** sie Layout und
+Positionierung des Word-Exports; ohne hinterlegte Vorlage gilt weiterhin
+das oben beschriebene Layout. Verfügbare Platzhalter: `${titel}`,
+`${kurzbeschreibung}`, `${phase}`, `${dauer}`, `${gruppengroesse}`,
+`${sozialformen}`, `${durchfuehrungsort}`, `${schlagwoerter}`,
+`${material}`, `${durchfuehrung}`, `${entwurfshinweis}` (siehe
+Management/Index.jsx für die Dokumentation in der Verwaltungsoberfläche
+selbst). Jeder Platzhalter darf mehrfach, einmal oder gar nicht in der
+Vorlage vorkommen. **Bewusste Einschränkung:** `material`/`durchfuehrung`
+werden dabei auf reinen Text reduziert (Absatz-/Listenumbrüche bleiben
+als Zeilenumbrüche erhalten, Formatierung wie fett/Listen/Links geht
+verloren) - anders als im oben beschriebenen Standardlayout, das über
+`Html::addHtml()` echtes Rich Text überträgt.
+
 ## 4. PDF-Deckblatt-Vorlage
 
 Nachträgliche Ergänzung (2026-12-18, siehe docs/DECISIONS.md): Die

@@ -9,6 +9,7 @@ use App\Modules\Methods\Models\Method;
 use App\Modules\Methods\Models\MethodVersion;
 use App\Modules\Methods\Services\AttachmentSettingsService;
 use App\Modules\Methods\Services\PdfTemplateService;
+use App\Modules\Methods\Services\WordTemplateService;
 use App\Modules\ReferenceData\Models\Phase;
 use App\Modules\ReferenceData\Models\WorkshopSeries;
 use Illuminate\Http\RedirectResponse;
@@ -29,7 +30,9 @@ use InvalidArgumentException;
  * (die ist laut ROADMAP.md erst M08), sondern genau dieser eine Wert. Seit
  * M09 zusaetzlich die hochladbare PDF-Deckblatt-Vorlage fuer Exporte
  * (siehe PdfTemplateService), aus demselben Grund hier statt in einer
- * eigenen Oberflaeche angesiedelt.
+ * eigenen Oberflaeche angesiedelt. Seit 2026-12-26 zusaetzlich die
+ * hochladbare Word-Platzhalter-Vorlage (siehe WordTemplateService),
+ * gleiches Muster.
  */
 class ManagementController extends Controller
 {
@@ -38,6 +41,7 @@ class ManagementController extends Controller
     public function __construct(
         private readonly AttachmentSettingsService $attachmentSettings,
         private readonly PdfTemplateService $pdfTemplate,
+        private readonly WordTemplateService $wordTemplate,
     ) {}
 
     public function index(Request $request): Response
@@ -78,6 +82,10 @@ class ManagementController extends Controller
             'pdfTemplate' => $this->pdfTemplate->hasTemplate() ? [
                 'originalFilename' => $this->pdfTemplate->originalFilename(),
                 'sizeBytes' => $this->pdfTemplate->sizeBytes(),
+            ] : null,
+            'wordTemplate' => $this->wordTemplate->hasTemplate() ? [
+                'originalFilename' => $this->wordTemplate->originalFilename(),
+                'sizeBytes' => $this->wordTemplate->sizeBytes(),
             ] : null,
         ]);
     }
@@ -121,6 +129,30 @@ class ManagementController extends Controller
         $this->pdfTemplate->delete();
 
         return back()->with('status', 'PDF-Vorlage entfernt.');
+    }
+
+    public function uploadWordTemplate(Request $request): RedirectResponse
+    {
+        $this->ensureManager($this->roles($request));
+
+        $data = $request->validate(['file' => ['required', 'file']]);
+
+        try {
+            $this->wordTemplate->store($data['file'], $this->sub($request));
+        } catch (ValidationException $e) {
+            return back()->withErrors($e->errors());
+        }
+
+        return back()->with('status', 'Word-Vorlage gespeichert.');
+    }
+
+    public function deleteWordTemplate(Request $request): RedirectResponse
+    {
+        $this->ensureManager($this->roles($request));
+
+        $this->wordTemplate->delete();
+
+        return back()->with('status', 'Word-Vorlage entfernt.');
     }
 
     public function archivedMethods(Request $request): Response

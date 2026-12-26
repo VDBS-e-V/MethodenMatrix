@@ -2032,3 +2032,37 @@ Projektverantwortlichen - kein Merge ohne ausdrückliche Freigabe.
   Fehler (nur vorbestehende, unabhängige Befunde: fehlendes `phpoffice/
   phpword`-Paket, `env()`-Aufrufe in zwei Tests, Standard-Beispieltest).
   `npm run lint`/`npm run build`: erfolgreich.
+
+## Word-Export: Platzhalter-Vorlage | implementiert
+
+- Ausgangsfrage: PDF-Deckblatt als Word statt PDF umsetzen, oder mehr
+  Gestaltungsoptionen für PDF. Davon abgeraten (Format nicht die
+  Ursache, Konvertierung bräuchte LibreOffice oder einen externen
+  Dienst). Auf Rückfrage präzisiert: Word-Vorlage mit **Platzhaltern**
+  für den ganzen Methoden-Export gewünscht, Ausgabeformat bleibt .docx.
+- Neue globale Einstellung `word_export_templates`
+  (Migration/Modell/`WordTemplateService`, exakt analog zur
+  PDF-Deckblatt-Vorlage) - Upload/Ersetzen/Entfernen einer .docx-Datei
+  mit Platzhaltern, 10-MB-Limit.
+- Neuer Service `MethodWordTemplateService`: setzt `${titel}`,
+  `${kurzbeschreibung}`, `${phase}`, `${dauer}`, `${gruppengroesse}`,
+  `${sozialformen}`, `${durchfuehrungsort}`, `${schlagwoerter}`,
+  `${material}`, `${durchfuehrung}`, `${entwurfshinweis}` mit
+  `PhpWord\TemplateProcessor` ein. `MethodWordService` nutzt die
+  Vorlage, sofern hinterlegt, sonst bleibt das bisherige Layout der
+  Rückfallpfad.
+- Verwaltungsoberfläche um eine zweite Karte analog zur PDF-Vorlage
+  ergänzt, inkl. ausklappbarer Platzhalter-Referenz.
+- **Bewusste Einschränkung:** Material/Durchführung werden auf reinen
+  Text reduziert (Absatz-/Listengrenzen bleiben als Word-Zeilenumbrüche
+  erhalten, Formatierung wie fett/Listen/Links geht verloren) - eine
+  robustere Rich-Text-Lösung ließ sich lokal nicht gegen die echte
+  PHPWord-Bibliothek testen (fehlende PHP-Erweiterung `gd` auf dieser
+  Maschine, Composer kann `phpoffice/phpword` deshalb nicht installieren
+  - Umgebungsproblem, kein Projektproblem, in CI vorhanden).
+- Neuer Feature-Test (`WordTemplateTest`) baut eine echte Vorlage per
+  PHPWord, prüft den erzeugten Export auf korrekt ersetzte Platzhalter
+  inkl. Zeilenumbruch und auf keine rohen Platzhalter mehr - ließ sich
+  aus demselben Grund nicht lokal ausführen, läuft in CI.
+- `phpstan analyse`: keine neuen Fehler außer der bereits dokumentierten
+  `phpoffice/phpword`-Lücke. `npm run lint`/`npm run build`: erfolgreich.

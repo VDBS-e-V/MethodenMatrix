@@ -5,6 +5,8 @@ namespace App\Modules\Export\Services;
 use App\Modules\Methods\Models\Method;
 use App\Modules\Methods\Models\MethodVersion;
 use App\Modules\Methods\Services\EditorImageInlinerService;
+use App\Modules\Methods\Services\MethodWordTemplateService;
+use App\Modules\Methods\Services\WordTemplateService;
 use App\Modules\Methods\Support\MethodLabels;
 use LogicException;
 use PhpOffice\PhpWord\IOFactory;
@@ -20,10 +22,21 @@ use PhpOffice\PhpWord\Shared\Html;
  * QR-Code (ergibt in einem bearbeitbaren Format keinen Sinn) und **kein**
  * automatisches Einbetten von PDF-Anhängen als Seiten - Anhänge bleiben
  * separat herunterladbar.
+ *
+ * Seit 2026-12-26 (siehe docs/DECISIONS.md): Ist eine
+ * Platzhalter-Vorlage hinterlegt ({@see WordTemplateService}), wird
+ * stattdessen {@see MethodWordTemplateService} verwendet und die
+ * Verwaltung bestimmt Layout/Positionierung selbst über die hochgeladene
+ * .docx-Datei - das hier fest aufgebaute Layout bleibt der
+ * Rückfallpfad ohne hinterlegte Vorlage.
  */
 final class MethodWordService
 {
-    public function __construct(private readonly EditorImageInlinerService $images = new EditorImageInlinerService) {}
+    public function __construct(
+        private readonly EditorImageInlinerService $images = new EditorImageInlinerService,
+        private readonly WordTemplateService $template = new WordTemplateService,
+        private readonly MethodWordTemplateService $templateFiller = new MethodWordTemplateService,
+    ) {}
 
     public function generateForPublished(Method $method): string
     {
@@ -43,6 +56,12 @@ final class MethodWordService
 
     private function generate(MethodVersion $version, bool $isDraftPreview): string
     {
+        $templatePath = $this->template->path();
+
+        if ($templatePath !== null) {
+            return $this->templateFiller->fill($templatePath, $version, $isDraftPreview);
+        }
+
         $phpWord = new PhpWord;
         $section = $phpWord->addSection();
 
