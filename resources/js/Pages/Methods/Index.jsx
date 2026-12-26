@@ -42,6 +42,13 @@ export default function MethodsIndex({ methods, canManage }) {
         ));
     }
 
+    const allSelected = methods.length > 0 && selected.length === methods.length;
+    const someSelected = selected.length > 0 && ! allSelected;
+
+    function toggleAll() {
+        setSelected(allSelected ? [] : methods.map((method) => method.id));
+    }
+
     // Massenverwaltung (Ergänzung zur bereits bestehenden Mehrfachauswahl
     // fürs Sammel-PDF): dieselbe Auswahl zusätzlich für eine echte
     // Verwaltungsaktion nutzbar machen, statt jede Methode einzeln über
@@ -127,9 +134,21 @@ export default function MethodsIndex({ methods, canManage }) {
             ) : (
                 <>
                     <div className="mt-6 flex items-center justify-between">
-                        <p className="text-sm text-gray-600">
-                            {selected.length > 0 ? `${selected.length} ausgewählt` : 'Methoden für Sammel-PDF oder Massenverwaltung auswählen'}
-                        </p>
+                        <div className="flex items-center gap-3">
+                            <label className="flex items-center gap-2 text-sm text-gray-700">
+                                <input
+                                    type="checkbox"
+                                    checked={allSelected}
+                                    ref={(el) => { if (el) el.indeterminate = someSelected; }}
+                                    onChange={toggleAll}
+                                    className="h-4 w-4 rounded border-gray-300"
+                                />
+                                Alle auswählen
+                            </label>
+                            <p className="text-sm text-gray-600">
+                                {selected.length > 0 ? `${selected.length} ausgewählt` : 'Methoden für Sammel-PDF oder Massenverwaltung auswählen'}
+                            </p>
+                        </div>
                         <div className="flex items-center gap-3">
                             {batchPdfError && <p className="text-sm text-error">{batchPdfError}</p>}
                             {canManage && (

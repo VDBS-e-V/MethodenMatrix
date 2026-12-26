@@ -2017,3 +2017,9 @@ Projektverantwortlichen - kein Merge ohne ausdrückliche Freigabe.
 - Gesamte Methods-/Management-Testsuite lokal: 48/48 grün.
 - `phpstan analyse`: keine neuen Fehler. `./vendor/bin/pint --test`:
   grün. `npm run lint`/`npm run build`: erfolgreich.
+
+## Alle auswählen für Massenverwaltung | implementiert
+
+- Methodenübersicht und Entwürfe: Checkbox "Alle auswählen" über der
+  Liste, mit Zustand "unbestimmt", wenn nur ein Teil ausgewählt ist.
+- `npm run lint`/`npm run build`: erfolgreich.

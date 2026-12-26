@@ -38,6 +38,13 @@ export default function MethodsDrafts({ drafts }) {
         ));
     }
 
+    const allSelected = drafts.length > 0 && selected.length === drafts.length;
+    const someSelected = selected.length > 0 && ! allSelected;
+
+    function toggleAll() {
+        setSelected(allSelected ? [] : drafts.map((draft) => draft.methodId));
+    }
+
     function bulkDiscard() {
         if (selected.length === 0) {
             return;
@@ -65,9 +72,21 @@ export default function MethodsDrafts({ drafts }) {
             ) : (
                 <>
                     <div className="mt-6 flex items-center justify-between">
-                        <p className="text-sm text-gray-600">
-                            {selected.length > 0 ? `${selected.length} ausgewählt` : 'Entwürfe für Massenverwaltung auswählen'}
-                        </p>
+                        <div className="flex items-center gap-3">
+                            <label className="flex items-center gap-2 text-sm text-gray-700">
+                                <input
+                                    type="checkbox"
+                                    checked={allSelected}
+                                    ref={(el) => { if (el) el.indeterminate = someSelected; }}
+                                    onChange={toggleAll}
+                                    className="h-4 w-4 rounded border-gray-300"
+                                />
+                                Alle auswählen
+                            </label>
+                            <p className="text-sm text-gray-600">
+                                {selected.length > 0 ? `${selected.length} ausgewählt` : 'Entwürfe für Massenverwaltung auswählen'}
+                            </p>
+                        </div>
                         <button
                             type="button"
                             disabled={selected.length === 0}
