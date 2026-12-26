@@ -1879,3 +1879,29 @@ Projektverantwortlichen - kein Merge ohne ausdrückliche Freigabe.
   (`<a>` mit Rahmen) darin war aber nur so hoch wie ihr Inhalt.
 - `quick-link.css`: `height: 100%` + `box-sizing: border-box` ergänzt.
 - `npm run build`: erfolgreich.
+
+## Ribbon-Markenelement (.vdbs-highlight) für Hero-Titel und Nav-Hover | implementiert
+
+- Wunsch anhand eines Styleguide-Screenshots ("Style guide"/"Entwurf"
+  auf gedrehtem Mint-Band, Lila-Schrift, NeulandFont): Design "für Titel
+  öfter nutzen" und bei Header-Menü-Links einsetzen.
+- `.vdbs-highlight`/`Components/Highlight.jsx` existierten bereits 1:1
+  aus dem Vereinsportal übernommen, wurden aber bislang nirgends
+  verwendet.
+- Zielkonflikt vor Umsetzung geklärt (siehe docs/DECISIONS.md,
+  2026-12-26): NeulandFont ist laut tokens.css ausdrücklich nur für
+  `--font-size-display` (Hero-/Kampagnentitel) vorgesehen, nicht für
+  die kleineren regulären Seitentitel. Auf Rückfrage: nur echte
+  Hero-Titel bekommen das Ribbon.
+- Einziger echter Hero-Titel der Anwendung: "MethodenMatrix" auf der
+  öffentlichen Startseite (`Public/Information.jsx`) - jetzt
+  `<Highlight>` in `--font-size-display`-Größe. Die 16 übrigen
+  Seitentitel bleiben unverändert.
+- Header-Menü-Links (`resources/css/app.css`, bewusst nicht in
+  `resources/css/vdbs/` - keine 1:1-Übernahme): Ribbon erscheint
+  zusätzlich zur bestehenden Unterstreichung bei Hover/Fokus, über die
+  bestehenden Tokens `--bg-highlight`/`--text-on-highlight`.
+  `prefers-reduced-motion` respektiert.
+- Per Headless-Screenshot verifiziert (Hero-Titel-Rendering,
+  Ribbon-Regel im kompilierten CSS-Bundle vorhanden).
+- `npm run lint`/`npm run build`: erfolgreich.
