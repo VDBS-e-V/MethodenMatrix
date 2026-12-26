@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
+import Highlight from '@/Components/Highlight';
 import SearchField from '@/Components/Forms/SearchField';
 import Input from '@/Components/Forms/Input';
 import Select from '@/Components/Forms/Select';
@@ -121,7 +122,7 @@ export default function SearchIndex({
         <PublicLayout>
             <Head title="Suche" />
 
-            <h1 className="text-2xl font-semibold text-gray-900">Suche</h1>
+            <h1 className="inline-block"><Highlight>Suche</Highlight></h1>
 
             <form onSubmit={apply} className="mt-6">
                 <SearchField

@@ -36,6 +36,18 @@ final class ImportRowValidator
         $fields['material_html'] = $this->sanitizer->sanitize($raw['material'] ?? null);
         $fields['durchfuehrung_html'] = $this->sanitizer->sanitize($raw['durchfuehrung'] ?? null);
 
+        // Formatversion 3 (docs/DECISIONS.md 2026-12-26): "kein Material
+        // erforderlich" wie im Editor - bei "ja" wird ein ggf. trotzdem
+        // ausgefülltes "material"-Feld ignoriert statt einen Fehler zu
+        // erzeugen, analog zu gruppengroesse_max bei
+        // gruppengroesse_unbegrenzt.
+        [$fields['material_not_required'], $materialNotRequiredError] = $this->parseYesNo($raw['material_nicht_erforderlich'] ?? null);
+        $this->addIfPresent($errors, 'material_nicht_erforderlich', $materialNotRequiredError);
+
+        if ($fields['material_not_required']) {
+            $fields['material_html'] = null;
+        }
+
         [$fields['duration_min_minutes'], $durationMinError] = $this->parsePositiveInteger($raw['dauer_min'] ?? null, 'Dauer (Minimum)');
         [$fields['duration_max_minutes'], $durationMaxError] = $this->parsePositiveInteger($raw['dauer_max'] ?? null, 'Dauer (Maximum)');
         $this->addIfPresent($errors, 'dauer_min', $durationMinError);

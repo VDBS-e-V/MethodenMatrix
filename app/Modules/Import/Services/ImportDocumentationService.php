@@ -28,8 +28,14 @@ final class ImportDocumentationService
      * heruntergeladenes, noch nicht aktualisiertes Vorlagendokument
      * bleibt also weiterhin importierbar, die vier neuen Felder bleiben
      * dabei einfach leer).
+     *
+     * Formatversion 3 (docs/DECISIONS.md 2026-12-26): zusätzliche,
+     * ebenso optionale Spalte `material_nicht_erforderlich` (`ja`/`nein`)
+     * - entspricht "kein Material erforderlich" im Editor. Aus demselben
+     * Rückwärtskompatibilitätsgrund wie Formatversion 2 wieder am Ende
+     * angehängt statt bestehende Spalten umzusortieren.
      */
-    public const FORMAT_VERSION = 2;
+    public const FORMAT_VERSION = 3;
 
     /** @return array{phases: list<string>, socialForms: list<string>, workshopSeries: list<string>, methodTypes: list<string>} */
     public function currentReferenceValues(): array
@@ -85,7 +91,7 @@ final class ImportDocumentationService
         | Spalte | Pflicht | Typ/Format | Beispiel |
         |---|---|---|---|
         | `titel` | nein | Text | `Blitzlichtrunde` |
-        | `material` | nein | Text, eingeschränktes HTML erlaubt (siehe unten) | `<p>Moderationskarten, Stifte</p>` |
+        | `material` | nein | Text, eingeschränktes HTML erlaubt (siehe unten); wird ignoriert, falls `material_nicht_erforderlich` gesetzt ist | `<p>Moderationskarten, Stifte</p>` |
         | `durchfuehrung` | nein | Text, eingeschränktes HTML erlaubt (siehe unten) | `<p>Jede Person nennt ein Wort...</p>` |
         | `dauer_min` | nein | Ganzzahl (Minuten) | `10` |
         | `dauer_max` | nein | Ganzzahl (Minuten), ≥ `dauer_min` | `20` |
@@ -99,6 +105,7 @@ final class ImportDocumentationService
         | `methodentyp` | nein | genau ein Name aus der aktuellen Liste (siehe unten) | `Energizer` |
         | `durchfuehrungsort` | nein | `drinnen`/`draußen`/`beides` (leer = keine Angabe) | `drinnen` |
         | `schlagwoerter` | nein | Mehrfachwert, beliebige Namen (unbekannte werden automatisch angelegt) | `Bewegung;Konzentration` |
+        | `material_nicht_erforderlich` | nein | `ja`/`nein` (leer = `nein`); bei `ja` wird `material` ignoriert | `nein` |
 
         ## Eingeschränktes HTML (`material`, `durchfuehrung`)
 
@@ -203,7 +210,7 @@ final class ImportDocumentationService
             </thead>
             <tbody>
                 <tr><td><code>titel</code></td><td>nein</td><td>Text</td><td>Blitzlichtrunde</td></tr>
-                <tr><td><code>material</code></td><td>nein</td><td>Text, eingeschränktes HTML</td><td>Moderationskarten, Stifte</td></tr>
+                <tr><td><code>material</code></td><td>nein</td><td>Text, eingeschränktes HTML; wird ignoriert, falls material_nicht_erforderlich gesetzt ist</td><td>Moderationskarten, Stifte</td></tr>
                 <tr><td><code>durchfuehrung</code></td><td>nein</td><td>Text, eingeschränktes HTML</td><td>Jede Person nennt ein Wort...</td></tr>
                 <tr><td><code>dauer_min</code></td><td>nein</td><td>Ganzzahl (Minuten)</td><td>10</td></tr>
                 <tr><td><code>dauer_max</code></td><td>nein</td><td>Ganzzahl (Minuten), ≥ dauer_min</td><td>20</td></tr>
@@ -217,6 +224,7 @@ final class ImportDocumentationService
                 <tr><td><code>methodentyp</code></td><td>nein</td><td>genau ein Wert aus aktueller Liste</td><td>Energizer</td></tr>
                 <tr><td><code>durchfuehrungsort</code></td><td>nein</td><td>drinnen/draußen/beides (leer = keine Angabe)</td><td>drinnen</td></tr>
                 <tr><td><code>schlagwoerter</code></td><td>nein</td><td>Mehrfachwert, unbekannte werden angelegt</td><td>Bewegung;Konzentration</td></tr>
+                <tr><td><code>material_nicht_erforderlich</code></td><td>nein</td><td>ja/nein (leer = nein); bei ja wird material ignoriert</td><td>nein</td></tr>
             </tbody>
         </table>
 

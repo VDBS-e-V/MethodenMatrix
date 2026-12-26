@@ -62,6 +62,7 @@ final class MethodExportService
             'methodentyp' => $version->methodType?->name,
             'durchfuehrungsort' => MethodLabels::locationImportValue($version),
             'schlagwoerter' => $version->tags->pluck('name')->implode(';'),
+            'material_nicht_erforderlich' => $version->material_not_required ? 'ja' : 'nein',
             // Nur im Export (EXPORT_CONTRACT.md Abschnitt 1): filteredQuery()
             // liefert ausschliesslich veroeffentlichte Staende (gleiche
             // Sichtbarkeit wie Suche/Methodenuebersicht), daher hier immer

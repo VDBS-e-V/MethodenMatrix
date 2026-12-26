@@ -3,6 +3,7 @@
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\InstallerGate;
 use App\Http\Middleware\UpdateGate;
+use App\Modules\Auth\Services\PortalUserResolver;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -41,6 +42,27 @@ return Application::configure(basePath: dirname(__DIR__))
                 && $request->expectsJson() === false
                 && in_array($status, [403, 404, 419, 429, 500, 503], true)
             ) {
+                // 'auth.user' (HandleInertiaRequests) liest das Request-Attribut
+                // 'portal_user', das nur RequiresPortalSession setzt - fuer eine
+                // ungematchte Route (z. B. vertippte URL, siehe routes/web.php
+                // "Fallback fuer ungematchte URLs") oder einen Fehler VOR dieser
+                // Middleware (419 durch VerifyCsrfToken) lief sie nie, der Header
+                // zeigte den Anmeldestatus bislang also faelschlich immer als
+                // "abgemeldet", selbst bei einer gueltigen Sitzung. Bestmoegliche
+                // Nacherfassung (siehe PortalUserResolver, bewusst NICHT fail-closed
+                // wie RequiresPortalSession selbst - hier geht es nur um die
+                // Kopfzeilen-Anzeige der Fehlerseite, nicht um geschuetzten Zugriff).
+                // hasSession(): ohne den web.php-Fallback liefe eine ungematchte
+                // URL ohne jede "web"-Middleware (auch ohne StartSession) durch -
+                // PortalUserResolver braucht aber eine gestartete Session.
+                if ($request->attributes->get('portal_user') === null && $request->hasSession()) {
+                    $portalUser = app(PortalUserResolver::class)->resolveBestEffort();
+
+                    if ($portalUser !== null) {
+                        $request->attributes->set('portal_user', $portalUser);
+                    }
+                }
+
                 return Inertia::render('Errors/Error', ['status' => $status])
                     ->toResponse($request)
                     ->setStatusCode($status);

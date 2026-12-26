@@ -75,3 +75,22 @@ Route::prefix('update')->name('update.')->group(function () {
     Route::get('/sicherung', [UpdateController::class, 'downloadBackup'])->name('backup.download');
     Route::post('/wiederherstellung', [UpdateController::class, 'restoreBackup'])->name('backup.restore');
 });
+
+/*
+|--------------------------------------------------------------------------
+| Fallback fuer ungematchte URLs (z. B. vertippte Adresse)
+|--------------------------------------------------------------------------
+|
+| Ohne diese Route faellt eine nicht existierende URL direkt auf die
+| Routing-Ebene durch, BEVOR die "web"-Middlewaregruppe (u. a. StartSession)
+| ueberhaupt laeuft - die in bootstrap/app.php registrierte Fehlerbehandlung
+| koennte den Anmeldestatus fuer den Fehlerseiten-Header dann nicht einmal
+| bestmoeglich nacherfassen (PortalUserResolver braucht eine gestartete
+| Session). Dieser Fallback ist eine echte, gematchte Route innerhalb der
+| "web"-Gruppe (siehe withRouting() in bootstrap/app.php) und sorgt dafuer,
+| dass die Session zuverlaessig existiert, bevor der 404 ausgeloest wird.
+|
+*/
+Route::fallback(function () {
+    abort(404);
+});

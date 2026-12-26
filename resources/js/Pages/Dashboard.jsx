@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
+import Highlight from '@/Components/Highlight';
 import SearchField from '@/Components/Forms/SearchField';
 import Button from '@/Components/Forms/Button';
 import EmptyState from '@/Components/EmptyState';
@@ -36,8 +37,8 @@ export default function Dashboard({ name, roles, qualifications, contentAccess, 
         <PublicLayout>
             <Head title="Startseite" />
             <div className="mx-auto max-w-4xl py-8">
-                <h1 className="text-2xl font-semibold text-gray-900">
-                    Willkommen{name ? `, ${name}` : ''}
+                <h1 className="inline-block">
+                    <Highlight>Willkommen{name ? `, ${name}` : ''}</Highlight>
                 </h1>
 
                 <form onSubmit={search} className="mt-6 flex items-center gap-2">

@@ -1879,3 +1879,193 @@ Projektverantwortlichen - kein Merge ohne ausdrückliche Freigabe.
   (`<a>` mit Rahmen) darin war aber nur so hoch wie ihr Inhalt.
 - `quick-link.css`: `height: 100%` + `box-sizing: border-box` ergänzt.
 - `npm run build`: erfolgreich.
+
+## Ribbon-Markenelement (.vdbs-highlight) für Hero-Titel und Nav-Hover | implementiert
+
+- Wunsch anhand eines Styleguide-Screenshots ("Style guide"/"Entwurf"
+  auf gedrehtem Mint-Band, Lila-Schrift, NeulandFont): Design "für Titel
+  öfter nutzen" und bei Header-Menü-Links einsetzen.
+- `.vdbs-highlight`/`Components/Highlight.jsx` existierten bereits 1:1
+  aus dem Vereinsportal übernommen, wurden aber bislang nirgends
+  verwendet.
+- Zielkonflikt vor Umsetzung geklärt (siehe docs/DECISIONS.md,
+  2026-12-26): NeulandFont ist laut tokens.css ausdrücklich nur für
+  `--font-size-display` (Hero-/Kampagnentitel) vorgesehen, nicht für
+  die kleineren regulären Seitentitel. Auf Rückfrage: nur echte
+  Hero-Titel bekommen das Ribbon.
+- Einziger echter Hero-Titel der Anwendung: "MethodenMatrix" auf der
+  öffentlichen Startseite (`Public/Information.jsx`) - jetzt
+  `<Highlight>` in `--font-size-display`-Größe. Die 16 übrigen
+  Seitentitel bleiben unverändert.
+- Header-Menü-Links (`resources/css/app.css`, bewusst nicht in
+  `resources/css/vdbs/` - keine 1:1-Übernahme): Ribbon erscheint
+  zusätzlich zur bestehenden Unterstreichung bei Hover/Fokus, über die
+  bestehenden Tokens `--bg-highlight`/`--text-on-highlight`.
+  `prefers-reduced-motion` respektiert.
+- Per Headless-Screenshot verifiziert (Hero-Titel-Rendering,
+  Ribbon-Regel im kompilierten CSS-Bundle vorhanden).
+- `npm run lint`/`npm run build`: erfolgreich.
+
+## Ribbon-Markenelement: doch auf alle Seitentitel ausgeweitet | implementiert
+
+- Nachtrag zum vorigen Abschnitt (siehe docs/DECISIONS.md, 2026-12-26):
+  ausdrücklicher Folgeauftrag, die zuvor nur für den Hero-Titel
+  geltende Einschränkung aufzuheben.
+- Alle 15 übrigen Seitentitel (Suche, Verwaltung, Workshop-Reihen,
+  Methoden, Methoden-Detail, Methode bearbeiten, Entwürfe,
+  Methodenimport, Importvorschau, Importhistorie, Referenzdaten
+  verwalten, Archivierte Methoden, Nutzereinstellungen,
+  Dashboard-Begrüßung, Workshop-Reihen-Detail) jetzt ebenfalls in
+  `<Highlight>` gewrappt (NeulandFont, Mint-Band).
+- Bisherige feste Tailwind-Größe (`text-2xl`) dafür entfernt - die
+  Titel fallen auf die globale `--font-size-h1`-Regel zurück (32-48px
+  statt 24px), was die Lesbarkeit des Marker-Fonts gegenüber der
+  ursprünglich befürchteten kleinen Größe verbessert.
+- Per Screenshot mit einem bewusst langen Beispieltitel geprüft:
+  Umbruch über zwei Zeilen bleibt lesbar.
+- `npm run lint`/`npm run build`: erfolgreich.
+
+## Ribbon-Rahmen oben/unten verkleinert | implementiert
+
+- Rückmeldung nach Sichtung: Rahmen oben/unten deutlich kleiner.
+- `.vdbs-highlight`: `padding` von `0.1em 0.5em` auf `0.02em 0.5em`
+  (nur vertikal verkleinert), `line-height` von `1.3` auf `1.1`.
+- Per Screenshot geprüft: Unterlängen (g/j/y) werden bei der knapperen
+  Zeilenhöhe nicht abgeschnitten.
+- `npm run build`: erfolgreich.
+
+## Header-Menü-Ribbon: knapperer Rahmen, Text darf überstehen | implementiert
+
+- Rückmeldung anhand zweier Bilder (bisheriges Ribbon, Styleguide-
+  Beispiel mit überstehenden Randbuchstaben).
+- Rahmenhöhe war an die ganze Touch-Target-Linkfläche gebunden
+  (`inset:0`), dadurch bei Rotation unverhältnismäßig groß - jetzt über
+  `top:50%`/`height:1.15em`/`translateY(-50%)` fest an die Textzeile
+  gebunden, unabhängig von der Linkflächenhöhe.
+- Seitliche Polsterung von `-0.4em` (größer als Text) auf `0.2em`
+  (kleiner als Text) umgestellt - Randbuchstaben ragen jetzt bewusst
+  leicht über das Band hinaus.
+- Bestehende Unterstreichung bei Hover/aktivem Link vollständig
+  entfernt - das Ribbon ist das alleinige Signal.
+- Bei echter Desktop-Breite (≥1100px) per Screenshot verifiziert
+  (ein erster Test bei zu schmaler Fensterbreite hatte fälschlich die
+  mobile Spalten-Regel getroffen, siehe docs/DECISIONS.md).
+- `npm run lint`/`npm run build`: erfolgreich.
+
+## Header-Menü-Ribbon: seitlich wieder mehr Platz | implementiert
+
+- Rückmeldung: seitliche Polsterung (vorher enger als Text, Buchstaben
+  ragten über den Rand) sollte nach links/rechts mehr Platz lassen.
+- `left`/`right` von `0.2em` auf `-0.3em` - Band wieder breiter als der
+  Text, spürbarer Abstand statt überstehender Buchstaben.
+- Bei echter Desktop-Breite (≥1100px) per Screenshot verifiziert.
+- `npm run lint`/`npm run build`: erfolgreich.
+
+## Fehlerseite: vorhandenes .vdbs-error-page-Markenelement eingesetzt | implementiert
+
+- Wunsch "Ergänze Fehlerseiten" im Anschluss an die Ribbon-Arbeit.
+- `.vdbs-error-page` existierte wie `.vdbs-highlight` bereits 1:1 aus
+  dem Vereinsportal übernommen, war aber unbenutzt - die Fehlerseite
+  (403/404/419/429/500/503) nutzte bislang nur eine eigene
+  Minimalgestaltung.
+- Jetzt: Eyebrow, Titel in NeulandFont/`--font-size-display` (hier von
+  der Komponente selbst als Hero-Kontext vorgesehen, kein
+  Zielkonflikt), Lead-/Stütztext, Aktionsreihe, große blasse
+  Hintergrund-Statusnummer, linker Rand nach Schweregrad
+  (info/warning/danger).
+- Eigene Einordnung: 404 info, 419/429 warning (selbst behebbar durch
+  Neuladen/Warten), 403/500/503 danger. Bei 419 zusätzlicher
+  "Seite neu laden"-Knopf.
+- Kein PHP geändert, keine bestehenden Tests betroffen.
+- Per Screenshot aller drei Akzentfarben verifiziert.
+- `npm run lint`/`npm run build`: erfolgreich.
+
+## Fehlerseiten-Header: Anmeldestatus auch bei ungematchten Routen | implementiert
+
+- Rückmeldung per Screenshot: echte 404-Seite zeigte Anmelden-Knopf
+  trotz gültiger Sitzung.
+- Ursache: `RequiresPortalSession` (setzt `portal_user`) läuft nur für
+  tatsächlich gematchte, geschützte Routen - bei einer ungematchten URL
+  (Tippfehler) läuft noch nicht einmal `StartSession`.
+- `Route::fallback()` in `routes/web.php` fängt ungematchte URLs
+  innerhalb der normalen `web`-Gruppe ab (Session existiert dadurch
+  zuverlässig), bevor `abort(404)` ausgelöst wird.
+- Neuer Service `PortalUserResolver`: bestmögliche, NICHT fail-closed
+  Nacherfassung des Anmeldestatus für die Fehlerseiten-Kopfzeile -
+  jede Störung (kein Token, Portal nicht erreichbar) führt zur
+  bisherigen abgemeldeten Ansicht, nie zu einem eigenen Fehler.
+- Neuer Feature-Test (`ErrorPageAuthTest`, 2 Tests) für beide Fälle.
+- Gesamte Testsuite lokal: 223/235 grün, die 12 Fehlschläge sind
+  ausschließlich bereits bekannte, unabhängige Lücken dieser Maschine
+  (fehlendes `sodium`, zwei MySQL-Konfigurationstests).
+- `phpstan analyse`: keine neuen Fehler. `./vendor/bin/pint --test`:
+  grün. `npm run build`: erfolgreich.
+
+## Massenverwaltung für Methoden und Entwürfe | implementiert
+
+- Methodenübersicht: bestehende Mehrfachauswahl (bisher nur Sammel-PDF)
+  teilt sich den Auswahlzustand jetzt mit "Ausgewählte archivieren"
+  (nur `canManage`).
+- Entwürfe: neue Mehrfachauswahl + "Ausgewählte verwerfen".
+- Zwei neue Routen/Controller-Methoden (`bulkArchive`/`bulkDiscard`),
+  nutzen dieselbe `MethodLifecycleService`-Logik wie die bestehenden
+  Einzelaktionen. Nicht (mehr) zutreffende Auswahlen werden
+  übersprungen statt die ganze Anfrage abzubrechen (Status meldet
+  erledigte und übersprungene Anzahl).
+- 6 neue Feature-Tests (`MethodBulkActionsTest`): Erfolgsfall,
+  Teilfehlschlag, Rollenprüfung je Aktion.
+- Gesamte Methods-/Management-Testsuite lokal: 48/48 grün.
+- `phpstan analyse`: keine neuen Fehler. `./vendor/bin/pint --test`:
+  grün. `npm run lint`/`npm run build`: erfolgreich.
+
+## Alle auswählen für Massenverwaltung | implementiert
+
+- Methodenübersicht und Entwürfe: Checkbox "Alle auswählen" über der
+  Liste, mit Zustand "unbestimmt", wenn nur ein Teil ausgewählt ist.
+- `npm run lint`/`npm run build`: erfolgreich.
+
+## Massenaktionen: Entwurf/Fertig-Übergänge | implementiert
+
+- Methodenübersicht: "Ausgewählte als Entwurf bearbeiten" (Fertig ->
+  Entwurf) öffnet je Methode einen Entwurf über `openDraft()`; der
+  veröffentlichte Stand bleibt sichtbar. Fremde bestehende Entwürfe
+  werden übersprungen.
+- Entwurfsliste: "Ausgewählte veröffentlichen" (Entwurf -> Fertig) nutzt
+  `publish()`; unvollständige Entwürfe werden übersprungen.
+- Der Sammel-PDF-Download ist bereits vorhanden ("Als Sammel-PDF
+  exportieren") und unverändert.
+- 3 neue Tests in `MethodBulkActionsTest` (9 gesamt); Methods-/Management
+  lokal 51/51 grün, Lint, Build, Pint, PHPStan sauber.
+
+## Qualitätsanalyse und -kontrolle | implementiert
+
+- Neuer Verwaltungsreiter "Qualität" (/qualitaet, nur `canManage`).
+- `MethodQualityService` prüft alle nicht archivierten Methoden
+  (jeweils aktuellster Stand: Entwurf, sonst veröffentlicht) auf
+  fehlende Pflichtangaben (rot - spiegelt die Veröffentlichungsregeln
+  aus MethodLifecycleService::validateForPublication()) sowie Hinweise
+  (gelb: Kurzbeschreibung, Schlagwörter, Durchführungsort fehlt,
+  Entwurf seit über 30 Tagen unverändert, doppelter Titel).
+- Nur Methoden mit mindestens einem Befund erscheinen in der Liste;
+  Zeile verlinkt direkt in den Editor.
+- 5 neue Feature-Tests (`MethodQualityTest`); Methods-/Management-Suite
+  lokal 56/56 grün. `phpstan analyse`: keine neuen Fehler.
+  `./vendor/bin/pint --test`: grün. `npm run lint`/`npm run build`:
+  erfolgreich.
+
+## Import: material_nicht_erforderlich | implementiert
+
+- Wunsch: Import soll die Option "Kein Material" unterstützen
+  (entspricht `material_not_required` im Editor).
+- Neue, fünfzehnte Spalte `material_nicht_erforderlich` (ja/nein),
+  Formatversion 2 -> 3 (neue Spalte ans Ende angehängt,
+  rückwärtskompatibel). Bei "ja" wird ein trotzdem ausgefülltes
+  `material`-Feld ignoriert statt einen Fehler zu erzeugen.
+- Export-Gegenstück ergänzt (`MethodExportService`), da
+  EXPORT_CONTRACT.md das Exportschema ausdrücklich identisch zum
+  Importschema vorschreibt ("damit rückimportierbar").
+- IMPORT_CONTRACT.md/EXPORT_CONTRACT.md aktualisiert.
+- 4 neue Unit-Tests (`ImportRowValidatorTest`), 2 bestehende Tests an
+  neue Spalte/Formatversion angepasst. Import-/Export-/Unit-Suite
+  lokal 63/63 grün. `phpstan analyse`: keine neuen Fehler.
+  `./vendor/bin/pint --test`: grün.

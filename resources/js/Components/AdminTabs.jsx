@@ -19,6 +19,7 @@ const TABS = [
     { href: '/verwaltung', label: 'Übersicht' },
     { href: '/methoden', label: 'Methoden' },
     { href: '/methoden/entwuerfe', label: 'Entwürfe' },
+    { href: '/qualitaet', label: 'Qualität' },
     { href: '/verwaltung/archiv', label: 'Archiv' },
     { href: '/referenzdaten', label: 'Referenzdaten' },
     { href: '/import', label: 'Import' },

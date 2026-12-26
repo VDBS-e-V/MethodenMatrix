@@ -4,6 +4,7 @@ use App\Modules\Auth\Http\Middleware\RequiresPortalSession;
 use App\Modules\Methods\Http\Controllers\MethodAttachmentController;
 use App\Modules\Methods\Http\Controllers\MethodController;
 use App\Modules\Methods\Http\Controllers\MethodPdfController;
+use App\Modules\Methods\Http\Controllers\MethodQualityController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -23,7 +24,15 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['web', RequiresPortalSession::class])->name('methods.')->group(function () {
     Route::get('/methoden', [MethodController::class, 'index'])->name('index');
     Route::get('/methoden/entwuerfe', [MethodController::class, 'drafts'])->name('drafts');
+    Route::get('/qualitaet', [MethodQualityController::class, 'index'])->name('quality');
     Route::post('/methoden', [MethodController::class, 'store'])->name('store');
+
+    // Massenverwaltung (Methodenübersicht/Entwürfe): statische Pfade,
+    // daher wie oben beschrieben vor {method} registriert.
+    Route::post('/methoden/massenaktionen/archivieren', [MethodController::class, 'bulkArchive'])->name('bulk-archive');
+    Route::delete('/methoden/massenaktionen/entwuerfe', [MethodController::class, 'bulkDiscard'])->name('bulk-discard');
+    Route::post('/methoden/massenaktionen/veroeffentlichen', [MethodController::class, 'bulkPublish'])->name('bulk-publish');
+    Route::post('/methoden/massenaktionen/entwurf-oeffnen', [MethodController::class, 'bulkOpenDraft'])->name('bulk-open-draft');
 
     Route::get('/methoden/{method}', [MethodController::class, 'show'])->name('show');
     Route::get('/methoden/{method}/bearbeiten', [MethodController::class, 'edit'])->name('edit');

@@ -1,5 +1,6 @@
 import { Head, router } from '@inertiajs/react';
 import AdminTabs from '@/Components/AdminTabs';
+import Highlight from '@/Components/Highlight';
 import PublicLayout from '@/Layouts/PublicLayout';
 
 /**
@@ -22,7 +23,7 @@ export default function ManagementArchived({ methods }) {
         <PublicLayout>
             <Head title="Archivierte Methoden" />
             <AdminTabs />
-            <h1 className="text-2xl font-semibold text-gray-900">Archivierte Methoden</h1>
+            <h1 className="inline-block"><Highlight>Archivierte Methoden</Highlight></h1>
 
             {methods.length === 0 ? (
                 <p className="mt-8 text-sm text-gray-500">Keine archivierten Methoden.</p>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Head, router, usePage } from '@inertiajs/react';
 import AdminTabs from '@/Components/AdminTabs';
+import Highlight from '@/Components/Highlight';
 import PublicLayout from '@/Layouts/PublicLayout';
 import Input from '@/Components/Forms/Input';
 import Button from '@/Components/Forms/Button';
@@ -26,7 +27,7 @@ export default function ReferenceDataIndex({ phases, socialForms, methodTypes })
             <Head title="Referenzdaten verwalten" />
             <AdminTabs />
 
-            <h1 className="text-2xl font-semibold text-gray-900">Referenzdaten verwalten</h1>
+            <h1 className="inline-block"><Highlight>Referenzdaten verwalten</Highlight></h1>
             <p className="mt-1 text-sm text-gray-600">
                 Phasen, Sozialformen und Methodentypen sind globale Listen, die bei allen Methoden zur
                 Auswahl stehen.

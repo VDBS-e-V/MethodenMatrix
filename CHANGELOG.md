@@ -21,7 +21,10 @@ eigene Version getaggt (Status laut docs/PROGRESS.md in Klammern).
   historischen Ständen (60 Tage erreichbar); Erfassungs-/Bearbeitungsmaske
   mit lokalem Rich-Text-Editor und Bild-Upload; Vorschau, Veröffentlichen,
   Duplizieren, Archivieren, Löschen; Bearbeitungssperre mit
-  Konflikterkennung.
+  Konflikterkennung. Massenverwaltung auf Methodenübersicht ("Ausgewählte
+  archivieren") und Entwürfen ("Ausgewählte verwerfen"). Neuer
+  Verwaltungsreiter "Qualität" prüft nicht archivierte Methoden auf
+  fehlende Pflichtangaben und Hinweise.
 - Workshop-Reihen, Phasen- und Sozialform-Verwaltung sowie zentrale
   Verwaltungsübersicht (M04, *in Arbeit*).
 - Qualifikationsbasierte Startseite und Volltextsuche mit Filtern,
@@ -65,15 +68,28 @@ eigene Version getaggt (Status laut docs/PROGRESS.md in Klammern).
   je bestätigtem Importlauf (importierende Person, Datei, Zeilen-/
   Importiert-/Übersprungen-Anzahl, neu angelegte Workshop-Reihen/
   Schlagwörter).
+- Import/Export: neue Spalte `material_nicht_erforderlich`
+  (Formatversion 3, rückwärtskompatibel) - entspricht dem "kein
+  Material erforderlich"-Schalter im Editor.
 
 ### Geändert
 
 - JS-Abhängigkeiten aktualisiert (u. a. ESLint 9, Flat Config) zur
   Behebung gemeldeter Dependabot-Funde.
+- Alle Seitentitel nutzen jetzt das Corporate-Design-Markenelement
+  `.vdbs-highlight` (gedrehtes Mint-Band, NeulandFont); Header-Menü-Links
+  zeigen dasselbe Band zusätzlich zur bestehenden Unterstreichung bei
+  Hover/Fokus.
+- Fehlerseite (403/404/419/429/500/503) nutzt jetzt das
+  Corporate-Design-Markenelement `.vdbs-error-page` (Hero-Titel,
+  Schweregrad-Akzentfarbe, große Hintergrund-Statusnummer) statt der
+  bisherigen Minimalgestaltung.
 
 ### Behoben
 
 - Produktivfehler (`TypeError`) auf `/verwaltung` bei titellosem Entwurf.
+- Fehlerseiten-Header zeigte bei ungematchten URLs (z. B. Tippfehler)
+  immer den abgemeldeten Zustand, selbst bei gültiger Sitzung.
 
 ### Bekannt offen
 

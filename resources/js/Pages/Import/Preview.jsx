@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
+import Highlight from '@/Components/Highlight';
 import Input from '@/Components/Forms/Input';
 import Textarea from '@/Components/Forms/Textarea';
 import Button from '@/Components/Forms/Button';
@@ -199,7 +200,7 @@ export default function ImportPreview({ batchId, rows, referenceValues }) {
     return (
         <PublicLayout>
             <Head title="Importvorschau" />
-            <h1 className="text-2xl font-semibold text-gray-900">Importvorschau</h1>
+            <h1 className="inline-block"><Highlight>Importvorschau</Highlight></h1>
 
             <Alert variant={errorCount > 0 || pendingDecisionCount > 0 ? 'warning' : 'success'} className="mt-4">
                 <p className="text-sm">
