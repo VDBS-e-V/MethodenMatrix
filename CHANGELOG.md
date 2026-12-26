@@ -22,7 +22,9 @@ eigene Version getaggt (Status laut docs/PROGRESS.md in Klammern).
   mit lokalem Rich-Text-Editor und Bild-Upload; Vorschau, Veröffentlichen,
   Duplizieren, Archivieren, Löschen; Bearbeitungssperre mit
   Konflikterkennung. Massenverwaltung auf Methodenübersicht ("Ausgewählte
-  archivieren") und Entwürfen ("Ausgewählte verwerfen").
+  archivieren") und Entwürfen ("Ausgewählte verwerfen"). Neuer
+  Verwaltungsreiter "Qualität" prüft nicht archivierte Methoden auf
+  fehlende Pflichtangaben und Hinweise.
 - Workshop-Reihen, Phasen- und Sozialform-Verwaltung sowie zentrale
   Verwaltungsübersicht (M04, *in Arbeit*).
 - Qualifikationsbasierte Startseite und Volltextsuche mit Filtern,

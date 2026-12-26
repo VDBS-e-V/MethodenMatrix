@@ -2036,3 +2036,19 @@ Projektverantwortlichen - kein Merge ohne ausdrückliche Freigabe.
   exportieren") und unverändert.
 - 3 neue Tests in `MethodBulkActionsTest` (9 gesamt); Methods-/Management
   lokal 51/51 grün, Lint, Build, Pint, PHPStan sauber.
+
+## Qualitätsanalyse und -kontrolle | implementiert
+
+- Neuer Verwaltungsreiter "Qualität" (/qualitaet, nur `canManage`).
+- `MethodQualityService` prüft alle nicht archivierten Methoden
+  (jeweils aktuellster Stand: Entwurf, sonst veröffentlicht) auf
+  fehlende Pflichtangaben (rot - spiegelt die Veröffentlichungsregeln
+  aus MethodLifecycleService::validateForPublication()) sowie Hinweise
+  (gelb: Kurzbeschreibung, Schlagwörter, Durchführungsort fehlt,
+  Entwurf seit über 30 Tagen unverändert, doppelter Titel).
+- Nur Methoden mit mindestens einem Befund erscheinen in der Liste;
+  Zeile verlinkt direkt in den Editor.
+- 5 neue Feature-Tests (`MethodQualityTest`); Methods-/Management-Suite
+  lokal 56/56 grün. `phpstan analyse`: keine neuen Fehler.
+  `./vendor/bin/pint --test`: grün. `npm run lint`/`npm run build`:
+  erfolgreich.
