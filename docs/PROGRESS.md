@@ -1933,3 +1933,21 @@ Projektverantwortlichen - kein Merge ohne ausdrückliche Freigabe.
 - Per Screenshot geprüft: Unterlängen (g/j/y) werden bei der knapperen
   Zeilenhöhe nicht abgeschnitten.
 - `npm run build`: erfolgreich.
+
+## Header-Menü-Ribbon: knapperer Rahmen, Text darf überstehen | implementiert
+
+- Rückmeldung anhand zweier Bilder (bisheriges Ribbon, Styleguide-
+  Beispiel mit überstehenden Randbuchstaben).
+- Rahmenhöhe war an die ganze Touch-Target-Linkfläche gebunden
+  (`inset:0`), dadurch bei Rotation unverhältnismäßig groß - jetzt über
+  `top:50%`/`height:1.15em`/`translateY(-50%)` fest an die Textzeile
+  gebunden, unabhängig von der Linkflächenhöhe.
+- Seitliche Polsterung von `-0.4em` (größer als Text) auf `0.2em`
+  (kleiner als Text) umgestellt - Randbuchstaben ragen jetzt bewusst
+  leicht über das Band hinaus.
+- Bestehende Unterstreichung bei Hover/aktivem Link vollständig
+  entfernt - das Ribbon ist das alleinige Signal.
+- Bei echter Desktop-Breite (≥1100px) per Screenshot verifiziert
+  (ein erster Test bei zu schmaler Fensterbreite hatte fälschlich die
+  mobile Spalten-Regel getroffen, siehe docs/DECISIONS.md).
+- `npm run lint`/`npm run build`: erfolgreich.

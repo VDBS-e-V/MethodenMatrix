@@ -93,23 +93,44 @@
  * ausdrücklichen Wunsch des Projektverantwortlichen ergänzt, siehe
  * docs/DECISIONS.md). Keine 1:1-Übernahme aus dem Vereinsportal (dort
  * wird .vdbs-highlight bislang nicht für Nav-Links eingesetzt), daher
- * bewusst hier statt in resources/css/vdbs/ - das bestehende
- * Unterstreichungs-Verhalten (header.css, inkl. aria-current) bleibt
- * unverändert zusätzlich bestehen, das Ribbon ergänzt es nur.
+ * bewusst hier statt in resources/css/vdbs/. Die bestehende
+ * Unterstreichung (header.css, inkl. aria-current) wird dafür bewusst
+ * entfernt (Rückmeldung: "Entferne im Header auch die Unterlinie") -
+ * das Ribbon ist jetzt das alleinige Hover-/Aktiv-Signal.
+ *
+ * Rahmen bewusst knapp (Rückmeldung "Rahmen oben/unten kleiner", analog
+ * zu .vdbs-highlight) und seitlich enger als der Text, sodass die
+ * äußeren Buchstaben wie im Styleguide-Beispiel leicht über den Rand
+ * hinausragen (Rückmeldung "Text darf leicht über den Kasten hinaus
+ * gehen") - kein vollflächig umschließender Rahmen.
  */
 .vdbs-header__links a {
     position: relative;
     z-index: 0;
+    text-decoration: none;
+}
+
+.vdbs-header__links a[aria-current="page"],
+.vdbs-header__links a[aria-current="true"] {
+    text-decoration: none;
 }
 
 .vdbs-header__links a::before {
+    /* Höhe/Position unabhängig vom Touch-Target (die Links sind
+       min-height: var(--size-touch) hoch, siehe header.css) explizit auf
+       die Textzeile bezogen, statt die ganze, viel höhere Linkfläche zu
+       füllen - sonst fiele die Rotation an dieser Stelle unverhältnismäßig
+       groß aus. */
     content: '';
     position: absolute;
-    inset: -0.15em -0.4em;
+    top: 50%;
+    left: 0.2em;
+    right: 0.2em;
+    height: 1.15em;
     z-index: -1;
     background: var(--bg-highlight);
     clip-path: polygon(2% 12%, 100% 0%, 97% 90%, 0% 100%);
-    transform: rotate(-3deg) scale(0.8);
+    transform: translateY(-50%) rotate(-3deg) scale(0.8);
     opacity: 0;
     transition:
         transform var(--transition-base),
@@ -119,12 +140,13 @@
 .vdbs-header__links a:hover::before,
 .vdbs-header__links a:focus-visible::before {
     opacity: 1;
-    transform: rotate(-3deg) scale(1);
+    transform: translateY(-50%) rotate(-3deg) scale(1);
 }
 
 .vdbs-header__links a:hover,
 .vdbs-header__links a:focus-visible {
     color: var(--text-on-highlight);
+    text-decoration: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
