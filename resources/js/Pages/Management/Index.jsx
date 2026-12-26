@@ -214,6 +214,18 @@ export default function ManagementIndex({ counts, recentlyEdited, attachmentMaxS
                         bisherige, fest aufgebaute Layout.
                     </p>
 
+                    <p className="mt-2 text-sm text-gray-600">
+                        Enthält die Beispielvorlage bereits alle Platzhalter in einem sinnvollen Layout. Einfach in
+                        Word anpassen (Texte/Überschriften/Reihenfolge nach Wunsch ändern, Platzhalter dabei
+                        unverändert stehen lassen) und wieder hochladen.
+                    </p>
+                    <a
+                        href="/verwaltung/word-vorlage/beispiel"
+                        className="vdbs-btn vdbs-btn--tertiary vdbs-btn--form-outline vdbs-btn--size-s mt-2"
+                    >
+                        Beispielvorlage herunterladen (.docx)
+                    </a>
+
                     <details className="mt-2 text-sm text-gray-600">
                         <summary className="cursor-pointer font-medium text-gray-700">Verfügbare Platzhalter</summary>
                         <ul className="mt-2 list-disc space-y-1 pl-5">
@@ -232,6 +244,23 @@ export default function ManagementIndex({ counts, recentlyEdited, attachmentMaxS
                         <p className="mt-2">
                             Jeder Platzhalter darf mehrfach, einmal oder gar nicht in der Vorlage vorkommen.
                         </p>
+                        <p className="mt-2 font-medium text-gray-700">Wichtig beim Eintippen in Word:</p>
+                        <ul className="mt-1 list-disc space-y-1 pl-5">
+                            <li>
+                                Am besten aus dieser Liste oder der Beispielvorlage kopieren, nicht neu abtippen.
+                                Word kann einen Platzhalter beim Tippen unbemerkt in mehrere Textabschnitte
+                                aufteilen (z. B. durch Autokorrektur oder einen Formatwechsel mittendrin) - er wird
+                                dann nicht erkannt und bleibt unverändert im exportierten Dokument stehen.
+                            </li>
+                            <li>
+                                Tritt das auf: den kompletten Platzhalter markieren, löschen und neu eintippen
+                                (am Stück, ohne während des Tippens Formatierung zu ändern).
+                            </li>
+                            <li>
+                                Nach dem Hochladen einmal einen Test-Export einer Methode ziehen und prüfen, ob
+                                noch ein <code>{'${...}'}</code>-Text sichtbar ist.
+                            </li>
+                        </ul>
                     </details>
 
                     {wordTemplate ? (

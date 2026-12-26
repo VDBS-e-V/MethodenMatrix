@@ -2066,3 +2066,30 @@ Projektverantwortlichen - kein Merge ohne ausdrückliche Freigabe.
   aus demselben Grund nicht lokal ausführen, läuft in CI.
 - `phpstan analyse`: keine neuen Fehler außer der bereits dokumentierten
   `phpoffice/phpword`-Lücke. `npm run lint`/`npm run build`: erfolgreich.
+
+## Word-Platzhalter-Vorlage: Beispielvorlage und Erklärungen | implementiert
+
+Nachtrag zum vorigen Abschnitt (siehe auch docs/DECISIONS.md,
+2026-12-26, "Word-Platzhalter-Vorlage: Beispielvorlage zum Download,
+mehr Erklärung in der Verwaltungsoberfläche").
+
+- `MethodWordTemplateService::buildSample()`: erzeugt eine fertige
+  Beispielvorlage (.docx) mit allen elf Platzhaltern in einem
+  sinnvollen Beispiel-Layout - lädt die Verwaltung sie unverändert
+  hoch, ergibt das bereits einen funktionierenden Export.
+- Neue Route `word-template.sample`
+  (`GET /verwaltung/word-vorlage/beispiel`, manager-gated) liefert die
+  Datei zum Download; Knopf dafür in `Management/Index.jsx` im bereits
+  etablierten Vorlagen-Download-Stil (vgl. `Import/Index.jsx`).
+- Ausklappbare Platzhalter-Referenz um einen Hinweis zur
+  Word-Autokorrektur ergänzt: `TemplateProcessor::setValue()` erkennt
+  einen Platzhalter nicht mehr, wenn Word ihn beim Tippen unbemerkt auf
+  mehrere Textläufe aufteilt - Empfehlung, aus der Beispielvorlage/Liste
+  zu kopieren statt abzutippen und nach dem Hochladen einen
+  Test-Export zu prüfen.
+- `docs/EXPORT_CONTRACT.md` Abschnitt 3 um denselben Hinweis als
+  Nachtrag ergänzt.
+- Gleiche Prüfgrenze wie zuvor: lokal nicht gegen die echte
+  PHPWord-Bibliothek ausführbar (`ext-gd` fehlt), nur `phpstan
+  analyse`/`npm run lint`/`npm run build` lokal geprüft, Verifikation
+  über den grünen CI-Lauf auf PR #82.

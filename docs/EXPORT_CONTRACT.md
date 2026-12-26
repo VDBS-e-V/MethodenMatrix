@@ -104,6 +104,22 @@ als Zeilenumbrüche erhalten, Formatierung wie fett/Listen/Links geht
 verloren) - anders als im oben beschriebenen Standardlayout, das über
 `Html::addHtml()` echtes Rich Text überträgt.
 
+Nachtrag (2026-12-26, auf ausdrücklichen Wunsch des
+Projektverantwortlichen ergänzt): In der Verwaltungsoberfläche steht
+zusätzlich eine generierte Beispielvorlage zum Download bereit
+(`MethodWordTemplateService::buildSample()`, Route
+`word-template.sample`) - alle Platzhalter bereits in einem sinnvollen
+Beispiel-Layout, sodass sie nicht von Hand abgetippt werden müssen.
+Grund: Word-Autokorrektur bzw. ein Formatwechsel mitten im Tippen kann
+einen Platzhalter unbemerkt auf mehrere XML-Textläufe aufteilen - die
+`TemplateProcessor`-Ersetzung arbeitet auf dem rohen XML und erkennt den
+so aufgeteilten Platzhalter dann nicht mehr (er bleibt unverändert im
+Export stehen, kein Fehler, aber auch keine Ersetzung). Beim Kopieren aus
+der Beispielvorlage oder der Platzhalter-Liste in der
+Verwaltungsoberfläche tritt das nicht auf. Die Verwaltungsoberfläche
+weist auf dieses Risiko sowie auf einen empfohlenen Test-Export nach dem
+Hochladen hin.
+
 ## 4. PDF-Deckblatt-Vorlage
 
 Nachträgliche Ergänzung (2026-12-18, siehe docs/DECISIONS.md): Die

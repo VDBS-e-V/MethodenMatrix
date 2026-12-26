@@ -8,12 +8,14 @@ use App\Modules\Auth\Support\RoleAuthorizer;
 use App\Modules\Methods\Models\Method;
 use App\Modules\Methods\Models\MethodVersion;
 use App\Modules\Methods\Services\AttachmentSettingsService;
+use App\Modules\Methods\Services\MethodWordTemplateService;
 use App\Modules\Methods\Services\PdfTemplateService;
 use App\Modules\Methods\Services\WordTemplateService;
 use App\Modules\ReferenceData\Models\Phase;
 use App\Modules\ReferenceData\Models\WorkshopSeries;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -42,6 +44,7 @@ class ManagementController extends Controller
         private readonly AttachmentSettingsService $attachmentSettings,
         private readonly PdfTemplateService $pdfTemplate,
         private readonly WordTemplateService $wordTemplate,
+        private readonly MethodWordTemplateService $wordTemplateFiller,
     ) {}
 
     public function index(Request $request): Response
@@ -153,6 +156,22 @@ class ManagementController extends Controller
         $this->wordTemplate->delete();
 
         return back()->with('status', 'Word-Vorlage entfernt.');
+    }
+
+    /**
+     * Beispielvorlage zum Download (siehe {@see MethodWordTemplateService::buildSample()})
+     * - zeigt die Platzhalter-Syntax in einem fertigen Beispiel-Layout statt
+     * sie von Hand abtippen zu müssen (Risiko: Word-Autokorrektur spaltet
+     * dabei leicht einen Platzhalter über mehrere Textläufe auf).
+     */
+    public function downloadWordTemplateSample(Request $request): HttpResponse
+    {
+        $this->ensureManager($this->roles($request));
+
+        return response($this->wordTemplateFiller->buildSample(), 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'Content-Disposition' => 'attachment; filename="methodenmatrix-word-vorlage-beispiel.docx"',
+        ]);
     }
 
     public function archivedMethods(Request $request): Response

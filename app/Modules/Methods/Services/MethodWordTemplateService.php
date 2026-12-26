@@ -5,6 +5,8 @@ namespace App\Modules\Methods\Services;
 use App\Modules\Methods\Models\MethodVersion;
 use App\Modules\Methods\Support\MethodLabels;
 use LogicException;
+use PhpOffice\PhpWord\IOFactory;
+use PhpOffice\PhpWord\PhpWord;
 use PhpOffice\PhpWord\TemplateProcessor;
 
 /**
@@ -85,6 +87,74 @@ final class MethodWordTemplateService
 
         try {
             $processor->saveAs($tempPath);
+
+            return (string) file_get_contents($tempPath);
+        } finally {
+            @unlink($tempPath);
+        }
+    }
+
+    /**
+     * Erzeugt eine fertig nutzbare Beispielvorlage (.docx) mit allen
+     * Platzhaltern in einem sinnvollen Beispiel-Layout - zum Download in
+     * der Verwaltungsoberfläche (siehe Management/Index.jsx), damit die
+     * Platzhalter-Syntax nicht von Hand abgetippt werden muss (Risiko:
+     * Word-Autokorrektur spaltet dabei leicht einen Platzhalter über
+     * mehrere Textläufe auf, siehe Klassendoc-Hinweis in
+     * EXPORT_CONTRACT.md). Wird unverändert hochgeladen, ergibt sie
+     * bereits einen funktionierenden Export.
+     */
+    public function buildSample(): string
+    {
+        $phpWord = new PhpWord;
+        $section = $phpWord->addSection();
+
+        $section->addText(
+            'Hinweis: Dieser Absatz sowie die Hinweise unten sind nur zur Erklärung - vor dem Hochladen entfernen oder einfach stehen lassen (wird nicht als Platzhalter erkannt und erscheint dann unverändert im Export).',
+            ['italic' => true, 'size' => 9, 'color' => '6B7280']
+        );
+        $section->addTextBreak();
+
+        $section->addTitle('${titel}', 1);
+        $section->addText('${kurzbeschreibung}', ['italic' => true, 'color' => '4B5563']);
+
+        $table = $section->addTable(['borderSize' => 6, 'borderColor' => '9CA3AF', 'cellMargin' => 80]);
+
+        $table->addRow();
+        $table->addCell(2500)->addText('Phase', ['bold' => true]);
+        $table->addCell(6500)->addText('${phase}');
+        $table->addRow();
+        $table->addCell(2500)->addText('Dauer', ['bold' => true]);
+        $table->addCell(6500)->addText('${dauer}');
+        $table->addRow();
+        $table->addCell(2500)->addText('Gruppengröße', ['bold' => true]);
+        $table->addCell(6500)->addText('${gruppengroesse}');
+        $table->addRow();
+        $table->addCell(2500)->addText('Sozialform', ['bold' => true]);
+        $table->addCell(6500)->addText('${sozialformen}');
+        $table->addRow();
+        $table->addCell(2500)->addText('Durchführungsort', ['bold' => true]);
+        $table->addCell(6500)->addText('${durchfuehrungsort}');
+
+        $section->addText('Schlagwörter: ${schlagwoerter}', ['size' => 9, 'color' => '6B7280']);
+
+        $section->addTitle('Material', 2);
+        $section->addText('${material}');
+
+        $section->addTitle('Durchführung', 2);
+        $section->addText('${durchfuehrung}');
+
+        $section->addTextBreak();
+        $section->addText('${entwurfshinweis}', ['bold' => true, 'color' => '92400E']);
+
+        $tempPath = tempnam(sys_get_temp_dir(), 'methodenmatrix-word-sample-');
+
+        if ($tempPath === false) {
+            throw new LogicException('Konnte temporäre Datei für die Beispielvorlage nicht anlegen.');
+        }
+
+        try {
+            IOFactory::createWriter($phpWord, 'Word2007')->save($tempPath);
 
             return (string) file_get_contents($tempPath);
         } finally {
