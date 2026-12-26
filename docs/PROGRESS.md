@@ -1951,3 +1951,12 @@ Projektverantwortlichen - kein Merge ohne ausdrückliche Freigabe.
   (ein erster Test bei zu schmaler Fensterbreite hatte fälschlich die
   mobile Spalten-Regel getroffen, siehe docs/DECISIONS.md).
 - `npm run lint`/`npm run build`: erfolgreich.
+
+## Header-Menü-Ribbon: seitlich wieder mehr Platz | implementiert
+
+- Rückmeldung: seitliche Polsterung (vorher enger als Text, Buchstaben
+  ragten über den Rand) sollte nach links/rechts mehr Platz lassen.
+- `left`/`right` von `0.2em` auf `-0.3em` - Band wieder breiter als der
+  Text, spürbarer Abstand statt überstehender Buchstaben.
+- Bei echter Desktop-Breite (≥1100px) per Screenshot verifiziert.
+- `npm run lint`/`npm run build`: erfolgreich.

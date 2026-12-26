@@ -99,10 +99,11 @@
  * das Ribbon ist jetzt das alleinige Hover-/Aktiv-Signal.
  *
  * Rahmen bewusst knapp (Rückmeldung "Rahmen oben/unten kleiner", analog
- * zu .vdbs-highlight) und seitlich enger als der Text, sodass die
- * äußeren Buchstaben wie im Styleguide-Beispiel leicht über den Rand
- * hinausragen (Rückmeldung "Text darf leicht über den Kasten hinaus
- * gehen") - kein vollflächig umschließender Rahmen.
+ * zu .vdbs-highlight). Seitlich zunächst enger als der Text (Buchstaben
+ * ragten über den Rand hinaus), auf Rückmeldung "nach links und rechts
+ * mehr Platz lassen" wieder etwas breiter als der Text gestellt - die
+ * äußeren Buchstaben haben jetzt spürbaren Abstand zum Rand statt ihn
+ * zu überragen.
  */
 .vdbs-header__links a {
     position: relative;
@@ -124,8 +125,8 @@
     content: '';
     position: absolute;
     top: 50%;
-    left: 0.2em;
-    right: 0.2em;
+    left: -0.3em;
+    right: -0.3em;
     height: 1.15em;
     z-index: -1;
     background: var(--bg-highlight);
