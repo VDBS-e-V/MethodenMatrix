@@ -1924,3 +1924,12 @@ Projektverantwortlichen - kein Merge ohne ausdrückliche Freigabe.
 - Per Screenshot mit einem bewusst langen Beispieltitel geprüft:
   Umbruch über zwei Zeilen bleibt lesbar.
 - `npm run lint`/`npm run build`: erfolgreich.
+
+## Ribbon-Rahmen oben/unten verkleinert | implementiert
+
+- Rückmeldung nach Sichtung: Rahmen oben/unten deutlich kleiner.
+- `.vdbs-highlight`: `padding` von `0.1em 0.5em` auf `0.02em 0.5em`
+  (nur vertikal verkleinert), `line-height` von `1.3` auf `1.1`.
+- Per Screenshot geprüft: Unterlängen (g/j/y) werden bei der knapperen
+  Zeilenhöhe nicht abgeschnitten.
+- `npm run build`: erfolgreich.
