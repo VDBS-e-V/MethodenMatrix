@@ -82,6 +82,8 @@ eigene Version getaggt (Status laut docs/PROGRESS.md in Klammern).
 ### Behoben
 
 - Produktivfehler (`TypeError`) auf `/verwaltung` bei titellosem Entwurf.
+- Fehlerseiten-Header zeigte bei ungematchten URLs (z. B. Tippfehler)
+  immer den abgemeldeten Zustand, selbst bei gültiger Sitzung.
 
 ### Bekannt offen
 

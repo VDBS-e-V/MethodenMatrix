@@ -1979,3 +1979,24 @@ Projektverantwortlichen - kein Merge ohne ausdrückliche Freigabe.
 - Kein PHP geändert, keine bestehenden Tests betroffen.
 - Per Screenshot aller drei Akzentfarben verifiziert.
 - `npm run lint`/`npm run build`: erfolgreich.
+
+## Fehlerseiten-Header: Anmeldestatus auch bei ungematchten Routen | implementiert
+
+- Rückmeldung per Screenshot: echte 404-Seite zeigte Anmelden-Knopf
+  trotz gültiger Sitzung.
+- Ursache: `RequiresPortalSession` (setzt `portal_user`) läuft nur für
+  tatsächlich gematchte, geschützte Routen - bei einer ungematchten URL
+  (Tippfehler) läuft noch nicht einmal `StartSession`.
+- `Route::fallback()` in `routes/web.php` fängt ungematchte URLs
+  innerhalb der normalen `web`-Gruppe ab (Session existiert dadurch
+  zuverlässig), bevor `abort(404)` ausgelöst wird.
+- Neuer Service `PortalUserResolver`: bestmögliche, NICHT fail-closed
+  Nacherfassung des Anmeldestatus für die Fehlerseiten-Kopfzeile -
+  jede Störung (kein Token, Portal nicht erreichbar) führt zur
+  bisherigen abgemeldeten Ansicht, nie zu einem eigenen Fehler.
+- Neuer Feature-Test (`ErrorPageAuthTest`, 2 Tests) für beide Fälle.
+- Gesamte Testsuite lokal: 223/235 grün, die 12 Fehlschläge sind
+  ausschließlich bereits bekannte, unabhängige Lücken dieser Maschine
+  (fehlendes `sodium`, zwei MySQL-Konfigurationstests).
+- `phpstan analyse`: keine neuen Fehler. `./vendor/bin/pint --test`:
+  grün. `npm run build`: erfolgreich.
